@@ -95,9 +95,11 @@ let place = 'Start', saved, links = [], sure = false, testing = null;
 
 /*STORIES*/
 
+/*LIFE*/
+
 const SHOPS = {
   Market: ['24 hr market', '#d98b4a'], Laundromat: ['Laundromat', '#7fa9b5'], 'Soup Kitchen': ['Soup kitchen', '#c9a05c'],
-  'Labor Hall': ['Labor hall', '#a8a29a'], Hostel: ['Hostel', '#b56b6b'], Collapse: ['Clinic', '#9db8ac']
+  'Labor Hall': ['Labor hall', '#a8a29a'], Hostel: ['Hostel', '#b56b6b'], Room: ['Varga Building', '#b3a08d'], Landlord: ['Building office', '#a8a29a'], Lender: ['The Lantern', '#b56b6b'], Collapse: ['Clinic', '#9db8ac']
 };
 function drawScene() {
   const shop = signFor(place === 'Event' ? State.variables.ev.back : place === 'Story' ? State.variables.tale?.back : place), h = setup.hourOfDay(), day = h >= 7 && h < 18, edge = (h >= 5 && h < 7) || (h >= 18 && h < 20);
@@ -155,7 +157,8 @@ function render() {
     const x = Math.round(v[n]);
     return `<section class="${x < 25 ? 'low' : ''}"><div><span>${n[0].toUpperCase() + n.slice(1)}</span><span>${x}</span></div><i><b style="width:${x}%"></b></i></section>`;
   }).join('');
-  $('extra').textContent = testing ? 'Just testing. Your real run is safe.' : [god() && 'God mode', all.areas[areaNow()].name, 'Can collecting: ' + setup.canLevel().name, v.boots && 'Work boots', v.minutes < v.sickUntil && 'Sick'].filter(Boolean).join(' · ');
+  $('needs').innerHTML += [['Stress', stress()], ...(v.noDesire ? [] : [['Arousal', desire()]])].map(([n, x]) => `<section class="${x > 70 ? 'low' : ''}"><div><span>${n}</span><span>${x}</span></div><i><b style="width:${x}%"></b></i></section>`).join('');
+  $('extra').textContent = testing ? 'Just testing. Your real run is safe.' : [god() && 'God mode', all.areas[areaNow()].name, 'Can collecting: ' + setup.canLevel().name, v.boots && 'Work boots', v.minutes < v.sickUntil && 'Sick', ...lifeLine()].filter(Boolean).join(' · ');
   drawJournal(); drawPeople(); drawBag(); drawYou();
   sure = false; $('new').textContent = testing ? 'Stop the test' : 'Start over'; $('make').hidden = $('god').hidden = !!testing;
   $('god').textContent = god() ? 'God mode: on (tap to go back to your real stats)' : 'God mode: off'; $('god').setAttribute('aria-pressed', god());
@@ -183,17 +186,19 @@ $('story').addEventListener('click', e => {
   if (place === 'Street') place = streetOf(areaNow());            // "Street" means the street of this district
   const foe = all.foes[State.variables.pend]; delete State.variables.pend;
   const tale = all.stories[State.variables.pendStory]; delete State.variables.pendStory;
+  const moment = State.variables.pendMoment; delete State.variables.pendMoment;
   if (foe && place !== 'Collapse') startFight(foe, place);
   else if (tale && !['Collapse', 'Story', 'Fight'].includes(place) && canBegin(tale)) startStory(tale, place);
+  else if (moment && !testing && !['Collapse', 'Story', 'Fight'].includes(place) && playMoment(moment, place)) { /* the player's own scene */ }
   else if (!testing && !['Event', 'Story', 'Fight', 'Collapse'].includes(was) && State.variables.minutes !== since) {   // events only when time has passed
     const tell = storyFor(place), hit = tell ? null : pickEvent(place);
     if (tell) tell();
     else if (hit) { State.variables.ev = { event: hit, back: place }; place = 'Event'; }
-    else { const who = ambush(place); if (who) startFight(who, place); }
+    else { const who = collector(place) || ambush(place); if (who) startFight(who, place); }
   }
   render(); if (!onMap || place !== 'Map') $('clock').scrollIntoView({ block: 'nearest' });
 });
-$('ylist').addEventListener('click', e => { if (e.target.closest('[data-off]')) { takeOff('outer'); render(); } });
+$('ylist').addEventListener('click', e => { if (e.target.closest('[data-desire]')) { const v = State.variables; v.noDesire = !v.noDesire; render(); } if (e.target.closest('[data-off]')) { takeOff('outer'); render(); } });
 $('blist').addEventListener('click', e => {
   const w = e.target.closest('[data-wear]'); if (w) { wearItem(w.dataset.wear); return render(); }
   const b = e.target.closest('[data-use]'); if (!b) return;

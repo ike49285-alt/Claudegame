@@ -15,6 +15,8 @@ function statOf(k) {
   if (k === 'looks') return looks();
   if (k === 'allure') return allure();
   if (k === 'phys') return Math.round(phys());
+  if (k === 'stress') return stress();
+  if (k === 'desire') return desire();
   return own(SKILLS, k) ? Math.floor(skill(k)) : k === 'money' ? State.variables.money : Math.round(State.variables[k]);
 }
 function train(n) { const v = State.variables, p = phys(); v.phys = limit(p + (n > 0 ? n * (1 - p / 130) : n), 5); }
@@ -24,7 +26,7 @@ function learn(k, n) {
   v.skills = { ...v.skills, [k]: now };
   if (Math.floor(now / 10) > Math.floor(was / 10)) setup.say(`${SKILLS[k]} is now ${Math.floor(now / 10) * 10}.`);
 }
-const helped = c => c.trait && c.risk ? c.risk * (1 - .6 * statOf(c.trait) / 100) : c.risk;
+const helped = c => c.risk ? limit(c.risk * (c.trait ? 1 - .6 * statOf(c.trait) / 100 : 1) * strain(), 0, c.risk >= 100 ? 100 : 95) : 0;
 const tips = (c, cash) => cash > 0 && (c.trait === 'looks' || c.trait === 'allure') ? Math.round(cash * (1 + statOf(c.trait) / 200)) : cash;
 
 /* ---------- how living changes your body ---------- */
@@ -62,6 +64,7 @@ function drawYou() {
   $('ycount').textContent = `You: attractiveness ${looks()}, allure ${allure()}, physique ${Math.round(phys())}${hurt() >= 1 ? `, hurt ${Math.round(hurt())}` : ''}`;
   const bar = (name, n, note) => `<section><div><span>${name}</span><span>${Math.floor(n)}</span></div><i><b style="width:${n}%"></b></i>${note ? `<span class="soft">${note}</span>` : ''}</section>`;
   $('ylist').innerHTML = `<div class="bars wide">${bar('Attractiveness', looks(), 'Helps you get what you want. Comes from being clean, rested, fed, fit and well dressed.')}${bar('Allure', allure(), 'Gets you noticed. Better tips, more trouble.')}${bar('Physique', phys(), 'Grows with hard work and real food. Drops with hunger, junk food, exhaustion and sitting around.')}</div>
+  <button data-desire>Arousal: ${State.variables.noDesire ? 'off' : 'on'}</button>
   <h2>Skills</h2><div class="bars">${Object.keys(SKILLS).map(k => bar(SKILLS[k], skill(k))).join('')}</div>
   <h2>Wearing</h2>${Object.keys(SLOTS).filter(s => s).map(s => { const x = all.items[wear()[s]]; return `<div class="ev"><strong>${SLOTS[s]}: ${x ? esc(x.name) : 'nothing'}</strong>${x && clothesNote(x) ? `<span class="soft">${clothesNote(x)}</span>` : ''}${s === 'outer' && x && place !== 'Fight' && place !== 'Collapse' ? '<button data-off="outer">Take it off</button>' : ''}</div>`; }).join('')}`;
 }
@@ -102,12 +105,13 @@ function endFight(how, text) {
     v.hurt = limit(wound * (spar ? .25 : how === 'lose' ? .6 : .7));
     learn('brawl', how === 'win' ? 4 : how === 'lose' ? 2.5 : 1); train(.5);
   }
+  lifeAfterFight(how, foe);
   const tale = v.afterFight, slot = foe['on' + how[0].toUpperCase() + how.slice(1)]; delete v.afterFight;
   const next = tale ? null : all.events[slot], begins = tale || testing ? null : all.stories[slot];
   if (how === 'win') { if (foe.cash) { setup.earn(foe.cash); setup.say(`You pick up ${setup.cash(foe.cash)}.`); } }
   if (how === 'lose' && !spar && !next && !begins && !tale?.ownLoss) {                 // the default ending, used when no event is set
     const lost = Math.round(v.money * (foe.wants === 'money' ? 50 : 20)) / 100;
-    if (lost && !god()) { setup.earn(-lost); setup.say(`${setup.cash(lost)} is gone.`); }
+    if (lost && !god()) { setup.earn(-lost); if (foe.id === 'collect1') payLoan(lost); setup.say(`${setup.cash(lost)} is gone.`); }
     setup.say('You come to on the pavement an hour later.'); setup.pass(1, true);
   }
   setup.checkCollapse();
@@ -143,7 +147,7 @@ function fightMove(move) {
     if (has(18 + skill('charm') * .5 + looks() * .15 + (f.foeHp < foe.hp * .4 ? 25 : 0) - (foe.wants === 'hurt' ? 10 : 0) - f.talks * 15)) { learn('charm', 2); return endFight('flee', `You keep your voice level and your hands open. ${N} backs off.`); }
     f.talks++; learn('charm', .5); say('It isn\'t working.');
   }
-  if (move === 'pay') { const pay = god() ? 0 : Math.round(v.money * 60) / 100; setup.earn(-pay); return endFight('flee', `You hand over ${setup.cash(pay)}. ${N} counts it and walks away.`); }
+  if (move === 'pay') { const pay = god() ? 0 : Math.round(v.money * 60) / 100; setup.earn(-pay); if (foe.id === 'collect1') payLoan(pay); return endFight('flee', `You hand over ${setup.cash(pay)}. ${N} counts it and walks away.`); }
   f.open = bonus;
   if (f.foeHp <= 0) return endFight('win', foe.wants === 'spar' ? `${N} taps out, grinning.` : `${N} goes down and stays down.`);
   if (f.round && foe.wants !== 'spar' && f.foeHp < foe.hp * .2 && has(30)) return endFight('win', `${N} has had enough, and runs.`);

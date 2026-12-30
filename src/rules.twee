@@ -73,6 +73,7 @@ setup.hours = {
 	fountain: [6, 20],
 	dumpster: [20, 24],
 	labor:    [5, 8],
+	office:   [8, 20],
 	noon:     [12, 13]
 };
 

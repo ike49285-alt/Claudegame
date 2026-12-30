@@ -34,7 +34,7 @@ const WORLD = {
       { label: 'Line up to unload crates', trait: 'phys', when: 'morning', text: 'Four hours of lifting. The gloves earn their keep.', fx: { money: 30, hours: 4, energy: -16, hygiene: -10, phys: 2 }, risk: 35, badText: 'They pick the men they know.', badFx: { hours: 1 }, min: { stat: 'energy', n: 50 }, has: 'gloves1', daily: true }] },
     { id: 'tide1', name: 'Tidewall', scene: 'beach', links: [], cans: 110, rob: 10, bus: true, text: 'A long concrete seawall, grey sand, and wind that goes straight through your jacket.', actions: [
       { label: 'Comb the tideline', trait: 'smarts', text: 'Something glints in the wrack. An old coin, worn almost smooth.', fx: { item: 'coin1', count: 1, hours: 1.5 }, risk: 65, badText: 'Rope, bottles, one shoe.', badFx: { hours: 1.5 }, daily: true },
-      { label: 'Use the cold beach shower', text: 'It hurts, but you smell like a person again.', fx: { hygiene: 30, energy: -6, hours: 0.5 }, daily: true }] }
+      { label: 'Use the cold beach shower', text: 'It hurts, but you smell like a person again.', fx: { hygiene: 30, energy: -6, hours: 0.5, desire: -25 }, daily: true }] }
   ],
   items: [
     { id: 'water1', name: 'Water bottle', text: 'Sealed. Good for later.', value: 1, use: true, fx: { thirst: 40 } },
@@ -91,7 +91,8 @@ const WORLD = {
       { label: 'Wash up at the sink', trait: 'stealth', text: 'You\'re done before anyone comes down.', fx: { hygiene: 35, hours: 0.5 }, risk: 35, badText: 'The super walks you out by the elbow.', badFx: { hours: 0.25 }, daily: true }] },
     { id: 'bar1', area: 'lantern1', name: 'The Lantern', color: 'red', when: 'late', text: 'Low ceiling, sticky floor, a jukebox stuck on one side of one record. Adults only, and the man on the door checks.', actions: [
       { label: 'Collect glasses for the owner', trait: 'allure', text: 'Three hours of dodging elbows.', fx: { money: 16, hours: 3, energy: -6, thirst: 15 }, min: { stat: 'hygiene', n: 45 }, daily: true },
-      { label: 'Buy a drink and listen', trait: 'charm', text: 'You learn more than you paid for.', fx: { money: -4, thirst: 10, hours: 1 } }] },
+      { label: 'Buy a drink and listen', trait: 'charm', text: 'You learn more than you paid for.', fx: { money: -4, thirst: 10, hours: 1, stress: -6 } },
+      { label: 'Flirt with somebody who keeps looking over', trait: 'looks', risk: 60, text: 'You leave together, laughing about something neither of you will remember. The rest is nobody else\'s business.', fx: { hours: 3, desire: -85, stress: -15, energy: -8, moment: 'together' }, badText: 'You talk for an hour and part as friends.', badFx: { hours: 1, desire: 8, stress: -2 }, min: { stat: 'hygiene', n: 50 }, daily: true }] },
     { id: 'velv1', area: 'lantern1', name: 'Velvet Rail', color: 'violet', when: 'evening', text: 'Clothes for people who want to be looked at. Adults only, like the rest of the row.', actions: [
       { label: 'Buy a fitted black top', text: 'The clerk nods, once.', fx: { money: -14, item: 'black1', count: 1 } },
       { label: 'Buy tight trousers', text: 'You practice sitting down.', fx: { money: -16, item: 'tight1', count: 1 } },
@@ -110,6 +111,12 @@ const WORLD = {
       { label: 'Hose down the stalls', trait: 'handy', text: 'They pay you in cash and fish.', fx: { money: 6, hunger: 12, hours: 2, energy: -6, hygiene: -6 }, daily: true }] }
   ],
   events: [
+    { id: 'lock1', name: 'Broken lock', place: 'Room', chance: 4, text: 'The lock on your door comes off in your hand.', choices: [
+      { label: 'Buy a new one', text: 'It clicks shut like it means it.', fx: { money: -15, stress: -2 } },
+      { label: 'Fix it yourself', trait: 'handy', risk: 60, text: 'One bent screw and a lot of language.', fx: { hours: 1 }, badText: 'You wedge a chair under the handle and lie there listening.', badFx: { hours: 1, stress: 10 } }] },
+    { id: 'neigh1', name: 'Next door', place: 'Room', chance: 6, text: 'The woman next door is on the landing with her coat on over her nightdress. "I\'m twenty short," she says. "He\'s coming up tomorrow. I hate to ask."', choices: [
+      { label: 'Give her twenty dollars', text: 'She cries, and then she\'s furious with herself for crying.', fx: { money: -20, stress: -8, who: 'varga1', like: 2 } },
+      { label: 'Say you don\'t have it', text: '"No," she says. "Nobody does."', fx: { stress: 4 } }] },
     { id: 'patrol1', name: 'Hill patrol', place: 'hill1', chance: 20, text: 'A white security car rolls up beside you and the window comes down. "You live around here?"', choices: [
       { label: 'Say you\'re just passing through', text: 'He follows you at walking speed to the bottom of the hill.', fx: { hours: 0.5 } },
       { label: 'Keep walking', trait: 'charm', text: 'He gets bored.', risk: 50, badText: 'He makes you empty your pockets on the hood, slowly.', badFx: { hours: 1.5, energy: -5 } }] },
@@ -134,10 +141,12 @@ const WORLD = {
     { id: 'drunk1', name: 'The drunk', area: 'lantern1', when: 'late', wants: 'hurt', hp: 46, str: 9, skill: 3, cash: 12, text: 'He\'s decided you\'re the one who spilled his drink. You weren\'t even inside.' },
     { id: 'yard1', name: 'The yard guard', area: 'rail1', when: 'any', wants: 'hurt', hp: 50, str: 10, skill: 30, text: 'A flashlight, a baton, and somebody who has been bored all shift.' },
     { id: 'dock1', name: 'The dockhand', area: 'docks1', when: 'any', wants: 'money', hp: 56, str: 11, skill: 18, cash: 10, text: '"You took my spot on the line this morning." You\'ve never seen this person before.' },
+    { id: 'collect1', name: 'The collector', area: 'none', wants: 'money', hp: 50, str: 9, skill: 25, text: '"Crane says hello," says a man you have never met. "He also says it\'s late."' },
     { id: 'driver1', name: 'The driver', area: 'none', wants: 'hurt', hp: 52, str: 9, skill: 28, cash: 15, text: 'He used to do this for a living, and then he found out you can do it for a salary.' },
     { id: 'spar1', name: 'Your partner', area: 'none', wants: 'spar', hp: 40, str: 7, skill: 25, text: 'A woman with taped hands bounces on her toes across the ring. "Easy pace. Mostly."' }
   ],
   people: [
+    { id: 'varga1', name: 'Mr. Varga', about: 'Your landlord, if you have one. Keeps other people\'s keys and his own opinions.', start: 0 },
     { id: 'nessa1', name: 'Nessa', about: 'Works the desk at the Old Town library. Burn scar on one wrist, and no patience for liars.', start: 0 },
     { id: 'crane1', name: 'Crane', about: 'Owns half of Lantern Row and lends money to the rest of it.', start: -5 }
   ],

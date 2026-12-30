@@ -13,6 +13,7 @@ A text survival game that runs as one self-contained HTML page. No framework, no
 - `src/events.js`: record formats (`CLEAN`), playing events, the map, items, saving, god mode, and the in-game maker.
 - `src/body.js`: attractiveness, allure, physique, skills, clothes and turn-by-turn fights.
 - `src/stories.js`: branching stories: conditions, memories, waiting scenes, the journal, and the story editor. The format is at the top.
+- `src/life.js`: rent and the room, stress, arousal, borrowing, and private moments. Numbers are in `LIFE` at the top.
 - `src/template.html`: layout, styles, scenery drawings, and the click handler that moves the player around.
 
 ## Rules that are easy to break
@@ -25,5 +26,7 @@ A text survival game that runs as one self-contained HTML page. No framework, no
 ## Design
 - Stories come first. Choices should lead to different scenes and matter later, not all rejoin at the same spot. Use memories (`mark`) so later scenes react.
 - Collecting cans must not cover the cost of living at first. Better work has a barrier: gear, hygiene, skill or time.
+- Rent is flat: about $110 a week, and a few dollars more once a year at most. Pressure comes from bad luck, never from climbing rent. There is always a way out of debt.
+- Intimate scenes are between consenting adults and fade to black. The `alone` and `together` moments are blank slots that an event or story can fill.
 - Brawling and the other skills never go down. Physique does.
 - It is played on a phone: check everything at 390px wide. Keep colors muted, and use no flashing or animation.

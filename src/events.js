@@ -9,15 +9,15 @@
    A choice can also have min: { stat, n }, has: an item id, and sleep. fx can hold item + count.
    One person: { id, name, about, start }       feelings run from -100 to 100
    ===================================================================== */
-const PLACES = { any: 'Anywhere', linked: 'Only when something else leads to it', outside: 'On any street', Street: 'The Grates, on the street', Market: 'Corner market', Laundromat: 'Laundromat', 'Soup Kitchen': 'Soup kitchen', 'Labor Hall': 'Labor hall', Hostel: 'Hostel' };
+const PLACES = { any: 'Anywhere', linked: 'Only when something else leads to it', outside: 'On any street', Street: 'The Grates, on the street', Market: 'Corner market', Laundromat: 'Laundromat', 'Soup Kitchen': 'Soup kitchen', 'Labor Hall': 'Labor hall', Hostel: 'Hostel', Room: 'Your room', Landlord: 'Building office', Lender: 'Crane\'s table', alone: 'Private moment: time alone', together: 'Private moment: going home with someone' };
 const WHENS = { any: ['Any time', 0, 24], morning: ['Morning, 5 AM to noon', 5, 12], afternoon: ['Afternoon, noon to 6 PM', 12, 18], evening: ['Evening, 6 to 10 PM', 18, 22], night: ['Night, 10 PM to 5 AM', 22, 29], day: ['Daytime, 8 AM to 6 PM', 8, 18], late: ['After dark, 6 PM to 5 AM', 18, 29] };
 const CHANCES = { 5: 'Rarely (5%)', 15: 'Sometimes (15%)', 35: 'Often (35%)', 100: 'Every time (100%)' };
-const FX = { money: ['Cash', 500], thirst: ['Thirst', 100], hunger: ['Hunger', 100], energy: ['Energy', 100], hygiene: ['Hygiene', 100], hours: ['Hours', 12], phys: ['Physique', 20] };
+const FX = { money: ['Cash', 500], thirst: ['Thirst', 100], hunger: ['Hunger', 100], energy: ['Energy', 100], hygiene: ['Hygiene', 100], hours: ['Hours', 12], phys: ['Physique', 20], stress: ['Stress', 100], desire: ['Arousal', 100] };
 const SKILLS = { brawl: 'Brawling', charm: 'Charm', smarts: 'Street smarts', stealth: 'Stealth', handy: 'Handiwork' };
 const TRAITS = { '': 'Nothing, just luck', looks: 'Attractiveness', allure: 'Allure', phys: 'Physique', ...SKILLS };
 const SLOTS = { '': 'Not clothing', outer: 'Jacket', top: 'Top', bottom: 'Bottoms', feet: 'Shoes' };
 const WANTS = { money: 'Your money', hurt: 'To hurt you', spar: 'A friendly spar' };
-const NEEDS = { '': 'No rule', money: 'Cash', thirst: 'Thirst', hunger: 'Hunger', energy: 'Energy', hygiene: 'Hygiene', looks: 'Attractiveness', allure: 'Allure', phys: 'Physique', brawl: 'Brawling', charm: 'Charm', smarts: 'Street smarts', stealth: 'Stealth', handy: 'Handiwork', day: 'Day number' };
+const NEEDS = { '': 'No rule', money: 'Cash', thirst: 'Thirst', hunger: 'Hunger', energy: 'Energy', hygiene: 'Hygiene', looks: 'Attractiveness', allure: 'Allure', phys: 'Physique', brawl: 'Brawling', charm: 'Charm', smarts: 'Street smarts', stealth: 'Stealth', handy: 'Handiwork', stress: 'Stress', desire: 'Arousal', day: 'Day number' };
 const PERKS = { '': 'Nothing special', sleep: 'Sleeping rough', safe: 'Not getting robbed', cans: 'Collecting cans', walk: 'Walking faster', fight: 'Hitting harder in fights' };
 const SCENES = { city: 'Old city street', downtown: 'Glass towers', towers: 'Apartment towers', rich: 'Nice houses', neon: 'Nightlife', factory: 'Factories', rails: 'Railyard', water: 'Harbor', beach: 'Beach', park: 'Park', woods: 'Woods' };
 const REST = 8 * 60;                      // minutes before a repeating event can come back
@@ -50,6 +50,7 @@ function cleanFx(f) {
   if (ID.test(f?.item)) { const n = Math.round(num(f.count ?? 1, -20, 20)); if (n) { o.item = f.item; o.count = n; } }
   if (ID.test(f?.foe)) o.foe = f.foe;
   if (ID.test(f?.story)) o.story = f.story;
+  if (f?.moment === 'alone' || f?.moment === 'together') o.moment = f.moment;
   return o;
 }
 const cleanChoice = c => ({ label: str(c?.label, 120) || 'Continue', text: str(c?.text, 4000), fx: cleanFx(c?.fx), risk: num(c?.risk, 0, 100), badText: str(c?.badText, 4000), badFx: cleanFx(c?.badFx),
@@ -140,7 +141,7 @@ function toggleGod() {
 /* ---------- playing events ---------- */
 const isTime = when => { const h = setup.hourOfDay(), w = WHENS[when]; return (h >= w[1] && h < w[2]) || h + 24 < w[2]; };
 const onStreet = d => d === 'Street' || d.startsWith('area:');
-const happensAt = (p, d) => p === 'any' || (p === d && p !== 'linked') || 'place:' + p === d || 'area:' + p === d || (p === 'outside' && onStreet(d)) || (p === 'home' && d === 'Street');
+const happensAt = (p, d) => own(MOMENTS, d) || own(MOMENTS, p) ? p === d : p === 'any' || (p === d && p !== 'linked') || 'place:' + p === d || 'area:' + p === d || (p === 'outside' && onStreet(d)) || (p === 'home' && d === 'Street');
 
 /* ---------- items ---------- */
 const carrying = id => State.variables.bag?.[id] || 0;
@@ -191,6 +192,7 @@ PASSAGES.Map = () => {
   const tiles = list.map(a => { const [x, y] = at[a.id]; return link(a.name + (a.id === cur ? ' (you)' : ''), 'Map', () => { v.mapSel = a.id; }, `t-${a.scene}${a.id === cur ? ' cur' : ''}${a.id === sel ? ' sel' : ''}`, `left:${x / cols * 100}%;top:${(y - top) / rows * 100}%;width:${100 / cols}%;height:${100 / rows}%`); }).join('');
   let o = `<div class="map${cols > 3 ? ' small' : ""}" style="--rows:${rows}"><svg viewBox="0 0 ${cols * 100} ${rows * 100}" preserveAspectRatio="none" aria-hidden="true">${roads}</svg>${tiles}</div><div class="sea" aria-hidden="true">The sea</div>\n`;
   const a = all.areas[sel], known = byName('places').filter(p => p.on && p.area === sel).map(p => p.name);
+  if (sel === 'flats1') known.push('Building office (rooms to rent)'); if (sel === 'lantern1') known.push('Crane\'s table');
   if (sel === 'home') known.unshift('Corner market', 'Laundromat', 'Soup kitchen', 'Labor hall', 'Hostel');
   o += `<h2>${esc(a.name)}</h2>\n${esc(a.text)}\n`;
   if (known.length) o += `Here: ${esc(known.join(', '))}.\n`;
@@ -207,7 +209,7 @@ PASSAGES.Map = () => {
   return o + link('Put the map away', 'Street', () => { v.mapSel = ''; });
 };
 const mapLink = () => link('Open the city map', 'Map', () => { State.variables.mapSel = ''; }, 'main') + '\n';
-const doors = id => byName('places').filter(p => p.on && p.area === id).map(p => link(p.name, 'place:' + p.id, () => setup.walk()) + '\n').join('');
+const doors = id => byName('places').filter(p => p.on && p.area === id).map(p => link(p.name, 'place:' + p.id, () => setup.walk()) + '\n').join('') + extraDoors(id);
 function showArea(a) {
   const d = doors(a.id);
   return `${esc(a.text)}\n${a.cans && setup.isOpen('cans') ? link('Collect cans (2 hours)', 'Street', () => setup.collectCans()) + '\n' : ''}`
@@ -243,7 +245,7 @@ function pickEvent(dest) {
   return hits.length ? hits[random(0, hits.length - 1)] : null;
 }
 function fxText(fx) {
-  return Object.keys(FX).filter(k => fx[k]).map(k => k === 'hours' ? `${fx[k]} hr` : k === 'money' ? `${fx[k] < 0 ? '-' : '+'}$${Math.abs(fx[k])}` : `${fx[k] > 0 ? '+' : ''}${fx[k]} ${k === 'phys' ? 'physique' : k}`)
+  return Object.keys(FX).filter(k => fx[k]).map(k => k === 'hours' ? `${fx[k]} hr` : k === 'money' ? `${fx[k] < 0 ? '-' : '+'}$${Math.abs(fx[k])}` : `${fx[k] > 0 ? '+' : ''}${fx[k]} ${k === 'phys' ? 'physique' : k === 'desire' ? 'arousal' : k}`)
     .concat(all.people[fx.who] && fx.like ? `${all.people[fx.who].name} likes you ${fx.like > 0 ? 'more' : 'less'}` : [])
     .concat(all.items[fx.item] ? (fx.count > 0 ? '+' : '-') + itemName(fx.item, fx.count) : []).join(', ');
 }
@@ -269,6 +271,9 @@ function resolve(c) {
   if (fx.money) setup.earn(fx.money);
   for (const k of ['thirst', 'hunger', 'energy', 'hygiene']) if (fx[k]) setup.add(k, fx[k]);
   if (fx.phys) train(fx.phys);
+  if (fx.stress) addStress(fx.stress);
+  if (fx.desire) addDesire(fx.desire);
+  if (fx.moment) v.pendMoment = fx.moment;
   if (own(SKILLS, c.trait)) learn(c.trait, bad ? .8 : 1.6);
   if (all.foes[fx.foe]) v.pend = fx.foe;
   if (all.stories[fx.story]) v.pendStory = fx.story;
@@ -435,7 +440,7 @@ const TEMPLATES = { events: {
   'Empty place': { name: 'Old fairground', scene: 'woods', links: ['pines1'], cans: 60, rob: 8, text: 'A dead carousel under a torn canopy. The horses still have their eyes.', actions: [
     { label: 'Search the ticket booth', text: 'A roll of old bills wedged behind the drawer.', fx: { money: 6, hours: 1 }, risk: 60, badText: 'Mouse nests.', badFx: { hours: 1 }, daily: true }] }
 } };
-const TABS = { events: ['Events', 'event', 'Events pop up while you play. Start from an example and change the words, or start blank.'],
+const TABS = { events: ['Events', 'event', 'Events pop up while you play. Start from an example and change the words, or start blank. Set Where to a private moment to replace that fade to black with your own scene.'],
   places: ['Places', 'place', 'Places show up on the street under "Go to". Each one has its own things to do.'],
   people: ['People', 'person', 'People remember you. In any event or place, a choice can change how much someone likes you.'],
   items: ['Items', 'item', 'Any choice can give or take an item. The player carries them in a bag, and can sell them to places that buy things.'],
@@ -453,7 +458,7 @@ const shown = (k, n) => PCT[k] ? (n || 0) + '%' : (k === 'hours' || k === 'n' ||
 const tick = (p, label) => `<label class="tick"><input type="checkbox" id="${p}" data-p="${p}"${get(p) ? ' checked' : ''}> ${label}</label>`;
 const names = (kind, none, skip) => ({ ...(none ? { '': none } : {}), ...Object.fromEntries(byName(kind).filter(x => x.id !== skip).map(x => [x.id, x.name])) });
 const step = (p, label) => { const k = p.split('.').pop(); return `<div class="step"><span>${label}</span><div><button type="button" data-s="${p}" data-d="-1" aria-label="${label} down">&minus;</button><output id="o-${p}">${shown(k, get(p))}</output><button type="button" data-s="${p}" data-d="1" aria-label="${label} up">+</button></div></div>`; };
-const more = p => { const open = get(p + '.item') || get(p + '.who') || get(p + '.foe') || get(p + '.story'); return `<details${open ? ' open' : ''}><summary>Items, people, fights and stories</summary>${itemRow(p)}${whoRow(p)}${pick(p + '.foe', 'Starts a fight with', names('foes', 'Nobody'))}${pick(p + '.story', 'Starts a story', names('stories', 'None', tab === 'stories' ? draft.id : ''))}</details>`; };
+const more = p => { const open = get(p + '.item') || get(p + '.who') || get(p + '.foe') || get(p + '.story') || get(p + '.moment'); return `<details${open ? ' open' : ''}><summary>Items, people, fights and stories</summary>${itemRow(p)}${whoRow(p)}${pick(p + '.foe', 'Starts a fight with', names('foes', 'Nobody'))}${pick(p + '.story', 'Starts a story', names('stories', 'None', tab === 'stories' ? draft.id : ''))}${pick(p + '.moment', 'Leads to a private moment', { '': 'No', ...MOMENTS })}</details>`; };
 const steps = p => `<div class="steps">${Object.keys(FX).map(k => step(p + '.' + k, FX[k][0])).join('')}</div>` + more(p);
 const itemRow = p => `${pick(p + '.item', 'Item gained or lost', names('items', 'None'))}<div id="count-${p}"${get(p + '.item') ? '' : ' hidden'}>${step(p + '.count', 'How many (minus takes them away)')}</div>`;
 const peopleOpts = none => ({ '': none, ...Object.fromEntries(byName('people').map(x => [x.id, x.name])) });
@@ -619,6 +624,7 @@ Rules:
 - fx can also hold item (an item's id) with count. A minus count takes the item away.
 - A choice or action can have min: { stat, n } (needs at least that much), has: an item id they must be carrying, when: a time of day, and sleep: true if the hours are spent asleep.
 - trait: what lowers risk for that choice, and the skill it trains: ${Object.keys(TRAITS).filter(k => k).join(', ')}. need.stat and min.stat can use these too. Skills run 0 to 100 and start at 0. looks usually sits around 50.
+- fx.stress and fx.desire (arousal) change those, -30 to 30. High stress or arousal makes risky choices fail more. Characters are consenting adults, and intimate scenes fade out.
 - fx.phys changes physique. Exercise is 1 to 3, junk food is -1.
 - Clothing is an item with slot: ${Object.keys(SLOTS).filter(k => k).join(', ')}, plus looks and allure (-20 to 20) and guard (0 to 10).
 - foes are opponents for turn-by-turn fights. area: none, any, or a district's id. wants: money, hurt or spar. hp 30 to 90, str 5 to 14, skill 0 to 60. onWin, onLose and onFlee: empty, or the id of an event to play after. Give that event the place linked.
