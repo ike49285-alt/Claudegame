@@ -1,0 +1,430 @@
+:: StoryTitle
+City Survival
+
+
+:: StoryData
+{
+	"ifid": "7C1B0E52-4F0D-4C5A-9E37-2B8D61A4F903",
+	"format": "SugarCube",
+	"format-version": "2.36.1",
+	"start": "Start"
+}
+
+
+:: StoryScript [script]
+/* =====================================================================
+   GAME RULES. Every number you might want to tune is in setup.cfg.
+
+   HOW TO ADD A NEW ACTIVITY
+   1. Add its numbers to setup.cfg.
+   2. Add a setup.yourThing function below. Pattern:
+        - call setup.pass(hours) to spend time and drain needs
+        - if it returns false the player collapsed, so return right away
+        - change stats with setup.add("hunger", 20) or setup.earn(5)
+        - finish with setup.say("What happened.")
+   3. Add a link in the right passage:
+        <<link "Label" "PassageToGoTo">><<run setup.yourThing()>><</link>>
+   ===================================================================== */
+
+setup.cfg = {
+	drain: { thirst: 6, hunger: 4, energy: 5, hygiene: 1 },  // per hour
+	sickDrain: 1.5,        // hunger and thirst multiplier while sick
+	restDrain: 0.5,        // energy multiplier while sitting and waiting
+	travel: 1 / 6,         // hours to walk anywhere
+
+	water:   { cost: 1, thirst: 40 },
+	meal:    { cost: 5, hunger: 35 },
+	boots:   { cost: 30 },
+	shower:  { cost: 5, hygiene: 70 },
+
+	cans: {
+		block: 2,            // hours per trip
+		energy: 2,           // extra drain per hour
+		hygiene: 2,          // extra drain per hour
+		levels: [
+			{ name: "New",    hours: 0,  pay: 1.50 },
+			{ name: "Decent", hours: 24, pay: 2.25 },
+			{ name: "Expert", hours: 72, pay: 3.00 }
+		]
+	},
+
+	labor: {
+		hours: 8, pay: 10, energy: 3, hygiene: 4,
+		minEnergy: 60, minHygiene: 40, spotChance: 60,
+		noonHours: 4, noonPay: 8.75
+	},
+
+	soup:     { hours: 2, hunger: 45, thirst: 15, runOutChance: 25 },
+	fountain: { hours: 0.25, thirst: 25 },
+	dumpster: { hours: 0.5, hunger: 20, hygiene: 5, sickChance: 25, sickHours: 12 },
+
+	hostel: { cost: 15, energy: 12 },
+	street: { energy: 10, hygiene: 1, robChance: 20 },
+
+	collapse: { hours: 6, minNeed: 40 }
+};
+
+/* Opening hours: [from, to) on a 24 hour clock. */
+setup.hours = {
+	cans:     [6, 20],
+	market:   [0, 24],
+	showers:  [6, 22],
+	soup:     [11, 13],
+	fountain: [6, 20],
+	dumpster: [20, 24],
+	labor:    [5, 8],
+	noon:     [12, 13]
+};
+
+/* ---------- helpers ---------- */
+
+setup.chance = function (percent) { return random(1, 100) <= percent; };
+
+setup.add = function (stat, amount) {
+	var v = State.variables;
+	v[stat] = Math.max(0, Math.min(100, v[stat] + amount));
+};
+
+setup.earn = function (amount) {
+	var v = State.variables;
+	v.money = Math.max(0, Math.round((v.money + amount) * 100) / 100);
+};
+
+setup.say = function (text) {
+	var v = State.variables;
+	v.msg = v.msg ? v.msg + " " + text : text;
+};
+
+setup.cash = function (amount) {
+	var n = amount === undefined ? State.variables.money : amount;
+	return "$" + n.toFixed(2);
+};
+
+/* What the current district and the things you carry change. The map replaces this. */
+setup.here = function () { return { cans: 1, rob: setup.cfg.street.robChance, sleep: 0 }; };
+
+/* ---------- clock ---------- */
+
+setup.hourOfDay = function () { return (State.variables.minutes / 60) % 24; };
+setup.day = function () { return Math.floor(State.variables.minutes / 1440) + 1; };
+
+setup.clock = function () {
+	var m = State.variables.minutes % 1440;
+	var h = Math.floor(m / 60), min = m % 60;
+	return (h % 12 || 12) + ":" + (min < 10 ? "0" : "") + min + (h < 12 ? " AM" : " PM");
+};
+
+setup.isOpen = function (place) {
+	var h = setup.hourOfDay(), range = setup.hours[place];
+	return h >= range[0] && h < range[1];
+};
+
+/* Spend time. Returns false if the player collapsed. */
+setup.pass = function (hours, asleep) {
+	var v = State.variables, d = setup.cfg.drain;
+	var sick = v.minutes < v.sickUntil ? setup.cfg.sickDrain : 1;
+	v.minutes += Math.round(hours * 60);
+	setup.add("thirst", -d.thirst * hours * sick);
+	setup.add("hunger", -d.hunger * hours * sick);
+	setup.add("hygiene", -d.hygiene * hours);
+	if (!asleep) { setup.add("energy", -d.energy * hours); }
+	return setup.checkCollapse();
+};
+
+setup.checkCollapse = function () {
+	var v = State.variables;
+	if (v.thirst <= 0) { v.collapsed = "thirst"; }
+	else if (v.hunger <= 0) { v.collapsed = "hunger"; }
+	else if (v.energy <= 0) { v.collapsed = "exhaustion"; }
+	return !v.collapsed;
+};
+
+/* Any link leads to the Collapse passage once a need hits zero. */
+Config.navigation.override = function (dest) {
+	if (State.variables.collapsed && dest !== "Collapse") { return "Collapse"; }
+};
+
+setup.recover = function () {
+	var v = State.variables, c = setup.cfg.collapse;
+	v.lost = Math.round(v.money * 50) / 100;
+	setup.earn(-v.lost);
+	v.minutes += c.hours * 60;
+	["thirst", "hunger", "energy"].forEach(function (s) { v[s] = Math.max(v[s], c.minNeed); });
+	v.sickUntil = 0;
+	v.cause = v.collapsed;
+	v.collapsed = "";
+	v.collapses += 1;
+};
+
+/* ---------- moving and waiting ---------- */
+
+setup.walk = function () { setup.pass(setup.cfg.travel); };
+setup.wait = function (hours) {
+	setup.add("energy", -setup.cfg.drain.energy * hours * setup.cfg.restDrain);
+	setup.pass(hours, true);   // true = skip the normal energy drain
+};
+
+/* ---------- work ---------- */
+
+setup.canLevel = function () {
+	var done = State.variables.canHours, best;
+	setup.cfg.cans.levels.forEach(function (l) { if (done >= l.hours) { best = l; } });
+	return best;
+};
+
+setup.collectCans = function () {
+	var v = State.variables, c = setup.cfg.cans, before = setup.canLevel();
+	setup.add("energy", -c.energy * c.block);
+	setup.add("hygiene", -c.hygiene * c.block);
+	if (!setup.pass(c.block)) { return; }
+	var pay = Math.round(before.pay * c.block * setup.here().cans * random(80, 120)) / 100;
+	setup.earn(pay);
+	v.canHours += c.block;
+	setup.say("Two hours of bins and alleys gets you " + setup.cash(pay) + " at the recycling yard.");
+	if (setup.canLevel() !== before) {
+		setup.say("You're learning which bins fill up and when. Can collecting is now " + setup.canLevel().name + ".");
+	}
+};
+
+/* Returns the reason you can't work, or "" if you can. */
+setup.laborProblem = function () {
+	var v = State.variables, l = setup.cfg.labor;
+	if (!v.boots) { return "The foreman looks at your shoes. \"No work boots, no work.\""; }
+	if (v.energy < l.minEnergy) { return "The foreman takes one look at you. \"You're dead on your feet. Go sleep.\""; }
+	if (v.hygiene < l.minHygiene) { return "The foreman steps back. \"Clean yourself up first.\""; }
+	return "";
+};
+
+setup.pickChance = function (base) { return base; };   // looks and physique change this
+
+/* The morning van is a full day. The noon van (short = true) is half of one. */
+setup.dayLabor = function (short) {
+	var v = State.variables, l = setup.cfg.labor;
+	var hours = short ? l.noonHours : l.hours, pay = hours * (short ? l.noonPay : l.pay);
+	if (!setup.chance(setup.pickChance(l.spotChance))) {
+		setup.say("The van fills up before they reach you. You wasted an hour.");
+		setup.pass(1);
+		return;
+	}
+	setup.add("thirst", short ? 15 : 30);   // there's a water jug on site
+	setup.add("energy", -l.energy * hours);
+	setup.add("hygiene", -l.hygiene * hours);
+	if (!setup.pass(hours)) { return; }
+	setup.earn(pay);
+	setup.say((short ? "Four" : "Eight") + " hours of hauling and digging. You walk away with " + setup.cash(pay) + ".");
+	if (!v.shifts) { setup.say("It's the most money you've held since you got here."); }
+	v.shifts += 1;
+};
+
+/* ---------- food, water, washing ---------- */
+
+setup.buyWater = function () {
+	setup.earn(-setup.cfg.water.cost);
+	setup.add("thirst", setup.cfg.water.thirst);
+	setup.say("You drink the whole bottle standing up.");
+};
+
+setup.buyMeal = function () {
+	setup.earn(-setup.cfg.meal.cost);
+	setup.add("hunger", setup.cfg.meal.hunger);
+	setup.say("It's hot, and it's gone fast.");
+};
+
+setup.buyBoots = function () {
+	setup.earn(-setup.cfg.boots.cost);
+	State.variables.boots = true;
+	setup.say("Secondhand and half a size big, but they have steel toes.");
+};
+
+setup.shower = function () {
+	setup.earn(-setup.cfg.shower.cost);
+	if (!setup.pass(0.5)) { return; }
+	setup.add("hygiene", setup.cfg.shower.hygiene);
+	setup.say("The water runs grey, then clear.");
+};
+
+setup.drinkFountain = function () {
+	setup.add("thirst", setup.cfg.fountain.thirst);
+	setup.pass(setup.cfg.fountain.hours);
+	setup.say("The water is warm and tastes like pipe.");
+};
+
+setup.soupKitchen = function () {
+	var s = setup.cfg.soup;
+	if (!setup.pass(s.hours)) { return; }
+	if (setup.chance(s.runOutChance)) {
+		setup.say("After two hours in line, they run out just ahead of you.");
+		return;
+	}
+	setup.add("hunger", s.hunger);
+	setup.add("thirst", s.thirst);
+	setup.say("Two hours in line for a tray of stew and a cup of juice. Worth it.");
+};
+
+setup.dumpster = function () {
+	var v = State.variables, d = setup.cfg.dumpster;
+	setup.add("hunger", d.hunger);
+	setup.add("hygiene", -d.hygiene);
+	setup.say("You find half a bag of day-old rolls.");
+	if (setup.chance(d.sickChance)) {
+		v.sickUntil = v.minutes + d.sickHours * 60;
+		setup.say("Something in there was off. Your stomach cramps.");
+	}
+	setup.pass(d.hours);
+};
+
+/* ---------- sleep ---------- */
+
+setup.sleepHostel = function (hours) {
+	setup.earn(-setup.cfg.hostel.cost);
+	if (!setup.pass(hours, true)) { return; }
+	setup.add("energy", setup.cfg.hostel.energy * hours);
+	State.variables.hygiene = 100;
+	setup.say("A real bed, a locked door, and a shower in the morning.");
+};
+
+setup.sleepStreet = function (hours) {
+	var v = State.variables, s = setup.cfg.street;
+	setup.add("hygiene", -s.hygiene * hours);
+	if (!setup.pass(hours, true)) { return; }
+	setup.add("energy", (s.energy + setup.here().sleep) * hours);
+	setup.say("You sleep in pieces, waking at every footstep.");
+	if (v.money >= 1 && setup.chance(setup.here().rob)) {
+		var lost = Math.round(v.money / 3 * 100) / 100;
+		setup.earn(-lost);
+		setup.say("Your pocket is lighter. Someone took " + setup.cash(lost) + ".");
+	}
+};
+
+
+:: StoryInit
+<<set $minutes to 8 * 60>>
+<<set $money to 20>>
+<<set $thirst to 70, $hunger to 70, $energy to 80, $hygiene to 60>>
+<<set $canHours to 0, $shifts to 0, $collapses to 0>>
+<<set $boots to false>>
+<<set $sickUntil to 0>>
+<<set $collapsed to "", $cause to "", $lost to 0>>
+<<set $msg to "">>
+
+
+:: StoryCaption
+Day <<print setup.day()>>, <<print setup.clock()>>
+Cash: <<print setup.cash()>>
+
+Thirst: <<print Math.round($thirst)>>
+Hunger: <<print Math.round($hunger)>>
+Energy: <<print Math.round($energy)>>
+Hygiene: <<print Math.round($hygiene)>>
+
+Cans: <<print setup.canLevel().name>>
+<<if $boots>>Work boots<</if>>
+<<if $minutes lt $sickUntil>>Sick<</if>>
+
+
+:: PassageHeader
+<<if $msg>>//<<print $msg>>//
+
+<</if>>
+
+
+:: PassageDone
+<<set $msg to "">>
+
+
+:: Start
+The bus pulls away and leaves you on the curb. You have a jacket, twenty dollars, and nobody to call.
+
+All your needs run from 0 to 100, and higher is better. If thirst, hunger or energy hits zero, you collapse.
+
+[[Look around|Street]]
+
+
+:: Street
+The district is six blocks of pawn shops, shuttered fronts and steam grates.
+
+<<if setup.isOpen("cans")>><<link "Collect cans (2 hours)" "Street">><<run setup.collectCans()>><</link>>
+<</if>><<if setup.isOpen("fountain")>><<link "Drink from the park fountain (free)" "Street">><<run setup.drinkFountain()>><</link>>
+<</if>><<if setup.isOpen("dumpster")>><<link "Search the bakery dumpster (30 minutes)" "Street">><<run setup.dumpster()>><</link>>
+<</if>>
+''Go to''
+<<link "Corner market" "Market">><<run setup.walk()>><</link>>
+<<link "Laundromat showers" "Laundromat">><<run setup.walk()>><</link>>
+<<link "Soup kitchen" "Soup Kitchen">><<run setup.walk()>><</link>>
+<<link "Labor hall" "Labor Hall">><<run setup.walk()>><</link>>
+<<link "Hostel" "Hostel">><<run setup.walk()>><</link>>
+
+''Rest''
+<<link "Wait 30 minutes" "Street">><<run setup.wait(0.5)>><</link>>
+<<link "Wait 2 hours" "Street">><<run setup.wait(2)>><</link>>
+<<link "Find a doorway to sleep in" "Sleep Rough">><</link>>
+
+
+:: Market
+<<if setup.isOpen("market")>>Open all night. A bell on the door, a tired clerk, a hot case of food under orange light.
+
+<<if $money gte setup.cfg.water.cost>><<link "Buy water ($1)" "Market">><<run setup.buyWater()>><</link>>
+<</if>><<if $money gte setup.cfg.meal.cost>><<link "Buy a greasy hot meal ($5)" "Market">><<run setup.buyMeal()>><</link>>
+<</if>><<if $money gte 9>><<link "Buy a proper meal ($9)" "Market">><<run setup.buyGoodMeal()>><</link>>
+<</if>><<if not $boots>><<if $money gte setup.cfg.boots.cost>><<link "Buy used work boots ($30)" "Market">><<run setup.buyBoots()>><</link>><<else>>There's a pair of used work boots in the window for $30.<</if>>
+<</if>><<else>>The shutter is down.
+<</if>>
+<<link "Back to the street" "Street">><<run setup.walk()>><</link>>
+
+
+:: Laundromat
+<<if setup.isOpen("showers")>>Dryers thump against the wall. There are two coin showers in the back.
+
+<<if $money gte setup.cfg.shower.cost>><<link "Take a shower ($5)" "Laundromat">><<run setup.shower()>><</link>><<else>>A shower costs $5. You don't have it.<</if>>
+<<else>>Dark inside. The sign says 6 AM to 10 PM.
+<</if>>
+<<link "Back to the street" "Street">><<run setup.walk()>><</link>>
+
+
+:: Soup Kitchen
+<<if setup.isOpen("soup")>>The line runs out the door and around the corner.
+
+<<link "Get in line (2 hours, free)" "Soup Kitchen">><<run setup.soupKitchen()>><</link>>
+<<else>>The doors are locked. Lunch line opens at 11 AM and closes at 1 PM.
+<</if>>
+<<link "Back to the street" "Street">><<run setup.walk()>><</link>>
+
+
+:: Labor Hall
+<<if setup.isOpen("labor")>>Thirty people stand in the cold beside a white van. The foreman is picking.
+
+<<if setup.laborProblem()>><<print setup.laborProblem()>><<else>><<link "Step forward (8 hours, $80 if picked)" "Labor Hall">><<run setup.dayLabor()>><</link>><</if>>
+<<else>><<if setup.isOpen("noon")>>A smaller van idles at the curb. They need a few people for the afternoon.
+
+<<if setup.laborProblem()>><<print setup.laborProblem()>><<else>><<link "Step forward (4 hours, $35 if picked)" "Labor Hall">><<run setup.dayLabor(true)>><</link>><</if>>
+<<else>>Nobody here now. A sign says pickup is 5 to 8 AM and noon to 1 PM, bring your own boots.
+<</if>><</if>>
+<<link "Back to the street" "Street">><<run setup.walk()>><</link>>
+
+
+:: Hostel
+A buzzer, a stairwell, a man behind glass. A bed is $15 and includes a shower. Every hour asleep costs 6 thirst and 4 hunger.
+
+<<if $money gte setup.cfg.hostel.cost>><<link "Sleep 6 hours" "Hostel">><<run setup.sleepHostel(6)>><</link>>
+<<link "Sleep 8 hours" "Hostel">><<run setup.sleepHostel(8)>><</link>><<else>>You can't afford it.<</if>>
+
+<<link "Back to the street" "Street">><<run setup.walk()>><</link>>
+
+
+:: Sleep Rough
+A doorway out of the wind. It's free, but you'll rest badly and somebody might go through your pockets. Every hour asleep costs 6 thirst and 4 hunger.
+
+<<link "Sleep 4 hours" "Street">><<run setup.sleepStreet(4)>><</link>>
+<<link "Sleep 8 hours" "Street">><<run setup.sleepStreet(8)>><</link>>
+
+[[Never mind|Street]]
+
+
+:: Collapse
+<<run setup.recover()>>Your legs go. The last thing you see is pavement.
+
+You wake up on a clinic cot six hours later. It was $cause, the nurse says, like she's said it to ten people today.
+
+<<if $lost gt 0>>Half your money is gone: <<print setup.cash($lost)>>. Nobody can tell you where.<<else>>You had nothing worth taking.<</if>>
+
+[[Back outside|Street]]
