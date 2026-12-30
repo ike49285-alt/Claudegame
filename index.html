@@ -29,6 +29,7 @@ h1,h2,.sign,#clock,#cash{font-family:"Barlow Condensed",Impact,sans-serif;font-w
 <div class="top"><div id="clock"></div><div id="cash"></div></div>
 <div id="needs"></div><p id="extra"></p>
 <details id="you"><summary id="ycount"></summary><div id="ylist"></div></details>
+<details id="journal" hidden><summary id="jcount"></summary><div id="jlist"></div></details>
 <details id="people" hidden><summary id="pcount"></summary><div id="plist"></div></details>
 <details id="bag" hidden><summary id="bcount"></summary><div id="blist"></div></details>
 <style>
@@ -68,8 +69,9 @@ details{margin:18px 0}summary{min-height:44px;padding:10px 0;font-weight:600;cur
 .step>div{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;background:#141219;border:1px solid var(--line);border-radius:8px}
 .step button{min-height:46px;margin:0;padding:0;text-align:center;font-size:22px;border:0;touch-action:manipulation}
 .ev{padding:12px 0;border-bottom:1px solid var(--line)}.ev>*{display:block}.row{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.row button{padding:8px 4px;text-align:center;font-size:15px}
-.row.few{grid-template-columns:1fr 1fr}.cold{color:#f09a90}#you,#people,#bag{margin:2px 0 0}#you summary,#people summary,#bag summary{color:var(--soft);font-weight:400;font-size:15px}
-.tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:14px 0}.tabs button{margin:0;text-align:center;grid-column:span 2}.tick{margin:8px 0}.tabs [aria-pressed=true]{background:var(--ink);color:#1d1a22}
+.row.few{grid-template-columns:1fr 1fr}.cold{color:#f09a90}#you,#journal,#people,#bag{margin:2px 0 0}#you summary,#journal summary,#people summary,#bag summary{color:var(--soft);font-weight:400;font-size:15px}
+.tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:14px 0}.tabs button{margin:0;text-align:center;grid-column:span 2}.tabs button:first-child{grid-column:1/-1}.tick{margin:8px 0}
+.tree button{margin:4px 0}.tree small{display:block;font-weight:400;font-size:14px;color:var(--soft);margin-top:3px}.tree ul{list-style:none;margin:0;padding:0 0 0 12px;border-left:2px solid var(--line)}.tree li{padding:6px 0 2px}.tree li>span{display:block;font-size:15px}.tree li>em{display:block;font-style:normal;color:var(--hot);font-size:15px}.tree li.bad>span{color:#f09a90}.tabs [aria-pressed=true]{background:var(--ink);color:#1d1a22}
 .main{background:var(--hot);border-color:var(--hot);color:#1d1a22}.main:active{background:#c67646}
 </style>
 <div class="wrap" id="maker" hidden><div id="elist" hidden></div><div id="eform" hidden></div><p id="estatus" role="status"></p></div>
@@ -688,9 +690,105 @@ const WORLD = {
     { id: 'drunk1', name: 'The drunk', area: 'lantern1', when: 'late', wants: 'hurt', hp: 46, str: 9, skill: 3, cash: 12, text: 'He\'s decided you\'re the one who spilled his drink. You weren\'t even inside.' },
     { id: 'yard1', name: 'The yard guard', area: 'rail1', when: 'any', wants: 'hurt', hp: 50, str: 10, skill: 30, text: 'A flashlight, a baton, and somebody who has been bored all shift.' },
     { id: 'dock1', name: 'The dockhand', area: 'docks1', when: 'any', wants: 'money', hp: 56, str: 11, skill: 18, cash: 10, text: '"You took my spot on the line this morning." You\'ve never seen this person before.' },
+    { id: 'driver1', name: 'The driver', area: 'none', wants: 'hurt', hp: 52, str: 9, skill: 28, cash: 15, text: 'He used to do this for a living, and then he found out you can do it for a salary.' },
     { id: 'spar1', name: 'Your partner', area: 'none', wants: 'spar', hp: 40, str: 7, skill: 25, text: 'A woman with taped hands bounces on her toes across the ring. "Easy pace. Mostly."' }
   ],
-  people: []
+  people: [
+    { id: 'nessa1', name: 'Nessa', about: 'Works the desk at the Old Town library. Burn scar on one wrist, and no patience for liars.', start: 0 },
+    { id: 'crane1', name: 'Crane', about: 'Owns half of Lantern Row and lends money to the rest of it.', start: -5 }
+  ],
+  stories: [
+    { id: 'redcase1', name: 'The red suitcase', place: 'outside', when: 'late', chance: 30, scenes: [
+      { id: 'open', name: 'The suitcase', text: 'A woman comes out of an alley fast, sees you, and pushes a small red suitcase into your arms. "Old Town library. Ask for Nessa. Don\'t open it." She\'s gone before you can answer.\nTwo streets over, a long grey car is driving very slowly.', choices: [
+        { label: 'Hide until the car passes', trait: 'stealth', risk: 40, text: 'You lie flat behind a skip with the case under you. The headlights slide over the wall and move on.', next: 'alone', badText: 'The case scrapes the brick. The headlights stop.', badNext: 'car' },
+        { label: 'Wave the car down', next: 'car' },
+        { label: 'Put it on the ground and walk away', text: 'You don\'t look back. Behind you, a car door opens and closes.', mark: 'left the suitcase', next: 'poster' }] },
+      { id: 'alone', name: 'Alone with it', text: 'You find a stairwell with a working bulb. The case weighs almost nothing. The zip isn\'t locked.', choices: [
+        { label: 'Open it', mark: 'opened the suitcase', next: 'inside' },
+        { label: 'Leave it shut', text: 'You were asked for one thing.', next: 'library' }] },
+      { id: 'inside', name: 'What is in it', text: 'Three account books in tiny handwriting. Names, dates, amounts, and beside some of the names a small neat cross. Tucked into the last one is an envelope with sixty dollars.', choices: [
+        { label: 'Take the money', fx: { money: 60 }, mark: 'took the envelope', next: 'library' },
+        { label: 'Put everything back how it was', next: 'library' },
+        { label: 'Look for your own street in the names', trait: 'smarts', risk: 45, text: 'The corner market is in here. So is the soup kitchen. Everybody is paying somebody called Crane.', mark: 'read the books', next: 'library', badText: 'It\'s all initials. It means nothing to you.' }] },
+      { id: 'car', name: 'The grey car', text: 'The back window comes down. The man inside is eating pistachios out of a paper bag. "That\'s mine," he says pleasantly. "People call me Crane. What do they call you?"', choices: [
+        { label: 'Hand it over', text: 'He passes you a folded bill without looking at it.', fx: { money: 30, who: 'crane1', like: 10 }, mark: 'gave Crane the suitcase', next: 'poster' },
+        { label: 'Ask for more', trait: 'charm', risk: 50, text: 'He laughs, a real one. "I like that." The next bill is bigger.', fx: { money: 70, who: 'crane1', like: 15 }, mark: 'gave Crane the suitcase', next: 'poster', badText: 'The smile stays where it is. The driver gets out.', badFx: { who: 'crane1', like: -10 }, badNext: 'driver' },
+        { label: 'Run', trait: 'phys', risk: 45, text: 'Over a fence, through a yard, over another. The case bangs against your knee the whole way.', fx: { energy: -12 }, mark: 'ran from Crane', next: 'alone', badText: 'The driver is faster than he looks.', badFx: { energy: -12 }, badNext: 'driver' }] },
+      { id: 'driver', name: 'The driver', text: 'The driver takes his jacket off and folds it over the bonnet. "Last chance," says Crane, picking a shell off his tie.', choices: [
+        { label: 'Fight him', fx: { foe: 'driver1' }, next: 'alone', onWin: 'alone', onLose: 'poster', onFlee: 'alone' },
+        { label: 'Give them the case', text: 'No money this time.', mark: 'gave Crane the suitcase', next: 'poster' }] },
+
+      { id: 'library', name: 'Nessa', place: 'libra1', when: 'day', clue: 'Take the red suitcase to Nessa at the library in Old Town, in the daytime.', text: 'The librarian has a burn scar on one wrist. She looks at the suitcase before she looks at you, and turns the sign on the desk around to say Back In Five Minutes.', extras: [
+        { if: { k: 'mark', a: 'opened the suitcase' }, text: 'She runs a thumb along the zip. "You looked."' },
+        { if: { k: 'mark', a: 'took the envelope' }, text: 'She opens the last book, and then she looks at the place where an envelope isn\'t.' },
+        { if: { k: 'mark', a: 'ran from Crane' }, text: '"There\'s a man asking about somebody who jumps fences," she says. "Tell me that isn\'t you."' }], choices: [
+        { label: 'Hand it over', show: { k: 'nomark', a: 'opened the suitcase' }, text: '"You really didn\'t open it," she says, and something in her shoulders comes down.', fx: { who: 'nessa1', like: 20 }, mark: 'kept your word to Nessa', next: 'offer' },
+        { label: 'Admit you opened it', show: { k: 'mark', a: 'opened the suitcase' }, text: '"Well. You came anyway."', fx: { who: 'nessa1', like: 10 }, next: 'offer' },
+        { label: 'Say it was like that when you got it', show: { k: 'mark', a: 'opened the suitcase' }, trait: 'charm', risk: 55, text: 'She holds your eye for a long second and decides to believe you.', fx: { who: 'nessa1', like: 5 }, mark: 'lied to Nessa', next: 'offer', badText: '"No, it wasn\'t."', badFx: { who: 'nessa1', like: -20 }, badNext: 'shown_out' },
+        { label: 'Ask what it\'s worth to her', text: 'She counts out twenty-five dollars in ones and fives. It\'s clearly her own.', fx: { money: 25, who: 'nessa1', like: -8 }, mark: 'made Nessa pay', next: 'offer' }] },
+      { id: 'shown_out', name: 'Shown the door', text: '"Leave the case. Leave the building." She doesn\'t raise her voice, because it\'s a library.', choices: [
+        { label: 'Go', next: 'poster' },
+        { label: 'Tell her you\'re sorry', text: 'She\'s already walking away. Then she stops. "Tomorrow," she says, not turning round. "If you mean it."', next: 'second_try' }] },
+      { id: 'second_try', name: 'If you mean it', place: 'libra1', when: 'day', wait: 1, clue: 'Nessa said to come back to the library if you meant it.', text: 'She has saved you a chair. That\'s all she\'s saved you. "Start with what was in the envelope."', choices: [
+        { label: 'Pay the sixty dollars back', show: { k: 'mark', a: 'took the envelope' }, text: 'She counts it, and then she pushes the tea across the table.', fx: { money: -60, thirst: 20, who: 'nessa1', like: 25 }, mark: 'paid Nessa back', next: 'offer' },
+        { label: 'Tell her everything', text: 'It takes ten minutes. She doesn\'t write any of it down.', fx: { who: 'nessa1', like: 15 }, next: 'offer' }] },
+      { id: 'offer', name: 'What Nessa wants', text: '"These are Crane\'s books. Every debt on Lantern Row, and what he did to the ones who couldn\'t pay." She turns her scarred wrist over on the desk. "They\'re half the proof. The other half is in his office, and the key lives in his coat. He knows my face. Nobody looks at yours."', extras: [
+        { if: { k: 'mark', a: 'read the books' }, text: 'You think of the corner market. You think of the soup kitchen, and who has been paying for the soup.' }], choices: [
+        { label: 'Say yes', fx: { who: 'nessa1', like: 5 }, next: 'bar' },
+        { label: 'Say it isn\'t your fight', text: '"No," she says. "It never is." She goes back to her desk.', fx: { who: 'nessa1', like: -5 }, next: 'poster' }] },
+
+      { id: 'bar', name: 'Crane\'s table', place: 'bar1', when: 'late', wait: 1, clue: 'Crane drinks at The Lantern after dark. The key to his office is in his coat.', text: 'Crane has the corner table, the good chair, and a paper bag of pistachios. His coat hangs on a hook behind him.', extras: [
+        { if: { k: 'mark', a: 'ran from Crane' }, text: 'His driver is at the bar, and he\'s looking at your shoes like he\'s seen them go over a fence.' }], choices: [
+        { label: 'Go for the coat', trait: 'stealth', risk: 60, text: 'You brush past like any drunk. The key is small, and still warm.', next: 'key', badText: 'A hand closes on your collar.', badNext: 'caught' },
+        { label: 'Sit down across from him', trait: 'charm', risk: 45, text: 'He pushes the bag of pistachios to the middle of the table.', fx: { who: 'crane1', like: 5 }, next: 'table', badText: '"I don\'t remember a second chair," he says, and nods to somebody behind you.', badNext: 'caught' },
+        { label: 'Tell him what Nessa is planning', next: 'sell_out' }] },
+      { id: 'table', name: 'Pistachios', text: '"Somebody has my books," Crane says. "I\'d pay a hundred and twenty for a name. I\'d pay it tonight." He says it the way other people say it might rain.', choices: [
+        { label: 'Give him Nessa\'s name', next: 'sell_out' },
+        { label: 'Give him a name that isn\'t hers', trait: 'smarts', risk: 45, text: 'He believes you enough to get up and make a call. His coat stays on the hook.', mark: 'sent Crane the wrong way', next: 'key', badText: '"Funny," he says. "He\'s my cousin."', badNext: 'caught' },
+        { label: 'Say you don\'t know anything', text: '"Shame." The hand on your shoulder isn\'t his.', next: 'caught' }] },
+      { id: 'caught', name: 'The back room', text: 'The back room of The Lantern has a drain in the floor and one chair. The driver shuts the door behind you.', choices: [
+        { label: 'Fight', fx: { foe: 'driver1' }, next: 'dumped', onWin: 'key_won', onLose: 'dumped', onFlee: 'dumped' },
+        { label: 'Say Nessa\'s name', text: 'It comes out very easily.', next: 'sell_out' },
+        { label: 'Say nothing', text: 'It\'s a long hour.', fx: { hours: 1, energy: -25 }, mark: 'kept quiet for Nessa', next: 'dumped' }] },
+      { id: 'dumped', name: 'Behind the bar', text: 'You\'re sitting against the bins behind The Lantern. Somebody crouches down and holds a wet cloth to your face. It\'s Nessa. She must have been waiting out here the whole time.', extras: [
+        { if: { k: 'mark', a: 'kept quiet for Nessa' }, text: '"You didn\'t tell them," she says. She keeps saying it.' }], choices: [
+        { label: 'Say you\'ll try again', fx: { who: 'nessa1', like: 10 }, next: 'bar' },
+        { label: 'Say you\'re done', text: '"You\'re allowed to be," she says, and helps you up.', next: 'quiet_end' }] },
+      { id: 'key_won', name: 'His keys', text: 'The driver is breathing, and not much else. There\'s a ring of keys on his belt, and one of them is small and brass and doesn\'t belong with the others.', choices: [
+        { label: 'Take it and go out the window', next: 'key' }] },
+      { id: 'key', name: 'The key', text: 'Crane\'s office is up one flight of stairs. Nessa is at the library until six. You\'re standing on the pavement with a key that opens something everyone on this street is afraid of.', choices: [
+        { label: 'Take the papers to Nessa', text: 'You\'re in and out in four minutes. One drawer, one folder, and your heart going the whole time.', fx: { hours: 0.5 }, next: 'headline' },
+        { label: 'Empty the cash box instead', text: 'The folder is right there in the drawer. So is the cash box. You only have so many hands.', fx: { money: 160 }, mark: 'robbed Crane', next: 'both_ways' },
+        { label: 'Burn the lot, papers and debts together', show: { k: 'mark', a: 'read the books' }, text: 'It takes one match. Every name on the street goes up the chimney, crosses and all.', mark: 'burned the debts', next: 'ashes_good' }] },
+
+      { id: 'sell_out', name: 'A name', text: 'Crane folds six twenties into your hand and closes your fingers over them. "There. That didn\'t hurt anybody," he says.', choices: [
+        { label: 'Take the money', fx: { money: 120, who: 'crane1', like: 25 }, mark: 'sold out Nessa', next: 'smoke' },
+        { label: 'Run to warn her', trait: 'phys', risk: 40, text: 'You leave the money on the table and don\'t stop until you see the library steps. She\'s already got her coat on by the time you finish the sentence.', fx: { energy: -15, who: 'nessa1', like: 5 }, mark: 'warned Nessa', next: 'gone', badText: 'You run the whole way. The windows are already lit up orange.', badFx: { energy: -20 }, badNext: 'smoke' }] },
+      { id: 'smoke', name: 'Smoke', place: 'old1', when: 'any', wait: 1, clue: 'Something happened in Old Town.', ending: 'Crane\'s money', text: 'The library is open again, but one wall is black to the roof, and there\'s a stranger at the desk. "The last one left in a hurry," he says. "Or that\'s what they\'re telling us."', extras: [
+        { if: { k: 'mark', a: 'sold out Nessa' }, text: 'You still have one of the twenties. It smells of pistachios.' }], choices: [] },
+      { id: 'gone', name: 'Postcard', place: 'libra1', when: 'day', wait: 3, clue: 'Nessa got out. She may send word to the library.', ending: 'She got away', text: 'There\'s a postcard in the returns box with no name on it, just a picture of a different sea. "Still nobody looks at you," it says. "Use it."', choices: [] },
+      { id: 'headline', name: 'Paper beats muscle', place: 'libra1', when: 'day', wait: 2, clue: 'Nessa has the papers. Give her two days, then go to the library.', ending: 'Paper beats muscle', text: 'Nessa has the newspaper open on the desk, upside down so you can read it. CRANE HELD, LANTERN ROW BOOKS SEIZED. She\'s smiling in a way that looks out of practice.', extras: [
+        { if: { k: 'mark', a: 'kept your word to Nessa' }, text: '"You never opened it," she says. "I tell people that and they don\'t believe me."' },
+        { if: { k: 'mark', a: 'took the envelope' }, text: '"You owe the library sixty dollars," she adds. "I\'m calling it a late fee."' }], choices: [
+        { label: 'Take the coat she\'s been keeping for you', text: 'It was in lost property for two years. It fits like it was waiting.', fx: { item: 'wool1', count: 1, who: 'nessa1', like: 25 }, mark: 'brought down Crane', next: '' }] },
+      { id: 'both_ways', name: 'Two people looking for you', place: 'outside', when: 'late', wait: 2, clue: 'You robbed Crane. He\'ll work it out.', text: 'The grey car pulls up beside you. This time nobody is eating anything.', choices: [
+        { label: 'Give the money back', text: 'He counts it on the bonnet. "And that\'s the end of you and Lantern Row," he says, and it\'s almost kind.', fx: { money: -160 }, next: 'quiet_end' },
+        { label: 'Stand your ground', fx: { foe: 'driver1' }, next: 'took_cut', onWin: 'took_cut', onLose: 'quiet_end', onFlee: 'took_cut' }] },
+      { id: 'took_cut', name: 'Your cut', ending: 'You took your cut', text: 'Word gets around. Nobody on the row asks you for anything, and nobody saves you a chair. When you pass the library, the sign on the desk says Back In Five Minutes. It says it every time.', choices: [] },
+      { id: 'ashes_good', name: 'Nobody owes anybody', place: 'outside', when: 'day', wait: 1, clue: 'The debts are gone. See what the city looks like without them.', ending: 'Nobody owes anybody', text: 'The market has its radio on. Somebody has chalked a crossed-out bird on the wall of The Lantern. There was no trial and there won\'t be one, and Crane is still out there. But he has nothing written down, and everyone knows it.', extras: [
+        { if: { k: 'bond', a: 'nessa1', dir: 'above', n: 15 }, text: 'Nessa finds you by the fountain. "I needed those," she says. Then, after a while: "They needed it more."' }], choices: [] },
+      { id: 'poster', name: 'The poster', place: 'outside', when: 'day', wait: 3, clue: 'You keep thinking about the woman with the suitcase.', text: 'There\'s a new poster on the lamp posts. MISSING, and under it the woman from the alley, laughing at somebody outside the frame.', extras: [
+        { if: { k: 'mark', a: 'gave Crane the suitcase' }, text: 'You know who saw her last. You took his money.' },
+        { if: { k: 'mark', a: 'left the suitcase' }, text: 'You remember a car door, opening and closing.' }], choices: [
+        { label: 'Take one to the library', show: { k: 'noseen', a: 'redcase1:library' }, text: 'You don\'t have the case any more. You do have a name she gave you.', fx: { hours: 0.5, who: 'nessa1', like: 5 }, next: 'late_help' },
+        { label: 'Go back to Nessa and say yes', show: { k: 'seen', a: 'redcase1:library' }, text: 'She doesn\'t say she knew you would. She just starts talking, fast and low, about a coat and a key.', fx: { hours: 0.5, who: 'nessa1', like: 10 }, next: 'bar' },
+        { label: 'Keep walking', next: 'quiet_end' }] },
+      { id: 'late_help', name: 'Too late, or almost', text: '"She\'s my sister," says the woman at the library desk. She has a burn scar on one wrist, and she isn\'t crying, in a way that takes up the whole room. "You\'re the first person who came. Tell me what you saw."', choices: [
+        { label: 'Tell her about the grey car', text: 'She writes down every word. Then she tells you whose car it is, and what\'s in his office, and where he keeps the key.', fx: { who: 'nessa1', like: 15 }, mark: 'told Nessa about the car', next: 'bar' },
+        { label: 'Tell her you didn\'t see anything', text: 'She looks at you long enough to know.', fx: { who: 'nessa1', like: -15 }, next: 'quiet_end' }] },
+      { id: 'quiet_end', name: 'Nothing changes', ending: 'Nothing changes', text: 'The grey car goes past most nights. It never slows down for you now. You aren\'t sure that\'s better.', choices: [] }
+    ] }
+  ]
 };
 
 
@@ -705,7 +803,7 @@ const WORLD = {
    A choice can also have min: { stat, n }, has: an item id, and sleep. fx can hold item + count.
    One person: { id, name, about, start }       feelings run from -100 to 100
    ===================================================================== */
-const PLACES = { any: 'Anywhere', linked: 'Only when a fight leads to it', outside: 'On any street', Street: 'The Grates, on the street', Market: 'Corner market', Laundromat: 'Laundromat', 'Soup Kitchen': 'Soup kitchen', 'Labor Hall': 'Labor hall', Hostel: 'Hostel' };
+const PLACES = { any: 'Anywhere', linked: 'Only when something else leads to it', outside: 'On any street', Street: 'The Grates, on the street', Market: 'Corner market', Laundromat: 'Laundromat', 'Soup Kitchen': 'Soup kitchen', 'Labor Hall': 'Labor hall', Hostel: 'Hostel' };
 const WHENS = { any: ['Any time', 0, 24], morning: ['Morning, 5 AM to noon', 5, 12], afternoon: ['Afternoon, noon to 6 PM', 12, 18], evening: ['Evening, 6 to 10 PM', 18, 22], night: ['Night, 10 PM to 5 AM', 22, 29], day: ['Daytime, 8 AM to 6 PM', 8, 18], late: ['After dark, 6 PM to 5 AM', 18, 29] };
 const CHANCES = { 5: 'Rarely (5%)', 15: 'Sometimes (15%)', 35: 'Often (35%)', 100: 'Every time (100%)' };
 const FX = { money: ['Cash', 500], thirst: ['Thirst', 100], hunger: ['Hunger', 100], energy: ['Energy', 100], hygiene: ['Hygiene', 100], hours: ['Hours', 12], phys: ['Physique', 20] };
@@ -718,9 +816,10 @@ const PERKS = { '': 'Nothing special', sleep: 'Sleeping rough', safe: 'Not getti
 const SCENES = { city: 'Old city street', downtown: 'Glass towers', towers: 'Apartment towers', rich: 'Nice houses', neon: 'Nightlife', factory: 'Factories', rails: 'Railyard', water: 'Harbor', beach: 'Beach', park: 'Park', woods: 'Woods' };
 const REST = 8 * 60;                      // minutes before a repeating event can come back
 
+const COND = { '': 'Always', mark: 'If the game remembers', nomark: 'Unless the game remembers', seen: 'If they went through this scene', noseen: 'Unless they went through this scene', stat: 'If the player\'s stat is', bond: 'If a person\'s feeling is', item: 'If they\'re carrying', noitem: 'Unless they\'re carrying' };
 const COLORS = { orange: ['Orange', '#d98b4a'], teal: ['Teal', '#7fa9b5'], gold: ['Gold', '#c9a05c'], red: ['Red', '#b56b6b'], green: ['Green', '#8fae82'], violet: ['Violet', '#a08cba'], grey: ['Grey', '#a8a29a'] };
 const FEELINGS = [[75, 'Devoted to you'], [45, 'Trusts you'], [15, 'Likes you'], [-14, 'Neutral'], [-44, 'Dislikes you'], [-100, 'Hates you']];
-const KINDS = ['events', 'places', 'people', 'items', 'areas', 'foes'];
+const KINDS = ['stories', 'events', 'places', 'people', 'items', 'areas', 'foes'];
 const kindMap = () => Object.fromEntries(KINDS.map(k => [k, {}]));
 const mine = kindMap(), base = kindMap(), all = kindMap();   // the player's own, the built-in city, and both together
 const ID = { test: x => typeof x === 'string' && /^[a-z0-9]{3,40}$/i.test(x) }, own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -744,12 +843,25 @@ function cleanFx(f) {
   if (ID.test(f?.who)) { o.who = f.who; o.like = num(f.like, -100, 100); }
   if (ID.test(f?.item)) { const n = Math.round(num(f.count ?? 1, -20, 20)); if (n) { o.item = f.item; o.count = n; } }
   if (ID.test(f?.foe)) o.foe = f.foe;
+  if (ID.test(f?.story)) o.story = f.story;
   return o;
 }
 const cleanChoice = c => ({ label: str(c?.label, 120) || 'Continue', text: str(c?.text, 4000), fx: cleanFx(c?.fx), risk: num(c?.risk, 0, 100), badText: str(c?.badText, 4000), badFx: cleanFx(c?.badFx),
   min: { stat: own(NEEDS, c?.min?.stat) ? c.min.stat : '', n: num(c?.min?.n, 0, 1000) }, has: ID.test(c?.has) ? c.has : '', when: own(WHENS, c?.when) ? c.when : 'any', sleep: c?.sleep === true, trait: own(TRAITS, c?.trait) ? c.trait : '' });
 const cleanActions = a => (Array.isArray(a) ? a : []).slice(0, 8).map(x => ({ ...cleanChoice(x), daily: x?.daily === true }));
+const cleanCond = c => ({ k: own(COND, c?.k) ? c.k : '', a: str(c?.a, 90), dir: c?.dir === 'below' ? 'below' : 'above', n: num(c?.n, -100, 1000) });
 const CLEAN = {
+  stories(s) {
+    s = s && typeof s === 'object' ? s : {};
+    const ids = new Set(), where = p => own(PLACES, p) || ID.test(p) ? p : '';
+    const raw = (Array.isArray(s.scenes) ? s.scenes : []).slice(0, 80).map((x, i) => { let id = /^[a-z0-9_-]{1,40}$/i.test(x?.id) && typeof x.id === 'string' ? x.id : 's' + (i + 1); while (ids.has(id)) id += 'x'; ids.add(id); return [id, x || {}]; });
+    if (!raw.length) { raw.push(['s1', {}]); ids.add('s1'); }
+    const to = x => ids.has(x) ? x : '';
+    return { id: idOf(s.id), name: str(s.name, 60) || 'Untitled story', on: s.on !== false, repeat: s.repeat === true, place: where(s.place) || 'any', when: own(WHENS, s.when) ? s.when : 'any', chance: num(s.chance ?? 35, 1, 100), cond: cleanCond(s.cond),
+      scenes: raw.map(([id, x], i) => ({ id, name: str(x.name, 60), text: str(x.text, 6000), extras: (Array.isArray(x.extras) ? x.extras : []).slice(0, 6).map(e => ({ if: cleanCond(e?.if), text: str(e?.text, 3000) })),
+        place: i ? where(x.place) : '', when: i && own(WHENS, x.when) ? x.when : 'any', wait: i ? Math.round(num(x.wait, 0, 60)) : 0, clue: str(x.clue, 200), ending: str(x.ending, 80),
+        choices: (Array.isArray(x.choices) ? x.choices : []).slice(0, 6).map(c => ({ ...cleanChoice(c), next: to(c?.next), badNext: to(c?.badNext), onWin: to(c?.onWin), onLose: to(c?.onLose), onFlee: to(c?.onFlee), mark: str(c?.mark, 60), show: cleanCond(c?.show) })) })) };
+  },
   events(e) {
     e = e && typeof e === 'object' ? e : {};
     const text = str(e.text, 4000);
@@ -794,7 +906,7 @@ const CLEAN = {
 for (const k of KINDS) for (const x of WORLD[k]) base[k][x.id] = CLEAN[k](x);
 const merge = () => { for (const k of KINDS) all[k] = { ...base[k], ...mine[k] }; };
 merge();
-const usable = (kind, x) => kind === 'events' ? x.text : x.name;
+const usable = (kind, x) => kind === 'stories' ? x.scenes[0].text : kind === 'events' ? x.text : x.name;
 
 /* ---------- god mode: nothing drops, everything is open, free and unlocked ---------- */
 const god = () => !!State.variables.god, NEED_BARS = ['thirst', 'hunger', 'energy', 'hygiene'];
@@ -945,14 +1057,17 @@ function resolve(c) {
   const words = bad ? c.badText : c.text, sums = fxText(fx);
   if (words || sums) setup.say([words, sums && `(${sums})`].filter(Boolean).join(' '));
   if (all.people[fx.who]) v.likes = { ...v.likes, [fx.who]: Math.max(-100, Math.min(100, liking(fx.who) + warm(fx.like || 0))) };
-  if (fx.hours && !setup.pass(fx.hours, !!c.sleep)) return;
+  const how = bad ? 'bad' : 'good';
+  if (fx.hours && !setup.pass(fx.hours, !!c.sleep)) return how;
   if (all.items[fx.item]) giveItem(fx.item, fx.count);
   if (fx.money) setup.earn(fx.money);
   for (const k of ['thirst', 'hunger', 'energy', 'hygiene']) if (fx[k]) setup.add(k, fx[k]);
   if (fx.phys) train(fx.phys);
   if (own(SKILLS, c.trait)) learn(c.trait, bad ? .8 : 1.6);
   if (all.foes[fx.foe]) v.pend = fx.foe;
+  if (all.stories[fx.story]) v.pendStory = fx.story;
   setup.checkCollapse();
+  return how;
 }
 PASSAGES.Event = () => {
   const v = State.variables, e = v.ev.event, back = v.ev.back;
@@ -1016,7 +1131,7 @@ function drawPeople() {
   $('pcount').textContent = `People you know (${known.length})`;
   $('plist').innerHTML = known.map(p => { const n = liking(p.id); return `<div class="ev"><strong>${esc(p.name)}</strong><span class="${n < -14 ? 'cold' : 'soft'}">${feeling(n)} (${n})</span>${p.about ? `<span class="soft">${esc(p.about)}</span>` : ''}</div>`; }).join('');
 }
-PASSAGES.TestDone = () => '<h2>End of test</h2>\nYour real run hasn\'t changed.\n' + link('Back to the event maker', 'TestDone', () => {});
+PASSAGES.TestDone = () => '<h2>End of test</h2>\nYour real run hasn\'t changed.\n' + link('Back to the game maker', 'TestDone', () => {});
 
 /* ---------- saving ---------- */
 const EKEY = 'city-survival-events';
@@ -1064,7 +1179,7 @@ async function connect() {
       s.docs.forEach(d => { const x = CLEAN[kind]({ ...d.data(), id: d.id }); if (!(kind + '/' + x.id in dirty)) next[x.id] = x; });
       for (const path in dirty) { const [k, id] = path.split('/'); if (k === kind && was[id]) next[id] = was[id]; }
       mine[kind] = next; keep();
-      if (!same(kind, was, next)) { if (!$('elist').hidden) drawList(); else if (!$('game').hidden && !testing && kind !== 'events') refresh(); }
+      if (!same(kind, was, next)) { if (!$('elist').hidden) drawList(); else if (!$('game').hidden && !testing && kind !== 'events' && kind !== 'stories') refresh(); }
       if (Object.keys(dirty).length) push(); else status('Saved to your account.');
     }, () => status('Can\'t reach your saved work. Changes are kept in this browser.'));
   }
@@ -1120,7 +1235,7 @@ const TABS = { events: ['Events', 'event', 'Events pop up while you play. Start 
   items: ['Items', 'item', 'Any choice can give or take an item. The player carries them in a bag, and can sell them to places that buy things.'],
   areas: ['Districts', 'district', 'Districts are the areas on the city map. Put places in them, and give each one its own things to do on the street.'],
   foes: ['Fights', 'opponent', 'Opponents can jump the player on the street, or a choice in any event or place can start the fight.'] };
-let draft = null, before = '', tab = 'events';
+let draft = null, before = '', tab = 'stories';
 const opts = (o, cur) => Object.entries(o).map(([k, t]) => `<option value="${esc(k)}"${String(cur) === k ? ' selected' : ''}>${esc(Array.isArray(t) ? t[0] : t)}</option>`).join('');
 const get = p => p.split('.').reduce((o, k) => o?.[k], draft);
 const put = (p, x) => { const ks = p.split('.'), last = ks.pop(); ks.reduce((o, k) => o[k], draft)[last] = x; };
@@ -1128,18 +1243,18 @@ const area = (p, label, hint) => `<label for="${p}">${label}</label><textarea id
 const line = (p, label, hint) => `<label for="${p}">${label}</label><input id="${p}" data-p="${p}" maxlength="${p === 'name' ? { places: 30, people: 40 }[tab] || 80 : 120}" autocomplete="off" placeholder="${esc(hint)}" value="${esc(get(p) || '')}">`;
 const pick = (p, label, o) => `<label for="${p}">${label}</label><select id="${p}" data-p="${p}">${opts(o, get(p))}</select>`;
 const PCT = { risk: 1, rob: 1, cans: 1, buys: 1 };
-const shown = (k, n) => PCT[k] ? (n || 0) + '%' : (k === 'hours' || k === 'n' || k === 'start' || ['value', 'hp', 'str', 'skill', 'cash', 'guard'].includes(k) || !n) ? String(n || 0) : (n > 0 ? '+' : '') + n;
+const shown = (k, n) => PCT[k] ? (n || 0) + '%' : (k === 'hours' || k === 'n' || k === 'start' || ['wait', 'value', 'hp', 'str', 'skill', 'cash', 'guard'].includes(k) || !n) ? String(n || 0) : (n > 0 ? '+' : '') + n;
 const tick = (p, label) => `<label class="tick"><input type="checkbox" id="${p}" data-p="${p}"${get(p) ? ' checked' : ''}> ${label}</label>`;
 const names = (kind, none, skip) => ({ ...(none ? { '': none } : {}), ...Object.fromEntries(byName(kind).filter(x => x.id !== skip).map(x => [x.id, x.name])) });
 const step = (p, label) => { const k = p.split('.').pop(); return `<div class="step"><span>${label}</span><div><button type="button" data-s="${p}" data-d="-1" aria-label="${label} down">&minus;</button><output id="o-${p}">${shown(k, get(p))}</output><button type="button" data-s="${p}" data-d="1" aria-label="${label} up">+</button></div></div>`; };
-const more = p => { const open = get(p + '.item') || get(p + '.who') || get(p + '.foe'); return `<details${open ? ' open' : ''}><summary>Items, people and fights</summary>${itemRow(p)}${whoRow(p)}${pick(p + '.foe', 'Starts a fight with', names('foes', 'Nobody'))}</details>`; };
+const more = p => { const open = get(p + '.item') || get(p + '.who') || get(p + '.foe') || get(p + '.story'); return `<details${open ? ' open' : ''}><summary>Items, people, fights and stories</summary>${itemRow(p)}${whoRow(p)}${pick(p + '.foe', 'Starts a fight with', names('foes', 'Nobody'))}${pick(p + '.story', 'Starts a story', names('stories', 'None', tab === 'stories' ? draft.id : ''))}</details>`; };
 const steps = p => `<div class="steps">${Object.keys(FX).map(k => step(p + '.' + k, FX[k][0])).join('')}</div>` + more(p);
 const itemRow = p => `${pick(p + '.item', 'Item gained or lost', names('items', 'None'))}<div id="count-${p}"${get(p + '.item') ? '' : ' hidden'}>${step(p + '.count', 'How many (minus takes them away)')}</div>`;
 const peopleOpts = none => ({ '': none, ...Object.fromEntries(byName('people').map(x => [x.id, x.name])) });
 const whoRow = p => Object.keys(all.people).length ? `${pick(p + '.who', 'Whose opinion of you changes?', peopleOpts('Nobody\'s'))}<div id="like-${p}"${get(p + '.who') ? '' : ' hidden'}>${step(p + '.like', 'How much they like you')}</div>` : '';
-const choiceSet = (list, i, title) => { const c = Object.assign(draft[list][i], { ...blankChoice(), ...draft[list][i] }), p = `${list}.${i}`; return `<fieldset><legend>${title} ${i + 1}</legend>
+const choiceSet = (list, i, title) => { const p = `${list}.${i}`, tale = list.startsWith('scenes'), c = Object.assign(get(p), { ...(tale ? storyChoice() : blankChoice()), ...get(p) }); return `<fieldset><legend>${title} ${i + 1}</legend>
     ${line(p + '.label', 'Button text', list === 'actions' ? 'Buy a bowl' : 'Take the package')}
-    ${area(p + '.text', 'What happens', 'Nobody stops you.')}${steps(p + '.fx')}
+    ${area(p + '.text', tale ? 'What happens right after (optional)' : 'What happens', 'Nobody stops you.')}${tale ? storyRows(p) + `<details><summary>What it costs or gives</summary>${steps(p + '.fx')}</details>` : steps(p + '.fx')}
     ${step(p + '.risk', 'Chance it goes wrong')}
     ${pick(p + '.trait', 'What helps it go right', TRAITS)}
     <details${c.min.stat || c.has || c.sleep || c.when !== 'any' ? ' open' : ''}><summary>Requirements</summary>
@@ -1147,9 +1262,9 @@ const choiceSet = (list, i, title) => { const c = Object.assign(draft[list][i], 
       ${pick(p + '.has', 'Needs to be carrying (they keep it)', names('items', 'Nothing'))}
       ${pick(p + '.when', 'Only at this time', WHENS)}
       ${tick(p + '.sleep', 'This is sleep, so it doesn\'t tire them out')}</details>
-    <div id="bad${i}"${c.risk ? '' : ' hidden'}>${area(p + '.badText', 'What happens if it goes wrong', 'Two men step out of an alley.')}${steps(p + '.badFx')}</div>
+    <div id="bad-${p}"${c.risk ? '' : ' hidden'}>${area(p + '.badText', 'What happens if it goes wrong', 'Two men step out of an alley.')}${steps(p + '.badFx')}</div>
     ${list === 'actions' ? `<label class="tick"><input type="checkbox" id="${p}.daily" data-p="${p}.daily"${c.daily ? ' checked' : ''}> Only once a day</label>` : ''}
-    <button data-rm="${i}">Remove this ${title.toLowerCase()}</button></fieldset>`; };
+    <button data-rm="${p}">Remove this ${title.toLowerCase()}</button></fieldset>`; };
 
 const card = (e, about) => { const own_ = !!mine[tab][e.id], built = !!base[tab][e.id], some = tab === 'people' || tab === 'items', fixed = e.id === 'home' || tab === 'foes';
   return `<div class="ev"><strong>${esc(e.name)}</strong><span class="soft">${esc(about(e))}${e.on === false ? ', turned off' : ''}</span>
@@ -1158,7 +1273,8 @@ function drawList() {
   const box = id => $('elist').querySelector(id)?.open ? ' open' : '', io = box('#io'), city = box('#city'), pasted = $('paste')?.value || '';
   const list = byName(tab).filter(x => mine[tab][x.id]), built = byName(tab).filter(x => !mine[tab][x.id]);
   const n = (x, w) => `${x} ${w}${x === 1 ? '' : 's'}`;
-  const about = { events: e => `${placeName(e.place)}, ${WHENS[e.when][0].split(',')[0].toLowerCase()}, ${e.chance}%`,
+  const about = { stories: s => `${n(s.scenes.length, 'scene')}, ${n(new Set(s.scenes.map(x => x.ending).filter(Boolean)).size, 'named ending')}. Starts: ${placeName(s.place).toLowerCase()}, ${WHENS[s.when][0].split(',')[0].toLowerCase()}`,
+    events: e => `${placeName(e.place)}, ${WHENS[e.when][0].split(',')[0].toLowerCase()}, ${e.chance}%`,
     places: p => `In ${all.areas[p.area]?.name || 'a district you deleted'}. ${WHENS[p.when][0]}. ${n(p.actions.length, 'thing')} to do`,
     people: p => `Now: ${feeling(liking(p.id)).toLowerCase()} (${liking(p.id)})`,
     items: x => [x.value ? `Worth $${x.value}` : 'Can\'t be sold', x.use && 'can be used', x.slot && 'clothing', x.perk && 'helps with ' + PERKS[x.perk].toLowerCase()].filter(Boolean).join(', '),
@@ -1216,12 +1332,12 @@ const FORMS = {
     ${pick('slot', 'Can it be worn?', SLOTS)}
     <div id="slotbox"${draft.slot ? '' : ' hidden'}>${step('looks', 'Attractiveness')}${step('allure', 'Allure')}${step('guard', 'Protection in fights')}</div>
     <div id="usebox"${draft.use ? '' : ' hidden'}><h2>What using it does</h2>${steps('fx')}</div>`,
-  foes: () => { const after = { '': 'The usual' }; for (const e of byName('events')) after[e.id] = `Play "${e.name}"`;
+  foes: () => { const after = { '': 'The usual' }; for (const e of byName('events')) after[e.id] = `Play "${e.name}"`; for (const e of byName('stories')) after[e.id] = `Start the story "${e.name}"`;
     return `${line('name', 'Name (starts a sentence, like "The mugger")', 'The mugger')}${area('text', 'What the player reads when it starts', 'He steps out from between two parked cars.')}
     ${pick('area', 'Where they jump the player', { none: 'Nowhere, only when a choice starts it', any: 'Any street', ...names('areas') })}${pick('when', 'When', WHENS)}
     ${pick('wants', 'What they want', WANTS)}
     <div class="steps">${step('hp', 'Health')}${step('str', 'Strength')}${step('skill', 'Skill')}${step('cash', 'Cash they carry')}</div>
-    <h2>What happens after</h2><p class="soft">Leave these on "The usual", or pick an event you wrote. Set that event's Where to "Only when a fight leads to it".</p>
+    <h2>What happens after</h2><p class="soft">Leave these on "The usual", or pick an event or story you wrote. Set its Where to "Only when something else leads to it".</p>
     ${pick('onWin', 'If the player wins', after)}${pick('onLose', 'If the player loses', after)}${pick('onFlee', 'If the player gets away', after)}`; },
   areas: () => `${line('name', 'Name on the map', 'Night market')}${area('text', 'What the player sees there', 'Strings of bulbs and smoke from a hundred grills.')}
     ${pick('scene', 'What it looks like', SCENES)}
@@ -1232,9 +1348,14 @@ const FORMS = {
     ${draft.actions.length < 8 ? '<button data-addc="actions">Add a thing to do</button>' : ''}`
 };
 function drawForm() {
+  if (tab === 'stories' && sceneAt >= 0) {
+    $('eform').innerHTML = `<button data-outline>Back to the story</button><h1>${sceneAt ? 'Scene' : 'Opening scene'}</h1>${FORMS.stories()}
+    <button data-outline class="main">Done with this scene</button><button data-tryscene>Try it from here</button>${sceneAt ? '<button data-rmscene>Delete this scene</button>' : ''}`;
+    return;
+  }
   $('eform').innerHTML = `<h1>${all[tab][draft.id] ? 'Edit' : 'New'} ${TABS[tab][1]}</h1>${FORMS[tab]()}
   <p id="ferr" role="alert"></p>
-  <button data-save class="main">Save</button>${tab === 'people' || tab === 'items' ? '' : '<button data-savetry>Save and try it</button>'}<button data-cancel>Cancel</button>`;
+  <button data-save class="main">Save</button>${tab === 'stories' ? '<button data-tryscene>Try it without saving</button>' : tab === 'people' || tab === 'items' ? '' : '<button data-savetry>Save and try it</button>'}<button data-cancel>Cancel</button>`;
 }
 function show(view) {
   $('game').hidden = view !== 'game'; $('view').style.display = view === 'game' ? '' : 'none';
@@ -1242,22 +1363,30 @@ function show(view) {
   if (view === 'list') drawList(); if (view === 'form') drawForm();
   scrollTo(0, 0);
 }
-function edit(e) { draft = JSON.parse(JSON.stringify(e)); before = JSON.stringify(draft); show('form'); }
+function edit(e) { sceneAt = -1; draft = JSON.parse(JSON.stringify(e)); before = JSON.stringify(draft); show('form'); }
 function tryItem(e) {
+  if (tab === 'stories') return tryStory(e, 0);
   testing = true;
   const v = State.variables; Object.assign(v, { money: Math.max(v.money, 100), thirst: 70, hunger: 70, energy: 70, hygiene: 70, collapsed: '', msg: '' });
   if (tab === 'places') { place = 'place:' + e.id; v.area = e.area; } else if (tab === 'areas') { place = streetOf(e.id); v.area = e.id; } else if (tab === 'foes') startFight(e, 'TestDone'); else { v.ev = { event: e, back: 'TestDone' }; place = 'Event'; } show('game'); render();
 }
-function endTest() { testing = null; refresh(); show('list'); }
+function endTest() { testing = null; testStory = null; refresh(); show(draft ? 'form' : 'list'); }
 function saveDraft() {
   const f = tab === 'events' ? 'text' : 'name';
   if (!draft[f].trim()) { $('ferr').textContent = f === 'text' ? 'Write what the player reads first.' : 'Give it a name first.'; $(f).focus(); return null; }
+  if (tab === 'stories' && !draft.scenes[0].text.trim()) { $('ferr').textContent = 'Write the opening scene first.'; return null; }
   if (draft.actions) draft.actions = draft.actions.filter(a => a.label.trim() || a.text.trim());   // drop ones left empty
   const e = CLEAN[tab](draft); store(tab, e.id, e); draft = null; return e;
 }
 const aiText = () => `Write content for a text survival game set in a rough city district. The player is an adult who arrived with $20 and gets by on collecting cans. Every character is an adult.
 Reply with only one JSON object. Leave out any of the lists you don't need. It looks like this:
-${JSON.stringify({ people: [{ id: 'dez1', name: 'Dez', about: 'One line about them.', start: 0 }],
+${JSON.stringify({ stories: [{ id: 'suitcase1', name: 'The suitcase', place: 'outside', when: 'late', chance: 35, scenes: [
+    { id: 'open', name: 'Opening', text: 'What the player reads.', choices: [{ label: 'Take it', next: 'alone' }, { label: 'Hide', trait: 'stealth', risk: 40, text: 'It works.', next: 'alone', badText: 'It doesn\'t.', badNext: 'caught' }, { label: 'Leave it', text: 'What happens.', next: '' }] },
+    { id: 'alone', name: 'Alone with it', text: 'What the player reads.', choices: [{ label: 'Open it', mark: 'opened the suitcase', next: 'deliver' }, { label: 'Leave it shut', next: 'deliver' }] },
+    { id: 'caught', name: 'Caught', text: 'What the player reads.', choices: [{ label: 'Fight', fx: { foe: 'mugger1' }, next: 'deliver', onLose: 'lost' }] },
+    { id: 'deliver', name: 'Two days later', place: 'libra1', when: 'day', wait: 2, clue: 'Take it to the library in Old Town.', text: 'What the player reads.', extras: [{ if: { k: 'mark', a: 'opened the suitcase' }, text: 'Text that only shows if they opened it.' }], ending: 'Delivered', choices: [{ label: 'Lie about it', show: { k: 'mark', a: 'opened the suitcase' }, next: '' }, { label: 'Hand it over', next: '' }] },
+    { id: 'lost', name: 'It\'s gone', text: 'What the player reads.', ending: 'Empty hands', choices: [] }] }],
+  people: [{ id: 'dez1', name: 'Dez', about: 'One line about them.', start: 0 }],
   items: [{ id: 'coffee1', name: 'Hot coffee', text: 'One line.', value: 2, use: true, fx: { energy: 12 }, perk: '' }],
   foes: [{ id: 'robber1', name: 'The mugger', text: 'What the player reads.', area: 'any', when: 'late', wants: 'money', hp: 45, str: 8, skill: 20, cash: 8, onWin: '', onLose: '', onFlee: '' }],
   areas: [{ id: 'nightmarket1', name: 'Night market', scene: 'neon', links: ['lantern1'], bus: true, fountain: false, cans: 100, rob: 20, text: 'What the player sees.', actions: [] }],
@@ -1265,7 +1394,13 @@ ${JSON.stringify({ people: [{ id: 'dez1', name: 'Dez', about: 'One line about th
   events: [{ id: 'courier1', name: 'Night courier', place: 'Street', when: 'night', chance: 15, repeat: true, after: '', need: { stat: 'money', dir: 'below', n: 20 }, bond: { who: 'dez1', dir: 'above', n: 15 }, text: 'What the player reads.', choices: [{ label: 'Button text', text: 'What happens.', fx: { money: 30, energy: -10, hours: 2, who: 'dez1', like: 5 }, risk: 30, badText: 'What happens if it goes wrong.', badFx: { money: -20 } }] }] }, null, 1)}
 Rules:
 - id: 3 or more letters and numbers, no spaces, different for everything.
-- An event's place: ${Object.keys(PLACES).join(', ')}, a district's id, or a place's id. when: ${Object.keys(WHENS).join(', ')}. color: ${Object.keys(COLORS).join(', ')}.
+- stories are branching stories, and the best thing to write. The first scene opens the story. Every choice names the next scene, and different choices should lead to different scenes. Aim for 8 to 20 scenes, 3 or more endings, and choices that matter several scenes later. Avoid choices that all lead to the same place.
+- next: a scene id, or empty to end the story. badNext: where it goes if the risk fails. onWin, onLose, onFlee: where it goes after a fight started with fx.foe. Name each ending in ending, on the scene where the story stops.
+- A scene can wait: place, when and wait (days) hold it until the player is there at the right time. Always give a waiting scene a clue for the journal. Leave all three out and it plays at once.
+- mark: a memory saved when that choice is picked. Any later scene, in this story or another, can check it.
+- if (on extras) and show (on choices) are conditions: { k, a, dir, n }. k: mark or nomark (a is the memory), seen or noseen (a is storyid:sceneid), stat (a is a stat, dir above or below, n), bond (a is a person's id, dir, n), item or noitem (a is an item's id). A story can have cond in the same format for who it starts for.
+- fx.story, in any event or place: starts a story. Give that story the place linked if it should only start that way.
+- Story and event places: ${Object.keys(PLACES).join(', ')}, a district's id, or a place's id. when: ${Object.keys(WHENS).join(', ')}. color: ${Object.keys(COLORS).join(', ')}.
 - chance: percent, 1 to 100. Most should be 5 to 15.
 - after: empty, or another event's id, or id:0 for that event's first choice, id:1 for its second.
 - need.stat: empty, money, thirst, hunger, energy, hygiene or day. dir: below or above.
@@ -1287,6 +1422,7 @@ Rules:
 - Money is tight: a meal is $5, a hostel bed $15, a day of hard labor pays $80.
 People already in the game: ${byName('people').map(p => `${p.name} (id ${p.id})`).join(', ') || 'none'}.
 Districts: ${byName('areas').map(p => `${p.name} (id ${p.id})`).join(', ')}.
+Stories: ${byName('stories').map(p => `${p.name} (id ${p.id})`).join(', ') || 'none'}.
 Opponents: ${byName('foes').map(p => `${p.name} (id ${p.id})`).join(', ')}.
 Items: ${byName('items').map(p => `${p.name} (id ${p.id})`).join(', ')}.
 Places: ${byName('places').map(p => `${p.name} (id ${p.id})`).join(', ') || 'none'}.`;
@@ -1298,9 +1434,9 @@ function pasteIn() {
   const t = $('paste').value, note = $('pnote'); let got;
   try { got = JSON.parse(t.slice(t.search(/[[{]/), Math.max(t.lastIndexOf(']'), t.lastIndexOf('}')) + 1)); } catch (e) { note.textContent = 'That isn\'t complete. Copy the whole answer, including the first and last bracket.'; return; }
   if (Array.isArray(got)) got = { events: got };
-  else if (!KINDS.some(k => Array.isArray(got[k]))) got = { events: [got] };
+  else if (!KINDS.some(k => Array.isArray(got[k]))) got = Array.isArray(got.scenes) ? { stories: [got] } : { events: [got] };
   let count = 0;
-  for (const kind of ['people', 'items', 'areas', 'foes', 'places', 'events']) for (const raw of Array.isArray(got[kind]) ? got[kind] : []) {
+  for (const kind of ['people', 'items', 'areas', 'foes', 'places', 'stories', 'events']) for (const raw of Array.isArray(got[kind]) ? got[kind] : []) {
     const x = CLEAN[kind](raw); if (!usable(kind, x)) continue;
     if (kind === 'events' && !own(PLACES, x.place) && !all.places[x.place] && !all.areas[x.place]) x.place = 'any';
     if (kind === 'places' && !all.areas[x.area]) x.area = 'home';
@@ -1319,6 +1455,7 @@ $('maker').addEventListener('input', ev => {
     $(k + '-' + m[1]).hidden = !ev.target.value;
     if (ev.target.value && !get(q)) { put(q, n); $('o-' + q).textContent = '+' + n; }
   }
+  storyInput(p, ev.target.value);
   if (p === 'slot') $('slotbox').hidden = !ev.target.value;
   if (p === 'use') $('usebox').hidden = !ev.target.checked;
 });
@@ -1327,14 +1464,15 @@ $('maker').addEventListener('click', ev => {
   const d = b.dataset;
   if (d.s) {
     const k = d.s.split('.').pop(), now = get(d.s) || 0, dir = +d.d;
-    const big = /(need|min)\.n$/.test(d.s), size = k === 'hours' ? 0.5 : ['count', 'str', 'guard', 'phys', 'looks', 'allure'].includes(k) ? 1 : (k === 'money' || k === 'value' || big) && Math.abs(now + dir) <= 10 ? 1 : 5;
-    const max = big ? 1000 : { value: 500, count: 20, cans: 200, hp: 200, str: 40, cash: 500, guard: 20, looks: 40, allure: 40 }[k] || FX[k]?.[1] || 100, min = k === 'hp' ? 10 : k === 'str' ? 1 : PCT[k] || big || ['value', 'hours', 'skill', 'cash', 'guard'].includes(k) ? 0 : -max;
+    const big = /(need|min)\.n$/.test(d.s), cond = /(^cond|show|if)\.n$/.test(d.s), size = k === 'hours' ? 0.5 : ['count', 'wait', 'str', 'guard', 'phys', 'looks', 'allure'].includes(k) ? 1 : (k === 'money' || k === 'value' || big) && Math.abs(now + dir) <= 10 ? 1 : 5;
+    const max = big || cond ? 1000 : k === 'wait' ? 60 : { value: 500, count: 20, cans: 200, hp: 200, str: 40, cash: 500, guard: 20, looks: 40, allure: 40 }[k] || FX[k]?.[1] || 100, min = k === 'hp' ? 10 : k === 'str' ? 1 : PCT[k] || big || ['value', 'hours', 'skill', 'cash', 'guard', 'wait'].includes(k) ? 0 : cond ? -100 : -max;
     const x = Math.max(min, Math.min(max, now + dir * size)); put(d.s, x); $('o-' + d.s).textContent = shown(k, x);
-    if (k === 'risk') $('bad' + d.s.split('.')[1]).hidden = !x;
-  } else if (d.tab) { tab = d.tab; drawList(); }
+    if (k === 'risk') for (const id of ['bad-', 'alt-']) { const box = $(id + d.s.slice(0, -5)); if (box) box.hidden = !x; }
+  } else if (tab === 'stories' && storyClick(d)) return;
+  else if (d.tab) { tab = d.tab; drawList(); }
   else if (d.new) {
     const e = CLEAN[tab]({ ...TEMPLATES[tab][d.new], id: newId() });
-    if (d.new.startsWith('Blank')) { e.name = ''; if (e.choices) e.choices = [blankChoice()]; if (tab === 'places') e.actions = [blankChoice()]; }
+    if (d.new.startsWith('Blank')) { e.name = ''; if (e.choices) e.choices = [blankChoice()]; if (e.scenes) e.scenes[0].choices = [storyChoice(), storyChoice()]; if (tab === 'places') e.actions = [blankChoice()]; }
     edit(e);
   }
   else if (d.edit) edit(all[tab][d.edit]);
@@ -1344,8 +1482,8 @@ $('maker').addEventListener('click', ev => {
   else if (d.copy) copy(d.copy === 'ai' ? aiText() : JSON.stringify(Object.fromEntries(KINDS.map(k => [k, Object.values(mine[k])])), null, 1), b);
   else if ('paste' in d) pasteIn();
   else if ('play' in d) { show('game'); refresh(); }
-  else if (d.addc) { const l = draft[d.addc]; l.push(blankChoice()); drawForm(); $(`${d.addc}.${l.length - 1}.label`).focus(); }
-  else if (d.rm) { (draft.choices || draft.actions).splice(+d.rm, 1); drawForm(); }
+  else if (d.addc) { const l = get(d.addc); l.push(tab === 'stories' ? storyChoice() : blankChoice()); drawForm(); $(`${d.addc}.${l.length - 1}.label`).focus(); }
+  else if (d.rm) { const ks = d.rm.split('.'), at = +ks.pop(); get(ks.join('.')).splice(at, 1); drawForm(); }
   else if ('save' in d) { if (saveDraft()) show('list'); }
   else if ('savetry' in d) { const e = saveDraft(); if (e) tryItem(e); }
   else if ('cancel' in d) { if (JSON.stringify(draft) !== before && b.textContent === 'Cancel') b.textContent = 'Tap again to lose your changes'; else { draft = null; show('list'); } }
@@ -1396,7 +1534,7 @@ const tips = (c, cash) => cash > 0 && (c.trait === 'looks' || c.trait === 'allur
   setup.collectCans = () => { cans(); train(.5); learn('smarts', .3); };
   setup.dayLabor = short => { const before = State.variables.shifts; labor(short); if (State.variables.shifts > before) { train(short ? 1.4 : 2.6); learn('handy', short ? .6 : 1); } };
   setup.pickChance = base => limit(base + (looks() - 50) * .2 + phys() * .25, 20, 95);
-  setup.recover = () => { recover(); State.variables.hurt = 0; delete State.variables.fight; delete State.variables.pend; };
+  setup.recover = () => { recover(); State.variables.hurt = 0; delete State.variables.fight; delete State.variables.pend; delete State.variables.afterFight; delete State.variables.tale; };
   const meal = setup.buyMeal, bin = setup.dumpster, soup = setup.soupKitchen;
   setup.buyMeal = () => { meal(); train(-.7); };                                               // junk food
   setup.dumpster = () => { bin(); train(-.5); };
@@ -1458,15 +1596,18 @@ function endFight(how, text) {
     v.hurt = limit(wound * (spar ? .25 : how === 'lose' ? .6 : .7));
     learn('brawl', how === 'win' ? 4 : how === 'lose' ? 2.5 : 1); train(.5);
   }
-  const next = all.events[foe['on' + how[0].toUpperCase() + how.slice(1)]];
+  const tale = v.afterFight, slot = foe['on' + how[0].toUpperCase() + how.slice(1)]; delete v.afterFight;
+  const next = tale ? null : all.events[slot], begins = tale || testing ? null : all.stories[slot];
   if (how === 'win') { if (foe.cash) { setup.earn(foe.cash); setup.say(`You pick up ${setup.cash(foe.cash)}.`); } }
-  if (how === 'lose' && !spar && !next) {                 // the default ending, used when no event is set
+  if (how === 'lose' && !spar && !next && !begins && !tale?.ownLoss) {                 // the default ending, used when no event is set
     const lost = Math.round(v.money * (foe.wants === 'money' ? 50 : 20)) / 100;
     if (lost && !god()) { setup.earn(-lost); setup.say(`${setup.cash(lost)} is gone.`); }
     setup.say('You come to on the pavement an hour later.'); setup.pass(1, true);
   }
   setup.checkCollapse();
   if (next && !testing && !v.collapsed) { v.ev = { event: next, back: f.back }; place = 'Event'; } else place = f.back;
+  if (begins && !v.collapsed && canBegin(begins)) startStory(begins, f.back);
+  if (tale) afterFightStory(tale, how, f.back);
 }
 function fightMove(move) {
   const v = State.variables, f = v.fight, foe = f.foe, N = foe.name, has = x => random(1, 100) <= x, say = setup.say;
@@ -1519,7 +1660,7 @@ PASSAGES.Fight = () => {
   const v = State.variables, f = v.fight; if (!f) return link('Go on', 'Street', () => { place = 'Street'; });
   const foe = f.foe, go = (label, move) => link(label, 'Fight', () => fightMove(move)) + '\n';
   if (!f.round) {
-    if (foe.wants === 'spar') return `${esc(foe.text)}\n` + go('Start', 'start') + link('Not today', f.back, () => { delete v.fight; place = f.back; });
+    if (foe.wants === 'spar') return `${esc(foe.text)}\n` + go('Start', 'start') + link('Not today', f.back, () => { const tale = v.afterFight; delete v.fight; delete v.afterFight; place = f.back; if (tale) afterFightStory(tale, 'flee', f.back); });
     return `${esc(foe.text)}\n` + (f.early ? 'You spotted this early.\n' + go('Slip away unseen', 'sneak') : '') + go('Fight', 'start') + go('Run', 'run') + go('Talk your way out', 'talk')
       + (foe.wants === 'money' && v.money >= 1 ? go(`Hand over most of your cash (${setup.cash(Math.round(v.money * 60) / 100)})`, 'pay') : '');
   }
@@ -1533,12 +1674,231 @@ PASSAGES.Fight = () => {
 };
 
 
+/* =====================================================================
+   BRANCHING STORIES
+   One story: { id, name, on, repeat, place, when, chance, cond, scenes }      place/when/chance/cond: how it starts
+   One scene: { id, name, text, extras: [{ if, text }], place, when, wait, clue, ending, choices }
+     The first scene opens the story. A later scene with no place, time or wait plays straight away.
+     Otherwise the story pauses, and picks up when the player is there at the right time.
+   A story choice is an event choice plus:
+     next, badNext      scene ids ('' ends the story; an empty badNext means the same as next)
+     onWin, onLose, onFlee   scene ids after a fight this choice starts ('' means next)
+     mark               a memory to keep, which any story can check later
+     show               a condition: the choice is hidden unless it holds
+   A condition: { k, a, dir, n }. See COND in events.js.
+   Progress is in State.variables.tales[id] = { at, since, seen, done }, memories in .marks.
+   ===================================================================== */
+let testStory = null, sceneAt = -1;
+const storyOf = id => testing && testStory?.id === id ? testStory : all.stories[id];
+const sceneOf = (s, id) => s?.scenes.find(x => x.id === id);
+const taleOf = id => State.variables.tales?.[id];
+const setTale = (id, t) => { State.variables.tales = { ...State.variables.tales, [id]: t }; };
+
+/* ---------- conditions ---------- */
+function holds(c) {
+  if (!c?.k) return true;
+  const v = State.variables, side = x => c.dir === 'below' ? x < c.n : x >= c.n;
+  const [story, scene] = String(c.a).split(':');
+  switch (c.k) {
+    case 'mark': return !!v.marks?.[c.a];
+    case 'nomark': return !v.marks?.[c.a];
+    case 'seen': return !!taleOf(story)?.seen?.[scene];
+    case 'noseen': return !taleOf(story)?.seen?.[scene];
+    case 'stat': return own(NEEDS, c.a) && c.a ? side(statOf(c.a)) : true;
+    case 'bond': return all.people[c.a] ? side(liking(c.a)) : false;
+    case 'item': return !!carrying(c.a);
+    case 'noitem': return !carrying(c.a);
+  }
+  return true;
+}
+
+/* ---------- playing ---------- */
+const rightPlace = (p, dest) => !p || happensAt(p, dest) || (!own(PLACES, p) && !all.places[p] && !all.areas[p]);      // a deleted place never blocks a story
+const straightOn = s => testing || (!s.place && !s.wait && s.when === 'any');
+const canBegin = s => { const t = taleOf(s.id); return testing || (s.on && s.scenes[0]?.text && (!t || (t.done && s.repeat))); };
+const pause = s => { const day = s.wait ? `in ${s.wait} day${s.wait > 1 ? 's' : ''}` : '', where = s.place && s.place !== 'any' ? placeName(s.place) : '', time = s.when === 'any' ? '' : WHENS[s.when][0].split(',')[0].toLowerCase(); return [where, time, day].filter(Boolean).join(', '); };
+function enterScene(s, scene, back) {
+  const v = State.variables, t = taleOf(s.id) || {};
+  setTale(s.id, { ...t, at: scene.id, since: v.minutes, seen: { ...t.seen, [scene.id]: 1 }, done: '' });
+  v.tale = { id: s.id, scene: scene.id, back }; place = 'Story';
+}
+function startStory(s, back) { State.variables.lastTale = State.variables.minutes; setTale(s.id, { seen: {} }); enterScene(s, s.scenes[0], back); }
+/* What should play now: first a story that was waiting for this place and time, then maybe a new one. */
+function storyFor(dest) {
+  const v = State.variables;
+  if (!onStreet(dest) && !own(PLACES, dest) && !customPlace(dest)) return null;
+  for (const id in v.tales || {}) {
+    const t = v.tales[id], s = all.stories[id], scene = !t.done && s?.on && sceneOf(s, t.at);
+    if (scene && rightPlace(scene.place, dest) && isTime(scene.when) && v.minutes >= t.since + scene.wait * 1440) return () => enterScene(s, scene, dest);
+  }
+  if (v.minutes < (v.lastTale ?? -9999) + 360) return null;
+  const fresh = Object.values(all.stories).filter(s => canBegin(s) && happensAt(s.place, dest) && isTime(s.when) && holds(s.cond) && random(1, 100) <= s.chance);
+  return fresh.length ? () => startStory(fresh[random(0, fresh.length - 1)], dest) : null;
+}
+/* Move the story on to a scene, or end it. Plays the scene now if nothing makes it wait. */
+function moveOn(s, from, nextId, back) {
+  const v = State.variables, t = taleOf(s.id) || { seen: {} }, next = sceneOf(s, nextId);
+  delete v.tale; place = back;
+  if (!next) {
+    const done = from?.ending || 'The end';
+    setTale(s.id, { ...t, at: '', done, since: v.minutes });
+    setup.say(from?.ending ? `Story finished: ${done}.` : 'That\'s the end of it.');
+  } else {
+    setTale(s.id, { ...t, at: next.id, since: v.minutes });
+    if (straightOn(next) && !v.collapsed) { if (testing && pause(next)) setup.say(`[Later: ${pause(next)}]`); enterScene(s, next, back); }
+  }
+}
+function chooseStory(s, scene, c, back) {
+  const v = State.variables;
+  if (!c) return moveOn(s, scene, '', back);
+  const bad = resolve(c) === 'bad', nextId = bad && c.badNext ? c.badNext : c.next;
+  if (c.mark && !bad) v.marks = { ...v.marks, [c.mark]: 1 };
+  if (v.pend && !v.collapsed) {                          // a fight comes first, and how it ends picks the scene
+    v.afterFight = { id: s.id, from: scene.id, win: c.onWin || nextId, lose: c.onLose || nextId, flee: c.onFlee || nextId, ownLoss: !!c.onLose };
+    setTale(s.id, { ...taleOf(s.id), at: nextId || scene.id });
+    delete v.tale; place = back; return;
+  }
+  moveOn(s, scene, nextId, back);
+}
+function afterFightStory(a, how, back) { const s = storyOf(a.id); if (s) moveOn(s, sceneOf(s, a.from), a[how], back); }
+PASSAGES.Story = () => {
+  const v = State.variables, s = storyOf(v.tale?.id), scene = sceneOf(s, v.tale?.scene), back = v.tale?.back || 'Street';
+  if (!scene) return 'The moment passes.\n' + link('Go on', 'Street', () => { delete v.tale; place = back; });
+  let o = esc(scene.text) + '\n' + scene.extras.filter(x => x.text && holds(x.if)).map(x => esc(x.text) + '\n').join('');
+  for (const c of scene.choices) {
+    if (!holds(c.show)) continue;
+    const no = blocked(c), tag = [c.fx.money < 0 && setup.cash(-c.fx.money).replace('.00', ''), c.risk && c.trait && `${TRAITS[c.trait].toLowerCase()} helps`].filter(Boolean).join(', ');
+    o += no ? `\n${esc(c.label)}: ${esc(no)}.\n` : '\n' + link(c.label + (tag ? ` (${tag})` : ''), 'Story', () => chooseStory(s, scene, c, back)) + '\n';
+  }
+  if (!links.length) o += link(scene.choices.length ? 'Walk away' : 'Continue', 'Story', () => chooseStory(s, scene, null, back));
+  return o;
+};
+function drawJournal() {
+  const v = State.variables, rows = Object.keys(v.tales || {}).map(id => [all.stories[id], v.tales[id]]).filter(r => r[0]);
+  const open = rows.filter(r => !r[1].done), done = rows.filter(r => r[1].done);
+  $('journal').hidden = !rows.length || !!testing;
+  $('jcount').textContent = `Journal (${open.length} open, ${done.length} finished)`;
+  $('jlist').innerHTML = open.map(([s, t]) => { const scene = sceneOf(s, t.at), hint = scene && (scene.clue || (pause(scene) && `Next: ${pause(scene)}.`)); return `<div class="ev"><strong>${esc(s.name)}</strong><span class="soft">${esc(hint || 'It isn\'t over.')}</span></div>`; }).join('')
+    + done.map(([s, t]) => `<div class="ev"><strong>${esc(s.name)}</strong><span class="soft">Ended: ${esc(t.done)}</span></div>`).join('');
+}
+
+/* ---------- writing them ---------- */
+TABS.stories = ['Stories', 'story', 'Stories branch. Each choice can lead to a different scene, right away or days later, and the game remembers what the player did.'];
+const blankCond = () => ({ k: '', a: '', dir: 'above', n: 0 });
+const blankScene = id => ({ id, name: '', text: '', extras: [], place: '', when: 'any', wait: 0, clue: '', ending: '', choices: [] });
+const storyChoice = () => ({ ...blankChoice(), next: '', badNext: '', onWin: '', onLose: '', onFlee: '', mark: '', show: blankCond() });
+const freshId = s => { let n = s.scenes.length + 1; while (sceneOf(s, 's' + n)) n++; return 's' + n; };
+TEMPLATES.stories = {
+  'Blank story': { scenes: [{ id: 's1', name: 'Opening', text: '', choices: [] }] },
+  'Someone needs help': { name: 'The man on the steps', place: 'outside', when: 'evening', chance: 35, scenes: [
+    { id: 's1', name: 'Opening', text: 'A man in a good suit is sitting on the kerb with one shoe on. "They took my phone. Could you just walk me to the bus?"', choices: [
+      { label: 'Walk him to the bus', text: 'He talks the whole way and never asks your name.', fx: { hours: 0.5 }, mark: 'helped the man in the suit', next: 's2' },
+      { label: 'Go through his pockets', text: 'A money clip. He doesn\'t even argue.', fx: { money: 22 }, mark: 'robbed the man in the suit', next: 's3' },
+      { label: 'Keep walking', text: 'He puts his head back down.', next: '' }] },
+    { id: 's2', name: 'He remembers', place: 'glass1', when: 'day', wait: 2, clue: 'The man you helped works somewhere on Glass Row.', ending: 'A good turn', text: 'The same man, both shoes on, comes out of a revolving door and stops dead. "It\'s you."', choices: [
+      { label: 'Let him buy you lunch', text: 'You order twice. He pretends not to notice.', fx: { hunger: 60, thirst: 30, hours: 1 } }] },
+    { id: 's3', name: 'So does he', place: 'outside', when: 'late', wait: 2, clue: 'Somebody has been asking about you.', ending: 'What you took', text: 'He\'s brought a friend this time. The friend is not in a suit.', choices: [
+      { label: 'Give it back', text: 'He counts it twice.', fx: { money: -22 } },
+      { label: 'Fight', text: 'The friend cracks his knuckles.', fx: { foe: 'tough1' } }] }] }
+};
+const allMarks = () => { const o = {}; for (const s of [...Object.values(all.stories), draft]) for (const x of s?.scenes || []) for (const c of x.choices) if (c.mark?.trim()) o[c.mark.trim()] = c.mark.trim(); return o; };
+const sceneName = (s, x) => x.name || x.text.slice(0, 30) || 'Empty scene';
+const sceneOpts = none => ({ ...(none === undefined ? {} : { '': none }), ...Object.fromEntries(draft.scenes.map(x => [x.id, sceneName(draft, x)])), '+': 'Make a new scene' });
+function condRow(p, title) {
+  const c = get(p) || blankCond(); if (!get(p)) put(p, c);
+  const seen = {}; for (const s of [draft, ...byName('stories').filter(s => s.id !== draft.id)]) for (const x of s.scenes) seen[`${s.id}:${x.id}`] = (s === draft ? '' : s.name + ': ') + sceneName(s, x);
+  const from = { mark: allMarks(), nomark: allMarks(), seen, noseen: seen, stat: NEEDS, bond: names('people'), item: names('items'), noitem: names('items') }[c.k];
+  let o = pick(p + '.k', title, COND);
+  if (from) { const list = { '': 'Pick one', ...from }; delete list['No rule']; if (c.a && !(c.a in list)) list[c.a] = c.a; list[''] = 'Pick one'; o += pick(p + '.a', 'Which one?', list); }
+  if (c.k === 'stat' || c.k === 'bond') o += `<div class="two"><div>${pick(p + '.dir', 'is', { above: 'at least', below: 'below' })}</div>${step(p + '.n', 'This number')}</div>`;
+  if ((c.k === 'mark' || c.k === 'nomark') && !Object.keys(allMarks()).length) o += '<p class="soft">Nothing to remember yet. Fill in "Remember this" on a choice first.</p>';
+  return o;
+}
+const whereOpts = none => ({ ...(none ? { '': none } : {}), ...PLACES, ...Object.fromEntries(byName('areas').filter(a => a.id !== 'home').map(a => [a.id, a.name + ', on the street'])), ...names('places') });
+/* The story as a tree. Each scene is drawn once; later arrows just name it. */
+function outline() {
+  const drawn = new Set();
+  const goes = (label, id, cls = '') => { const x = sceneOf(draft, id); return `<li${cls ? ` class="${cls}"` : ''}><span class="soft">${esc(label)}</span>${!id ? '<em>The story ends</em>' : !x ? '<em>Missing scene</em>' : drawn.has(id) ? `<em>Goes to "${esc(sceneName(draft, x))}"</em>` : node(x)}</li>`; };
+  const node = x => {
+    drawn.add(x.id);
+    const wait = pause(x), kids = [];
+    for (const c of x.choices) {
+      const l = c.label || 'Unnamed choice', fight = c.fx.foe || c.badFx.foe;
+      kids.push(goes(l, c.next));
+      if (c.risk && c.badNext && c.badNext !== c.next) kids.push(goes(l + ', if it goes wrong', c.badNext, 'bad'));
+      if (fight) for (const [k, t] of [['onWin', 'win'], ['onLose', 'lose'], ['onFlee', 'get away']]) if (c[k]) kids.push(goes(`${l}, if they ${t}`, c[k], 'bad'));
+    }
+    return `<button data-scene="${draft.scenes.indexOf(x)}">${esc(sceneName(draft, x))}${wait ? `<small>Waits: ${esc(wait)}</small>` : ''}${x.ending ? `<small>Ending: ${esc(x.ending)}</small>` : ''}${x.text.trim() ? '' : '<small>Nothing written yet</small>'}</button>${kids.length ? `<ul>${kids.join('')}</ul>` : ''}`;
+  };
+  const first = node(draft.scenes[0]), loose = draft.scenes.filter(x => !drawn.has(x.id));
+  return `<div class="tree">${first}</div>${loose.length ? `<h2>Not connected yet</h2><p class="soft">No choice leads to these.</p>${loose.map(x => drawn.has(x.id) ? '' : `<div class="tree">${node(x)}</div>`).join('')}` : ''}`;
+}
+/* Extra fields shown on a choice that belongs to a story scene. */
+function storyRows(p) {
+  const c = get(p), jump = k => c[k] ? `<button data-jump="${p}.${k}">Open that scene</button>` : '';
+  const fight = c.fx.foe || c.badFx.foe;
+  return `${pick(p + '.next', 'Leads to', sceneOpts('The story ends'))}${jump('next')}
+    <div id="alt-${p}"${c.risk ? '' : ' hidden'}>${pick(p + '.badNext', 'If it goes wrong, leads to', sceneOpts('The same scene'))}${jump('badNext')}</div>
+    ${fight ? ['onWin', 'onLose', 'onFlee'].map((k, i) => pick(`${p}.${k}`, ['If they win the fight', 'If they lose', 'If they get away'][i], sceneOpts('The same scene')) + jump(k)).join('') : ''}
+    ${line(p + '.mark', 'Remember this (a few words, checked later)', 'lied to Nessa')}
+    ${condRow(p + '.show', 'When does this choice appear?')}`;
+}
+FORMS.stories = () => {
+  if (sceneAt >= 0) {
+    const x = draft.scenes[sceneAt], p = `scenes.${sceneAt}`;
+    return `<p class="soft">${esc(draft.name || 'Untitled story')}</p>${line(p + '.name', 'Scene name (only you see this)', 'The deal')}
+    ${area(p + '.text', 'What the player reads', 'She slides the envelope across the table and doesn\'t let go of it.')}
+    ${x.extras.map((e, i) => `<fieldset><legend>Extra text ${i + 1}</legend>${condRow(`${p}.extras.${i}.if`, 'When does it appear?')}${area(`${p}.extras.${i}.text`, 'What it adds', 'She knows you opened it.')}<button data-rmx="${i}">Remove this text</button></fieldset>`).join('')}
+    ${x.extras.length < 6 ? '<button data-addx>Add text that only shows sometimes</button>' : ''}
+    ${sceneAt ? `<details${x.place || x.wait || x.when !== 'any' ? ' open' : ''}><summary>Make the player wait for this scene</summary><p class="soft">Leave these alone and it plays straight away.</p>
+      ${pick(p + '.place', 'Where', whereOpts('No need to go anywhere'))}${pick(p + '.when', 'When', WHENS)}${step(p + '.wait', 'Days that must pass first')}
+      ${line(p + '.clue', 'Journal note while they wait', 'Nessa wants you at The Lantern after dark.')}</details>` : ''}
+    ${x.choices.map((c, i) => choiceSet(p + '.choices', i, 'Choice')).join('')}
+    ${x.choices.length < 6 ? `<button data-addc="${p}.choices">Add a choice</button>` : ''}
+    ${line(p + '.ending', 'If the story ends here, name the ending', 'Walked away clean')}`;
+  }
+  return `${line('name', 'Story name (the player sees it in their journal)', 'The red suitcase')}
+  <h2>Scenes</h2><p class="soft">Tap a scene to write it.</p>${outline()}
+  <h2>How it starts</h2>${pick('place', 'Where', whereOpts())}${pick('when', 'When', WHENS)}${pick('chance', 'How often', { ...CHANCES, ...(draft.chance in CHANCES ? {} : { [draft.chance]: draft.chance + '%' }) })}
+  ${condRow('cond', 'Who can it start for?')}${tick('repeat', 'It can happen again after it ends')}`;
+};
+function openScene(i) { sceneAt = i; drawForm(); scrollTo(0, 0); }
+function storyClick(d) {
+  const x = draft?.scenes?.[sceneAt];
+  if (d.scene) openScene(+d.scene);
+  else if (d.jump) openScene(draft.scenes.indexOf(sceneOf(draft, get(d.jump))));
+  else if ('outline' in d) openScene(-1);
+  else if ('addx' in d) { x.extras.push({ if: blankCond(), text: '' }); drawForm(); }
+  else if (d.rmx) { x.extras.splice(+d.rmx, 1); drawForm(); }
+  else if ('rmscene' in d) {
+    draft.scenes.splice(sceneAt, 1);
+    for (const s of draft.scenes) for (const c of s.choices) for (const k of ['next', 'badNext', 'onWin', 'onLose', 'onFlee']) if (c[k] === x.id) c[k] = '';
+    openScene(-1);
+  }
+  else if ('tryscene' in d) tryStory(CLEAN.stories(draft), Math.max(0, sceneAt));
+  else return false;
+  return true;
+}
+/* Picking "Make a new scene" in any "leads to" box adds one and points at it. */
+function storyInput(p, value) {
+  if (tab !== 'stories') return;
+  if (value === '+' && /\.(next|badNext|onWin|onLose|onFlee)$/.test(p)) { const s = blankScene(freshId(draft)); s.name = `Scene ${draft.scenes.length + 1}`; draft.scenes.push(s); put(p, s.id); drawForm(); }
+  else if (/\.(next|badNext|onWin|onLose|onFlee|foe)$/.test(p)) drawForm();
+  else if (/(^cond|\.show|\.if)\.k$/.test(p)) { put(p.replace(/k$/, 'a'), ''); drawForm(); }
+}
+function tryStory(s, at) {
+  testing = true; testStory = s;
+  const v = State.variables; Object.assign(v, { money: Math.max(v.money, 100), thirst: 80, hunger: 80, energy: 80, hygiene: 70, collapsed: '', msg: '' });
+  setTale(s.id, { seen: {} }); enterScene(s, s.scenes[at], 'TestDone'); show('game'); render();
+}
+
+
 const SHOPS = {
   Market: ['24 hr market', '#d98b4a'], Laundromat: ['Laundromat', '#7fa9b5'], 'Soup Kitchen': ['Soup kitchen', '#c9a05c'],
   'Labor Hall': ['Labor hall', '#a8a29a'], Hostel: ['Hostel', '#b56b6b'], Collapse: ['Clinic', '#9db8ac']
 };
 function drawScene() {
-  const shop = signFor(place === 'Event' ? State.variables.ev.back : place), h = setup.hourOfDay(), day = h >= 7 && h < 18, edge = (h >= 5 && h < 7) || (h >= 18 && h < 20);
+  const shop = signFor(place === 'Event' ? State.variables.ev.back : place === 'Story' ? State.variables.tale?.back : place), h = setup.hourOfDay(), day = h >= 7 && h < 18, edge = (h >= 5 && h < 7) || (h >= 18 && h < 20);
   const [a, b, far, near] = day ? ['#77808f', '#b3a59d', '#69697a', '#3b3644'] : edge ? ['#463d5c', '#c4785a', '#4d4056', '#2b2532'] : ['#15141f', '#352d42', '#262232', '#18151e'];
   const win = day ? '#565063' : '#c9955a';
   let s = `<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="700" height="300" fill="url(#sky)"/>`;
@@ -1594,7 +1954,7 @@ function render() {
     return `<section class="${x < 25 ? 'low' : ''}"><div><span>${n[0].toUpperCase() + n.slice(1)}</span><span>${x}</span></div><i><b style="width:${x}%"></b></i></section>`;
   }).join('');
   $('extra').textContent = testing ? 'Just testing. Your real run is safe.' : [god() && 'God mode', all.areas[areaNow()].name, 'Can collecting: ' + setup.canLevel().name, v.boots && 'Work boots', v.minutes < v.sickUntil && 'Sick'].filter(Boolean).join(' · ');
-  drawPeople(); drawBag(); drawYou();
+  drawJournal(); drawPeople(); drawBag(); drawYou();
   sure = false; $('new').textContent = testing ? 'Stop the test' : 'Start over'; $('make').hidden = $('god').hidden = !!testing;
   $('god').textContent = god() ? 'God mode: on (tap to go back to your real stats)' : 'God mode: off'; $('god').setAttribute('aria-pressed', god());
   drawScene();
@@ -1611,19 +1971,22 @@ $('story').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const [dest, run] = links[b.dataset.i];
   if (testing && place === 'TestDone') return endTest();
-  const wasEvent = place === 'Event';
   const onMap = place === 'Map', since = State.variables.minutes, was = place;
   run();
-  if (was === 'Fight') place = State.variables.fight ? 'Fight' : place;            // the fight decides where it ends
+  if (was === 'Fight') place = State.variables.fight ? 'Fight' : place;            // fights and stories decide where they go
+  else if (was === 'Story') { /* already set */ }
   else place = testing ? 'TestDone' : dest;
   if (!testing) place = Config.navigation.override(place) || place;
   if (was === 'Collapse') State.variables.area = 'home';          // the clinic is in The Grates
   if (place === 'Street') place = streetOf(areaNow());            // "Street" means the street of this district
   const foe = all.foes[State.variables.pend]; delete State.variables.pend;
+  const tale = all.stories[State.variables.pendStory]; delete State.variables.pendStory;
   if (foe && place !== 'Collapse') startFight(foe, place);
-  else if (!testing && !wasEvent && was !== 'Fight' && was !== 'Collapse' && State.variables.minutes !== since) {   // events only when time has passed
-    const hit = pickEvent(place);
-    if (hit) { State.variables.ev = { event: hit, back: place }; place = 'Event'; }
+  else if (tale && !['Collapse', 'Story', 'Fight'].includes(place) && canBegin(tale)) startStory(tale, place);
+  else if (!testing && !['Event', 'Story', 'Fight', 'Collapse'].includes(was) && State.variables.minutes !== since) {   // events only when time has passed
+    const tell = storyFor(place), hit = tell ? null : pickEvent(place);
+    if (tell) tell();
+    else if (hit) { State.variables.ev = { event: hit, back: place }; place = 'Event'; }
     else { const who = ambush(place); if (who) startFight(who, place); }
   }
   render(); if (!onMap || place !== 'Map') $('clock').scrollIntoView({ block: 'nearest' });

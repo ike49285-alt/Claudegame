@@ -134,7 +134,103 @@ const WORLD = {
     { id: 'drunk1', name: 'The drunk', area: 'lantern1', when: 'late', wants: 'hurt', hp: 46, str: 9, skill: 3, cash: 12, text: 'He\'s decided you\'re the one who spilled his drink. You weren\'t even inside.' },
     { id: 'yard1', name: 'The yard guard', area: 'rail1', when: 'any', wants: 'hurt', hp: 50, str: 10, skill: 30, text: 'A flashlight, a baton, and somebody who has been bored all shift.' },
     { id: 'dock1', name: 'The dockhand', area: 'docks1', when: 'any', wants: 'money', hp: 56, str: 11, skill: 18, cash: 10, text: '"You took my spot on the line this morning." You\'ve never seen this person before.' },
+    { id: 'driver1', name: 'The driver', area: 'none', wants: 'hurt', hp: 52, str: 9, skill: 28, cash: 15, text: 'He used to do this for a living, and then he found out you can do it for a salary.' },
     { id: 'spar1', name: 'Your partner', area: 'none', wants: 'spar', hp: 40, str: 7, skill: 25, text: 'A woman with taped hands bounces on her toes across the ring. "Easy pace. Mostly."' }
   ],
-  people: []
+  people: [
+    { id: 'nessa1', name: 'Nessa', about: 'Works the desk at the Old Town library. Burn scar on one wrist, and no patience for liars.', start: 0 },
+    { id: 'crane1', name: 'Crane', about: 'Owns half of Lantern Row and lends money to the rest of it.', start: -5 }
+  ],
+  stories: [
+    { id: 'redcase1', name: 'The red suitcase', place: 'outside', when: 'late', chance: 30, scenes: [
+      { id: 'open', name: 'The suitcase', text: 'A woman comes out of an alley fast, sees you, and pushes a small red suitcase into your arms. "Old Town library. Ask for Nessa. Don\'t open it." She\'s gone before you can answer.\nTwo streets over, a long grey car is driving very slowly.', choices: [
+        { label: 'Hide until the car passes', trait: 'stealth', risk: 40, text: 'You lie flat behind a skip with the case under you. The headlights slide over the wall and move on.', next: 'alone', badText: 'The case scrapes the brick. The headlights stop.', badNext: 'car' },
+        { label: 'Wave the car down', next: 'car' },
+        { label: 'Put it on the ground and walk away', text: 'You don\'t look back. Behind you, a car door opens and closes.', mark: 'left the suitcase', next: 'poster' }] },
+      { id: 'alone', name: 'Alone with it', text: 'You find a stairwell with a working bulb. The case weighs almost nothing. The zip isn\'t locked.', choices: [
+        { label: 'Open it', mark: 'opened the suitcase', next: 'inside' },
+        { label: 'Leave it shut', text: 'You were asked for one thing.', next: 'library' }] },
+      { id: 'inside', name: 'What is in it', text: 'Three account books in tiny handwriting. Names, dates, amounts, and beside some of the names a small neat cross. Tucked into the last one is an envelope with sixty dollars.', choices: [
+        { label: 'Take the money', fx: { money: 60 }, mark: 'took the envelope', next: 'library' },
+        { label: 'Put everything back how it was', next: 'library' },
+        { label: 'Look for your own street in the names', trait: 'smarts', risk: 45, text: 'The corner market is in here. So is the soup kitchen. Everybody is paying somebody called Crane.', mark: 'read the books', next: 'library', badText: 'It\'s all initials. It means nothing to you.' }] },
+      { id: 'car', name: 'The grey car', text: 'The back window comes down. The man inside is eating pistachios out of a paper bag. "That\'s mine," he says pleasantly. "People call me Crane. What do they call you?"', choices: [
+        { label: 'Hand it over', text: 'He passes you a folded bill without looking at it.', fx: { money: 30, who: 'crane1', like: 10 }, mark: 'gave Crane the suitcase', next: 'poster' },
+        { label: 'Ask for more', trait: 'charm', risk: 50, text: 'He laughs, a real one. "I like that." The next bill is bigger.', fx: { money: 70, who: 'crane1', like: 15 }, mark: 'gave Crane the suitcase', next: 'poster', badText: 'The smile stays where it is. The driver gets out.', badFx: { who: 'crane1', like: -10 }, badNext: 'driver' },
+        { label: 'Run', trait: 'phys', risk: 45, text: 'Over a fence, through a yard, over another. The case bangs against your knee the whole way.', fx: { energy: -12 }, mark: 'ran from Crane', next: 'alone', badText: 'The driver is faster than he looks.', badFx: { energy: -12 }, badNext: 'driver' }] },
+      { id: 'driver', name: 'The driver', text: 'The driver takes his jacket off and folds it over the bonnet. "Last chance," says Crane, picking a shell off his tie.', choices: [
+        { label: 'Fight him', fx: { foe: 'driver1' }, next: 'alone', onWin: 'alone', onLose: 'poster', onFlee: 'alone' },
+        { label: 'Give them the case', text: 'No money this time.', mark: 'gave Crane the suitcase', next: 'poster' }] },
+
+      { id: 'library', name: 'Nessa', place: 'libra1', when: 'day', clue: 'Take the red suitcase to Nessa at the library in Old Town, in the daytime.', text: 'The librarian has a burn scar on one wrist. She looks at the suitcase before she looks at you, and turns the sign on the desk around to say Back In Five Minutes.', extras: [
+        { if: { k: 'mark', a: 'opened the suitcase' }, text: 'She runs a thumb along the zip. "You looked."' },
+        { if: { k: 'mark', a: 'took the envelope' }, text: 'She opens the last book, and then she looks at the place where an envelope isn\'t.' },
+        { if: { k: 'mark', a: 'ran from Crane' }, text: '"There\'s a man asking about somebody who jumps fences," she says. "Tell me that isn\'t you."' }], choices: [
+        { label: 'Hand it over', show: { k: 'nomark', a: 'opened the suitcase' }, text: '"You really didn\'t open it," she says, and something in her shoulders comes down.', fx: { who: 'nessa1', like: 20 }, mark: 'kept your word to Nessa', next: 'offer' },
+        { label: 'Admit you opened it', show: { k: 'mark', a: 'opened the suitcase' }, text: '"Well. You came anyway."', fx: { who: 'nessa1', like: 10 }, next: 'offer' },
+        { label: 'Say it was like that when you got it', show: { k: 'mark', a: 'opened the suitcase' }, trait: 'charm', risk: 55, text: 'She holds your eye for a long second and decides to believe you.', fx: { who: 'nessa1', like: 5 }, mark: 'lied to Nessa', next: 'offer', badText: '"No, it wasn\'t."', badFx: { who: 'nessa1', like: -20 }, badNext: 'shown_out' },
+        { label: 'Ask what it\'s worth to her', text: 'She counts out twenty-five dollars in ones and fives. It\'s clearly her own.', fx: { money: 25, who: 'nessa1', like: -8 }, mark: 'made Nessa pay', next: 'offer' }] },
+      { id: 'shown_out', name: 'Shown the door', text: '"Leave the case. Leave the building." She doesn\'t raise her voice, because it\'s a library.', choices: [
+        { label: 'Go', next: 'poster' },
+        { label: 'Tell her you\'re sorry', text: 'She\'s already walking away. Then she stops. "Tomorrow," she says, not turning round. "If you mean it."', next: 'second_try' }] },
+      { id: 'second_try', name: 'If you mean it', place: 'libra1', when: 'day', wait: 1, clue: 'Nessa said to come back to the library if you meant it.', text: 'She has saved you a chair. That\'s all she\'s saved you. "Start with what was in the envelope."', choices: [
+        { label: 'Pay the sixty dollars back', show: { k: 'mark', a: 'took the envelope' }, text: 'She counts it, and then she pushes the tea across the table.', fx: { money: -60, thirst: 20, who: 'nessa1', like: 25 }, mark: 'paid Nessa back', next: 'offer' },
+        { label: 'Tell her everything', text: 'It takes ten minutes. She doesn\'t write any of it down.', fx: { who: 'nessa1', like: 15 }, next: 'offer' }] },
+      { id: 'offer', name: 'What Nessa wants', text: '"These are Crane\'s books. Every debt on Lantern Row, and what he did to the ones who couldn\'t pay." She turns her scarred wrist over on the desk. "They\'re half the proof. The other half is in his office, and the key lives in his coat. He knows my face. Nobody looks at yours."', extras: [
+        { if: { k: 'mark', a: 'read the books' }, text: 'You think of the corner market. You think of the soup kitchen, and who has been paying for the soup.' }], choices: [
+        { label: 'Say yes', fx: { who: 'nessa1', like: 5 }, next: 'bar' },
+        { label: 'Say it isn\'t your fight', text: '"No," she says. "It never is." She goes back to her desk.', fx: { who: 'nessa1', like: -5 }, next: 'poster' }] },
+
+      { id: 'bar', name: 'Crane\'s table', place: 'bar1', when: 'late', wait: 1, clue: 'Crane drinks at The Lantern after dark. The key to his office is in his coat.', text: 'Crane has the corner table, the good chair, and a paper bag of pistachios. His coat hangs on a hook behind him.', extras: [
+        { if: { k: 'mark', a: 'ran from Crane' }, text: 'His driver is at the bar, and he\'s looking at your shoes like he\'s seen them go over a fence.' }], choices: [
+        { label: 'Go for the coat', trait: 'stealth', risk: 60, text: 'You brush past like any drunk. The key is small, and still warm.', next: 'key', badText: 'A hand closes on your collar.', badNext: 'caught' },
+        { label: 'Sit down across from him', trait: 'charm', risk: 45, text: 'He pushes the bag of pistachios to the middle of the table.', fx: { who: 'crane1', like: 5 }, next: 'table', badText: '"I don\'t remember a second chair," he says, and nods to somebody behind you.', badNext: 'caught' },
+        { label: 'Tell him what Nessa is planning', next: 'sell_out' }] },
+      { id: 'table', name: 'Pistachios', text: '"Somebody has my books," Crane says. "I\'d pay a hundred and twenty for a name. I\'d pay it tonight." He says it the way other people say it might rain.', choices: [
+        { label: 'Give him Nessa\'s name', next: 'sell_out' },
+        { label: 'Give him a name that isn\'t hers', trait: 'smarts', risk: 45, text: 'He believes you enough to get up and make a call. His coat stays on the hook.', mark: 'sent Crane the wrong way', next: 'key', badText: '"Funny," he says. "He\'s my cousin."', badNext: 'caught' },
+        { label: 'Say you don\'t know anything', text: '"Shame." The hand on your shoulder isn\'t his.', next: 'caught' }] },
+      { id: 'caught', name: 'The back room', text: 'The back room of The Lantern has a drain in the floor and one chair. The driver shuts the door behind you.', choices: [
+        { label: 'Fight', fx: { foe: 'driver1' }, next: 'dumped', onWin: 'key_won', onLose: 'dumped', onFlee: 'dumped' },
+        { label: 'Say Nessa\'s name', text: 'It comes out very easily.', next: 'sell_out' },
+        { label: 'Say nothing', text: 'It\'s a long hour.', fx: { hours: 1, energy: -25 }, mark: 'kept quiet for Nessa', next: 'dumped' }] },
+      { id: 'dumped', name: 'Behind the bar', text: 'You\'re sitting against the bins behind The Lantern. Somebody crouches down and holds a wet cloth to your face. It\'s Nessa. She must have been waiting out here the whole time.', extras: [
+        { if: { k: 'mark', a: 'kept quiet for Nessa' }, text: '"You didn\'t tell them," she says. She keeps saying it.' }], choices: [
+        { label: 'Say you\'ll try again', fx: { who: 'nessa1', like: 10 }, next: 'bar' },
+        { label: 'Say you\'re done', text: '"You\'re allowed to be," she says, and helps you up.', next: 'quiet_end' }] },
+      { id: 'key_won', name: 'His keys', text: 'The driver is breathing, and not much else. There\'s a ring of keys on his belt, and one of them is small and brass and doesn\'t belong with the others.', choices: [
+        { label: 'Take it and go out the window', next: 'key' }] },
+      { id: 'key', name: 'The key', text: 'Crane\'s office is up one flight of stairs. Nessa is at the library until six. You\'re standing on the pavement with a key that opens something everyone on this street is afraid of.', choices: [
+        { label: 'Take the papers to Nessa', text: 'You\'re in and out in four minutes. One drawer, one folder, and your heart going the whole time.', fx: { hours: 0.5 }, next: 'headline' },
+        { label: 'Empty the cash box instead', text: 'The folder is right there in the drawer. So is the cash box. You only have so many hands.', fx: { money: 160 }, mark: 'robbed Crane', next: 'both_ways' },
+        { label: 'Burn the lot, papers and debts together', show: { k: 'mark', a: 'read the books' }, text: 'It takes one match. Every name on the street goes up the chimney, crosses and all.', mark: 'burned the debts', next: 'ashes_good' }] },
+
+      { id: 'sell_out', name: 'A name', text: 'Crane folds six twenties into your hand and closes your fingers over them. "There. That didn\'t hurt anybody," he says.', choices: [
+        { label: 'Take the money', fx: { money: 120, who: 'crane1', like: 25 }, mark: 'sold out Nessa', next: 'smoke' },
+        { label: 'Run to warn her', trait: 'phys', risk: 40, text: 'You leave the money on the table and don\'t stop until you see the library steps. She\'s already got her coat on by the time you finish the sentence.', fx: { energy: -15, who: 'nessa1', like: 5 }, mark: 'warned Nessa', next: 'gone', badText: 'You run the whole way. The windows are already lit up orange.', badFx: { energy: -20 }, badNext: 'smoke' }] },
+      { id: 'smoke', name: 'Smoke', place: 'old1', when: 'any', wait: 1, clue: 'Something happened in Old Town.', ending: 'Crane\'s money', text: 'The library is open again, but one wall is black to the roof, and there\'s a stranger at the desk. "The last one left in a hurry," he says. "Or that\'s what they\'re telling us."', extras: [
+        { if: { k: 'mark', a: 'sold out Nessa' }, text: 'You still have one of the twenties. It smells of pistachios.' }], choices: [] },
+      { id: 'gone', name: 'Postcard', place: 'libra1', when: 'day', wait: 3, clue: 'Nessa got out. She may send word to the library.', ending: 'She got away', text: 'There\'s a postcard in the returns box with no name on it, just a picture of a different sea. "Still nobody looks at you," it says. "Use it."', choices: [] },
+      { id: 'headline', name: 'Paper beats muscle', place: 'libra1', when: 'day', wait: 2, clue: 'Nessa has the papers. Give her two days, then go to the library.', ending: 'Paper beats muscle', text: 'Nessa has the newspaper open on the desk, upside down so you can read it. CRANE HELD, LANTERN ROW BOOKS SEIZED. She\'s smiling in a way that looks out of practice.', extras: [
+        { if: { k: 'mark', a: 'kept your word to Nessa' }, text: '"You never opened it," she says. "I tell people that and they don\'t believe me."' },
+        { if: { k: 'mark', a: 'took the envelope' }, text: '"You owe the library sixty dollars," she adds. "I\'m calling it a late fee."' }], choices: [
+        { label: 'Take the coat she\'s been keeping for you', text: 'It was in lost property for two years. It fits like it was waiting.', fx: { item: 'wool1', count: 1, who: 'nessa1', like: 25 }, mark: 'brought down Crane', next: '' }] },
+      { id: 'both_ways', name: 'Two people looking for you', place: 'outside', when: 'late', wait: 2, clue: 'You robbed Crane. He\'ll work it out.', text: 'The grey car pulls up beside you. This time nobody is eating anything.', choices: [
+        { label: 'Give the money back', text: 'He counts it on the bonnet. "And that\'s the end of you and Lantern Row," he says, and it\'s almost kind.', fx: { money: -160 }, next: 'quiet_end' },
+        { label: 'Stand your ground', fx: { foe: 'driver1' }, next: 'took_cut', onWin: 'took_cut', onLose: 'quiet_end', onFlee: 'took_cut' }] },
+      { id: 'took_cut', name: 'Your cut', ending: 'You took your cut', text: 'Word gets around. Nobody on the row asks you for anything, and nobody saves you a chair. When you pass the library, the sign on the desk says Back In Five Minutes. It says it every time.', choices: [] },
+      { id: 'ashes_good', name: 'Nobody owes anybody', place: 'outside', when: 'day', wait: 1, clue: 'The debts are gone. See what the city looks like without them.', ending: 'Nobody owes anybody', text: 'The market has its radio on. Somebody has chalked a crossed-out bird on the wall of The Lantern. There was no trial and there won\'t be one, and Crane is still out there. But he has nothing written down, and everyone knows it.', extras: [
+        { if: { k: 'bond', a: 'nessa1', dir: 'above', n: 15 }, text: 'Nessa finds you by the fountain. "I needed those," she says. Then, after a while: "They needed it more."' }], choices: [] },
+      { id: 'poster', name: 'The poster', place: 'outside', when: 'day', wait: 3, clue: 'You keep thinking about the woman with the suitcase.', text: 'There\'s a new poster on the lamp posts. MISSING, and under it the woman from the alley, laughing at somebody outside the frame.', extras: [
+        { if: { k: 'mark', a: 'gave Crane the suitcase' }, text: 'You know who saw her last. You took his money.' },
+        { if: { k: 'mark', a: 'left the suitcase' }, text: 'You remember a car door, opening and closing.' }], choices: [
+        { label: 'Take one to the library', show: { k: 'noseen', a: 'redcase1:library' }, text: 'You don\'t have the case any more. You do have a name she gave you.', fx: { hours: 0.5, who: 'nessa1', like: 5 }, next: 'late_help' },
+        { label: 'Go back to Nessa and say yes', show: { k: 'seen', a: 'redcase1:library' }, text: 'She doesn\'t say she knew you would. She just starts talking, fast and low, about a coat and a key.', fx: { hours: 0.5, who: 'nessa1', like: 10 }, next: 'bar' },
+        { label: 'Keep walking', next: 'quiet_end' }] },
+      { id: 'late_help', name: 'Too late, or almost', text: '"She\'s my sister," says the woman at the library desk. She has a burn scar on one wrist, and she isn\'t crying, in a way that takes up the whole room. "You\'re the first person who came. Tell me what you saw."', choices: [
+        { label: 'Tell her about the grey car', text: 'She writes down every word. Then she tells you whose car it is, and what\'s in his office, and where he keeps the key.', fx: { who: 'nessa1', like: 15 }, mark: 'told Nessa about the car', next: 'bar' },
+        { label: 'Tell her you didn\'t see anything', text: 'She looks at you long enough to know.', fx: { who: 'nessa1', like: -15 }, next: 'quiet_end' }] },
+      { id: 'quiet_end', name: 'Nothing changes', ending: 'Nothing changes', text: 'The grey car goes past most nights. It never slows down for you now. You aren\'t sure that\'s better.', choices: [] }
+    ] }
+  ]
 };

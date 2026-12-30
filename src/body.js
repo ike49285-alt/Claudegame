@@ -40,7 +40,7 @@ const tips = (c, cash) => cash > 0 && (c.trait === 'looks' || c.trait === 'allur
   setup.collectCans = () => { cans(); train(.5); learn('smarts', .3); };
   setup.dayLabor = short => { const before = State.variables.shifts; labor(short); if (State.variables.shifts > before) { train(short ? 1.4 : 2.6); learn('handy', short ? .6 : 1); } };
   setup.pickChance = base => limit(base + (looks() - 50) * .2 + phys() * .25, 20, 95);
-  setup.recover = () => { recover(); State.variables.hurt = 0; delete State.variables.fight; delete State.variables.pend; };
+  setup.recover = () => { recover(); State.variables.hurt = 0; delete State.variables.fight; delete State.variables.pend; delete State.variables.afterFight; delete State.variables.tale; };
   const meal = setup.buyMeal, bin = setup.dumpster, soup = setup.soupKitchen;
   setup.buyMeal = () => { meal(); train(-.7); };                                               // junk food
   setup.dumpster = () => { bin(); train(-.5); };
@@ -102,15 +102,18 @@ function endFight(how, text) {
     v.hurt = limit(wound * (spar ? .25 : how === 'lose' ? .6 : .7));
     learn('brawl', how === 'win' ? 4 : how === 'lose' ? 2.5 : 1); train(.5);
   }
-  const next = all.events[foe['on' + how[0].toUpperCase() + how.slice(1)]];
+  const tale = v.afterFight, slot = foe['on' + how[0].toUpperCase() + how.slice(1)]; delete v.afterFight;
+  const next = tale ? null : all.events[slot], begins = tale || testing ? null : all.stories[slot];
   if (how === 'win') { if (foe.cash) { setup.earn(foe.cash); setup.say(`You pick up ${setup.cash(foe.cash)}.`); } }
-  if (how === 'lose' && !spar && !next) {                 // the default ending, used when no event is set
+  if (how === 'lose' && !spar && !next && !begins && !tale?.ownLoss) {                 // the default ending, used when no event is set
     const lost = Math.round(v.money * (foe.wants === 'money' ? 50 : 20)) / 100;
     if (lost && !god()) { setup.earn(-lost); setup.say(`${setup.cash(lost)} is gone.`); }
     setup.say('You come to on the pavement an hour later.'); setup.pass(1, true);
   }
   setup.checkCollapse();
   if (next && !testing && !v.collapsed) { v.ev = { event: next, back: f.back }; place = 'Event'; } else place = f.back;
+  if (begins && !v.collapsed && canBegin(begins)) startStory(begins, f.back);
+  if (tale) afterFightStory(tale, how, f.back);
 }
 function fightMove(move) {
   const v = State.variables, f = v.fight, foe = f.foe, N = foe.name, has = x => random(1, 100) <= x, say = setup.say;
@@ -163,7 +166,7 @@ PASSAGES.Fight = () => {
   const v = State.variables, f = v.fight; if (!f) return link('Go on', 'Street', () => { place = 'Street'; });
   const foe = f.foe, go = (label, move) => link(label, 'Fight', () => fightMove(move)) + '\n';
   if (!f.round) {
-    if (foe.wants === 'spar') return `${esc(foe.text)}\n` + go('Start', 'start') + link('Not today', f.back, () => { delete v.fight; place = f.back; });
+    if (foe.wants === 'spar') return `${esc(foe.text)}\n` + go('Start', 'start') + link('Not today', f.back, () => { const tale = v.afterFight; delete v.fight; delete v.afterFight; place = f.back; if (tale) afterFightStory(tale, 'flee', f.back); });
     return `${esc(foe.text)}\n` + (f.early ? 'You spotted this early.\n' + go('Slip away unseen', 'sneak') : '') + go('Fight', 'start') + go('Run', 'run') + go('Talk your way out', 'talk')
       + (foe.wants === 'money' && v.money >= 1 ? go(`Hand over most of your cash (${setup.cash(Math.round(v.money * 60) / 100)})`, 'pay') : '');
   }

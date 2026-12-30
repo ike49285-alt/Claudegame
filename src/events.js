@@ -9,7 +9,7 @@
    A choice can also have min: { stat, n }, has: an item id, and sleep. fx can hold item + count.
    One person: { id, name, about, start }       feelings run from -100 to 100
    ===================================================================== */
-const PLACES = { any: 'Anywhere', linked: 'Only when a fight leads to it', outside: 'On any street', Street: 'The Grates, on the street', Market: 'Corner market', Laundromat: 'Laundromat', 'Soup Kitchen': 'Soup kitchen', 'Labor Hall': 'Labor hall', Hostel: 'Hostel' };
+const PLACES = { any: 'Anywhere', linked: 'Only when something else leads to it', outside: 'On any street', Street: 'The Grates, on the street', Market: 'Corner market', Laundromat: 'Laundromat', 'Soup Kitchen': 'Soup kitchen', 'Labor Hall': 'Labor hall', Hostel: 'Hostel' };
 const WHENS = { any: ['Any time', 0, 24], morning: ['Morning, 5 AM to noon', 5, 12], afternoon: ['Afternoon, noon to 6 PM', 12, 18], evening: ['Evening, 6 to 10 PM', 18, 22], night: ['Night, 10 PM to 5 AM', 22, 29], day: ['Daytime, 8 AM to 6 PM', 8, 18], late: ['After dark, 6 PM to 5 AM', 18, 29] };
 const CHANCES = { 5: 'Rarely (5%)', 15: 'Sometimes (15%)', 35: 'Often (35%)', 100: 'Every time (100%)' };
 const FX = { money: ['Cash', 500], thirst: ['Thirst', 100], hunger: ['Hunger', 100], energy: ['Energy', 100], hygiene: ['Hygiene', 100], hours: ['Hours', 12], phys: ['Physique', 20] };
@@ -22,9 +22,10 @@ const PERKS = { '': 'Nothing special', sleep: 'Sleeping rough', safe: 'Not getti
 const SCENES = { city: 'Old city street', downtown: 'Glass towers', towers: 'Apartment towers', rich: 'Nice houses', neon: 'Nightlife', factory: 'Factories', rails: 'Railyard', water: 'Harbor', beach: 'Beach', park: 'Park', woods: 'Woods' };
 const REST = 8 * 60;                      // minutes before a repeating event can come back
 
+const COND = { '': 'Always', mark: 'If the game remembers', nomark: 'Unless the game remembers', seen: 'If they went through this scene', noseen: 'Unless they went through this scene', stat: 'If the player\'s stat is', bond: 'If a person\'s feeling is', item: 'If they\'re carrying', noitem: 'Unless they\'re carrying' };
 const COLORS = { orange: ['Orange', '#d98b4a'], teal: ['Teal', '#7fa9b5'], gold: ['Gold', '#c9a05c'], red: ['Red', '#b56b6b'], green: ['Green', '#8fae82'], violet: ['Violet', '#a08cba'], grey: ['Grey', '#a8a29a'] };
 const FEELINGS = [[75, 'Devoted to you'], [45, 'Trusts you'], [15, 'Likes you'], [-14, 'Neutral'], [-44, 'Dislikes you'], [-100, 'Hates you']];
-const KINDS = ['events', 'places', 'people', 'items', 'areas', 'foes'];
+const KINDS = ['stories', 'events', 'places', 'people', 'items', 'areas', 'foes'];
 const kindMap = () => Object.fromEntries(KINDS.map(k => [k, {}]));
 const mine = kindMap(), base = kindMap(), all = kindMap();   // the player's own, the built-in city, and both together
 const ID = { test: x => typeof x === 'string' && /^[a-z0-9]{3,40}$/i.test(x) }, own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -48,12 +49,25 @@ function cleanFx(f) {
   if (ID.test(f?.who)) { o.who = f.who; o.like = num(f.like, -100, 100); }
   if (ID.test(f?.item)) { const n = Math.round(num(f.count ?? 1, -20, 20)); if (n) { o.item = f.item; o.count = n; } }
   if (ID.test(f?.foe)) o.foe = f.foe;
+  if (ID.test(f?.story)) o.story = f.story;
   return o;
 }
 const cleanChoice = c => ({ label: str(c?.label, 120) || 'Continue', text: str(c?.text, 4000), fx: cleanFx(c?.fx), risk: num(c?.risk, 0, 100), badText: str(c?.badText, 4000), badFx: cleanFx(c?.badFx),
   min: { stat: own(NEEDS, c?.min?.stat) ? c.min.stat : '', n: num(c?.min?.n, 0, 1000) }, has: ID.test(c?.has) ? c.has : '', when: own(WHENS, c?.when) ? c.when : 'any', sleep: c?.sleep === true, trait: own(TRAITS, c?.trait) ? c.trait : '' });
 const cleanActions = a => (Array.isArray(a) ? a : []).slice(0, 8).map(x => ({ ...cleanChoice(x), daily: x?.daily === true }));
+const cleanCond = c => ({ k: own(COND, c?.k) ? c.k : '', a: str(c?.a, 90), dir: c?.dir === 'below' ? 'below' : 'above', n: num(c?.n, -100, 1000) });
 const CLEAN = {
+  stories(s) {
+    s = s && typeof s === 'object' ? s : {};
+    const ids = new Set(), where = p => own(PLACES, p) || ID.test(p) ? p : '';
+    const raw = (Array.isArray(s.scenes) ? s.scenes : []).slice(0, 80).map((x, i) => { let id = /^[a-z0-9_-]{1,40}$/i.test(x?.id) && typeof x.id === 'string' ? x.id : 's' + (i + 1); while (ids.has(id)) id += 'x'; ids.add(id); return [id, x || {}]; });
+    if (!raw.length) { raw.push(['s1', {}]); ids.add('s1'); }
+    const to = x => ids.has(x) ? x : '';
+    return { id: idOf(s.id), name: str(s.name, 60) || 'Untitled story', on: s.on !== false, repeat: s.repeat === true, place: where(s.place) || 'any', when: own(WHENS, s.when) ? s.when : 'any', chance: num(s.chance ?? 35, 1, 100), cond: cleanCond(s.cond),
+      scenes: raw.map(([id, x], i) => ({ id, name: str(x.name, 60), text: str(x.text, 6000), extras: (Array.isArray(x.extras) ? x.extras : []).slice(0, 6).map(e => ({ if: cleanCond(e?.if), text: str(e?.text, 3000) })),
+        place: i ? where(x.place) : '', when: i && own(WHENS, x.when) ? x.when : 'any', wait: i ? Math.round(num(x.wait, 0, 60)) : 0, clue: str(x.clue, 200), ending: str(x.ending, 80),
+        choices: (Array.isArray(x.choices) ? x.choices : []).slice(0, 6).map(c => ({ ...cleanChoice(c), next: to(c?.next), badNext: to(c?.badNext), onWin: to(c?.onWin), onLose: to(c?.onLose), onFlee: to(c?.onFlee), mark: str(c?.mark, 60), show: cleanCond(c?.show) })) })) };
+  },
   events(e) {
     e = e && typeof e === 'object' ? e : {};
     const text = str(e.text, 4000);
@@ -98,7 +112,7 @@ const CLEAN = {
 for (const k of KINDS) for (const x of WORLD[k]) base[k][x.id] = CLEAN[k](x);
 const merge = () => { for (const k of KINDS) all[k] = { ...base[k], ...mine[k] }; };
 merge();
-const usable = (kind, x) => kind === 'events' ? x.text : x.name;
+const usable = (kind, x) => kind === 'stories' ? x.scenes[0].text : kind === 'events' ? x.text : x.name;
 
 /* ---------- god mode: nothing drops, everything is open, free and unlocked ---------- */
 const god = () => !!State.variables.god, NEED_BARS = ['thirst', 'hunger', 'energy', 'hygiene'];
@@ -249,14 +263,17 @@ function resolve(c) {
   const words = bad ? c.badText : c.text, sums = fxText(fx);
   if (words || sums) setup.say([words, sums && `(${sums})`].filter(Boolean).join(' '));
   if (all.people[fx.who]) v.likes = { ...v.likes, [fx.who]: Math.max(-100, Math.min(100, liking(fx.who) + warm(fx.like || 0))) };
-  if (fx.hours && !setup.pass(fx.hours, !!c.sleep)) return;
+  const how = bad ? 'bad' : 'good';
+  if (fx.hours && !setup.pass(fx.hours, !!c.sleep)) return how;
   if (all.items[fx.item]) giveItem(fx.item, fx.count);
   if (fx.money) setup.earn(fx.money);
   for (const k of ['thirst', 'hunger', 'energy', 'hygiene']) if (fx[k]) setup.add(k, fx[k]);
   if (fx.phys) train(fx.phys);
   if (own(SKILLS, c.trait)) learn(c.trait, bad ? .8 : 1.6);
   if (all.foes[fx.foe]) v.pend = fx.foe;
+  if (all.stories[fx.story]) v.pendStory = fx.story;
   setup.checkCollapse();
+  return how;
 }
 PASSAGES.Event = () => {
   const v = State.variables, e = v.ev.event, back = v.ev.back;
@@ -320,7 +337,7 @@ function drawPeople() {
   $('pcount').textContent = `People you know (${known.length})`;
   $('plist').innerHTML = known.map(p => { const n = liking(p.id); return `<div class="ev"><strong>${esc(p.name)}</strong><span class="${n < -14 ? 'cold' : 'soft'}">${feeling(n)} (${n})</span>${p.about ? `<span class="soft">${esc(p.about)}</span>` : ''}</div>`; }).join('');
 }
-PASSAGES.TestDone = () => '<h2>End of test</h2>\nYour real run hasn\'t changed.\n' + link('Back to the event maker', 'TestDone', () => {});
+PASSAGES.TestDone = () => '<h2>End of test</h2>\nYour real run hasn\'t changed.\n' + link('Back to the game maker', 'TestDone', () => {});
 
 /* ---------- saving ---------- */
 const EKEY = 'city-survival-events';
@@ -368,7 +385,7 @@ async function connect() {
       s.docs.forEach(d => { const x = CLEAN[kind]({ ...d.data(), id: d.id }); if (!(kind + '/' + x.id in dirty)) next[x.id] = x; });
       for (const path in dirty) { const [k, id] = path.split('/'); if (k === kind && was[id]) next[id] = was[id]; }
       mine[kind] = next; keep();
-      if (!same(kind, was, next)) { if (!$('elist').hidden) drawList(); else if (!$('game').hidden && !testing && kind !== 'events') refresh(); }
+      if (!same(kind, was, next)) { if (!$('elist').hidden) drawList(); else if (!$('game').hidden && !testing && kind !== 'events' && kind !== 'stories') refresh(); }
       if (Object.keys(dirty).length) push(); else status('Saved to your account.');
     }, () => status('Can\'t reach your saved work. Changes are kept in this browser.'));
   }
@@ -424,7 +441,7 @@ const TABS = { events: ['Events', 'event', 'Events pop up while you play. Start 
   items: ['Items', 'item', 'Any choice can give or take an item. The player carries them in a bag, and can sell them to places that buy things.'],
   areas: ['Districts', 'district', 'Districts are the areas on the city map. Put places in them, and give each one its own things to do on the street.'],
   foes: ['Fights', 'opponent', 'Opponents can jump the player on the street, or a choice in any event or place can start the fight.'] };
-let draft = null, before = '', tab = 'events';
+let draft = null, before = '', tab = 'stories';
 const opts = (o, cur) => Object.entries(o).map(([k, t]) => `<option value="${esc(k)}"${String(cur) === k ? ' selected' : ''}>${esc(Array.isArray(t) ? t[0] : t)}</option>`).join('');
 const get = p => p.split('.').reduce((o, k) => o?.[k], draft);
 const put = (p, x) => { const ks = p.split('.'), last = ks.pop(); ks.reduce((o, k) => o[k], draft)[last] = x; };
@@ -432,18 +449,18 @@ const area = (p, label, hint) => `<label for="${p}">${label}</label><textarea id
 const line = (p, label, hint) => `<label for="${p}">${label}</label><input id="${p}" data-p="${p}" maxlength="${p === 'name' ? { places: 30, people: 40 }[tab] || 80 : 120}" autocomplete="off" placeholder="${esc(hint)}" value="${esc(get(p) || '')}">`;
 const pick = (p, label, o) => `<label for="${p}">${label}</label><select id="${p}" data-p="${p}">${opts(o, get(p))}</select>`;
 const PCT = { risk: 1, rob: 1, cans: 1, buys: 1 };
-const shown = (k, n) => PCT[k] ? (n || 0) + '%' : (k === 'hours' || k === 'n' || k === 'start' || ['value', 'hp', 'str', 'skill', 'cash', 'guard'].includes(k) || !n) ? String(n || 0) : (n > 0 ? '+' : '') + n;
+const shown = (k, n) => PCT[k] ? (n || 0) + '%' : (k === 'hours' || k === 'n' || k === 'start' || ['wait', 'value', 'hp', 'str', 'skill', 'cash', 'guard'].includes(k) || !n) ? String(n || 0) : (n > 0 ? '+' : '') + n;
 const tick = (p, label) => `<label class="tick"><input type="checkbox" id="${p}" data-p="${p}"${get(p) ? ' checked' : ''}> ${label}</label>`;
 const names = (kind, none, skip) => ({ ...(none ? { '': none } : {}), ...Object.fromEntries(byName(kind).filter(x => x.id !== skip).map(x => [x.id, x.name])) });
 const step = (p, label) => { const k = p.split('.').pop(); return `<div class="step"><span>${label}</span><div><button type="button" data-s="${p}" data-d="-1" aria-label="${label} down">&minus;</button><output id="o-${p}">${shown(k, get(p))}</output><button type="button" data-s="${p}" data-d="1" aria-label="${label} up">+</button></div></div>`; };
-const more = p => { const open = get(p + '.item') || get(p + '.who') || get(p + '.foe'); return `<details${open ? ' open' : ''}><summary>Items, people and fights</summary>${itemRow(p)}${whoRow(p)}${pick(p + '.foe', 'Starts a fight with', names('foes', 'Nobody'))}</details>`; };
+const more = p => { const open = get(p + '.item') || get(p + '.who') || get(p + '.foe') || get(p + '.story'); return `<details${open ? ' open' : ''}><summary>Items, people, fights and stories</summary>${itemRow(p)}${whoRow(p)}${pick(p + '.foe', 'Starts a fight with', names('foes', 'Nobody'))}${pick(p + '.story', 'Starts a story', names('stories', 'None', tab === 'stories' ? draft.id : ''))}</details>`; };
 const steps = p => `<div class="steps">${Object.keys(FX).map(k => step(p + '.' + k, FX[k][0])).join('')}</div>` + more(p);
 const itemRow = p => `${pick(p + '.item', 'Item gained or lost', names('items', 'None'))}<div id="count-${p}"${get(p + '.item') ? '' : ' hidden'}>${step(p + '.count', 'How many (minus takes them away)')}</div>`;
 const peopleOpts = none => ({ '': none, ...Object.fromEntries(byName('people').map(x => [x.id, x.name])) });
 const whoRow = p => Object.keys(all.people).length ? `${pick(p + '.who', 'Whose opinion of you changes?', peopleOpts('Nobody\'s'))}<div id="like-${p}"${get(p + '.who') ? '' : ' hidden'}>${step(p + '.like', 'How much they like you')}</div>` : '';
-const choiceSet = (list, i, title) => { const c = Object.assign(draft[list][i], { ...blankChoice(), ...draft[list][i] }), p = `${list}.${i}`; return `<fieldset><legend>${title} ${i + 1}</legend>
+const choiceSet = (list, i, title) => { const p = `${list}.${i}`, tale = list.startsWith('scenes'), c = Object.assign(get(p), { ...(tale ? storyChoice() : blankChoice()), ...get(p) }); return `<fieldset><legend>${title} ${i + 1}</legend>
     ${line(p + '.label', 'Button text', list === 'actions' ? 'Buy a bowl' : 'Take the package')}
-    ${area(p + '.text', 'What happens', 'Nobody stops you.')}${steps(p + '.fx')}
+    ${area(p + '.text', tale ? 'What happens right after (optional)' : 'What happens', 'Nobody stops you.')}${tale ? storyRows(p) + `<details><summary>What it costs or gives</summary>${steps(p + '.fx')}</details>` : steps(p + '.fx')}
     ${step(p + '.risk', 'Chance it goes wrong')}
     ${pick(p + '.trait', 'What helps it go right', TRAITS)}
     <details${c.min.stat || c.has || c.sleep || c.when !== 'any' ? ' open' : ''}><summary>Requirements</summary>
@@ -451,9 +468,9 @@ const choiceSet = (list, i, title) => { const c = Object.assign(draft[list][i], 
       ${pick(p + '.has', 'Needs to be carrying (they keep it)', names('items', 'Nothing'))}
       ${pick(p + '.when', 'Only at this time', WHENS)}
       ${tick(p + '.sleep', 'This is sleep, so it doesn\'t tire them out')}</details>
-    <div id="bad${i}"${c.risk ? '' : ' hidden'}>${area(p + '.badText', 'What happens if it goes wrong', 'Two men step out of an alley.')}${steps(p + '.badFx')}</div>
+    <div id="bad-${p}"${c.risk ? '' : ' hidden'}>${area(p + '.badText', 'What happens if it goes wrong', 'Two men step out of an alley.')}${steps(p + '.badFx')}</div>
     ${list === 'actions' ? `<label class="tick"><input type="checkbox" id="${p}.daily" data-p="${p}.daily"${c.daily ? ' checked' : ''}> Only once a day</label>` : ''}
-    <button data-rm="${i}">Remove this ${title.toLowerCase()}</button></fieldset>`; };
+    <button data-rm="${p}">Remove this ${title.toLowerCase()}</button></fieldset>`; };
 
 const card = (e, about) => { const own_ = !!mine[tab][e.id], built = !!base[tab][e.id], some = tab === 'people' || tab === 'items', fixed = e.id === 'home' || tab === 'foes';
   return `<div class="ev"><strong>${esc(e.name)}</strong><span class="soft">${esc(about(e))}${e.on === false ? ', turned off' : ''}</span>
@@ -462,7 +479,8 @@ function drawList() {
   const box = id => $('elist').querySelector(id)?.open ? ' open' : '', io = box('#io'), city = box('#city'), pasted = $('paste')?.value || '';
   const list = byName(tab).filter(x => mine[tab][x.id]), built = byName(tab).filter(x => !mine[tab][x.id]);
   const n = (x, w) => `${x} ${w}${x === 1 ? '' : 's'}`;
-  const about = { events: e => `${placeName(e.place)}, ${WHENS[e.when][0].split(',')[0].toLowerCase()}, ${e.chance}%`,
+  const about = { stories: s => `${n(s.scenes.length, 'scene')}, ${n(new Set(s.scenes.map(x => x.ending).filter(Boolean)).size, 'named ending')}. Starts: ${placeName(s.place).toLowerCase()}, ${WHENS[s.when][0].split(',')[0].toLowerCase()}`,
+    events: e => `${placeName(e.place)}, ${WHENS[e.when][0].split(',')[0].toLowerCase()}, ${e.chance}%`,
     places: p => `In ${all.areas[p.area]?.name || 'a district you deleted'}. ${WHENS[p.when][0]}. ${n(p.actions.length, 'thing')} to do`,
     people: p => `Now: ${feeling(liking(p.id)).toLowerCase()} (${liking(p.id)})`,
     items: x => [x.value ? `Worth $${x.value}` : 'Can\'t be sold', x.use && 'can be used', x.slot && 'clothing', x.perk && 'helps with ' + PERKS[x.perk].toLowerCase()].filter(Boolean).join(', '),
@@ -520,12 +538,12 @@ const FORMS = {
     ${pick('slot', 'Can it be worn?', SLOTS)}
     <div id="slotbox"${draft.slot ? '' : ' hidden'}>${step('looks', 'Attractiveness')}${step('allure', 'Allure')}${step('guard', 'Protection in fights')}</div>
     <div id="usebox"${draft.use ? '' : ' hidden'}><h2>What using it does</h2>${steps('fx')}</div>`,
-  foes: () => { const after = { '': 'The usual' }; for (const e of byName('events')) after[e.id] = `Play "${e.name}"`;
+  foes: () => { const after = { '': 'The usual' }; for (const e of byName('events')) after[e.id] = `Play "${e.name}"`; for (const e of byName('stories')) after[e.id] = `Start the story "${e.name}"`;
     return `${line('name', 'Name (starts a sentence, like "The mugger")', 'The mugger')}${area('text', 'What the player reads when it starts', 'He steps out from between two parked cars.')}
     ${pick('area', 'Where they jump the player', { none: 'Nowhere, only when a choice starts it', any: 'Any street', ...names('areas') })}${pick('when', 'When', WHENS)}
     ${pick('wants', 'What they want', WANTS)}
     <div class="steps">${step('hp', 'Health')}${step('str', 'Strength')}${step('skill', 'Skill')}${step('cash', 'Cash they carry')}</div>
-    <h2>What happens after</h2><p class="soft">Leave these on "The usual", or pick an event you wrote. Set that event's Where to "Only when a fight leads to it".</p>
+    <h2>What happens after</h2><p class="soft">Leave these on "The usual", or pick an event or story you wrote. Set its Where to "Only when something else leads to it".</p>
     ${pick('onWin', 'If the player wins', after)}${pick('onLose', 'If the player loses', after)}${pick('onFlee', 'If the player gets away', after)}`; },
   areas: () => `${line('name', 'Name on the map', 'Night market')}${area('text', 'What the player sees there', 'Strings of bulbs and smoke from a hundred grills.')}
     ${pick('scene', 'What it looks like', SCENES)}
@@ -536,9 +554,14 @@ const FORMS = {
     ${draft.actions.length < 8 ? '<button data-addc="actions">Add a thing to do</button>' : ''}`
 };
 function drawForm() {
+  if (tab === 'stories' && sceneAt >= 0) {
+    $('eform').innerHTML = `<button data-outline>Back to the story</button><h1>${sceneAt ? 'Scene' : 'Opening scene'}</h1>${FORMS.stories()}
+    <button data-outline class="main">Done with this scene</button><button data-tryscene>Try it from here</button>${sceneAt ? '<button data-rmscene>Delete this scene</button>' : ''}`;
+    return;
+  }
   $('eform').innerHTML = `<h1>${all[tab][draft.id] ? 'Edit' : 'New'} ${TABS[tab][1]}</h1>${FORMS[tab]()}
   <p id="ferr" role="alert"></p>
-  <button data-save class="main">Save</button>${tab === 'people' || tab === 'items' ? '' : '<button data-savetry>Save and try it</button>'}<button data-cancel>Cancel</button>`;
+  <button data-save class="main">Save</button>${tab === 'stories' ? '<button data-tryscene>Try it without saving</button>' : tab === 'people' || tab === 'items' ? '' : '<button data-savetry>Save and try it</button>'}<button data-cancel>Cancel</button>`;
 }
 function show(view) {
   $('game').hidden = view !== 'game'; $('view').style.display = view === 'game' ? '' : 'none';
@@ -546,22 +569,30 @@ function show(view) {
   if (view === 'list') drawList(); if (view === 'form') drawForm();
   scrollTo(0, 0);
 }
-function edit(e) { draft = JSON.parse(JSON.stringify(e)); before = JSON.stringify(draft); show('form'); }
+function edit(e) { sceneAt = -1; draft = JSON.parse(JSON.stringify(e)); before = JSON.stringify(draft); show('form'); }
 function tryItem(e) {
+  if (tab === 'stories') return tryStory(e, 0);
   testing = true;
   const v = State.variables; Object.assign(v, { money: Math.max(v.money, 100), thirst: 70, hunger: 70, energy: 70, hygiene: 70, collapsed: '', msg: '' });
   if (tab === 'places') { place = 'place:' + e.id; v.area = e.area; } else if (tab === 'areas') { place = streetOf(e.id); v.area = e.id; } else if (tab === 'foes') startFight(e, 'TestDone'); else { v.ev = { event: e, back: 'TestDone' }; place = 'Event'; } show('game'); render();
 }
-function endTest() { testing = null; refresh(); show('list'); }
+function endTest() { testing = null; testStory = null; refresh(); show(draft ? 'form' : 'list'); }
 function saveDraft() {
   const f = tab === 'events' ? 'text' : 'name';
   if (!draft[f].trim()) { $('ferr').textContent = f === 'text' ? 'Write what the player reads first.' : 'Give it a name first.'; $(f).focus(); return null; }
+  if (tab === 'stories' && !draft.scenes[0].text.trim()) { $('ferr').textContent = 'Write the opening scene first.'; return null; }
   if (draft.actions) draft.actions = draft.actions.filter(a => a.label.trim() || a.text.trim());   // drop ones left empty
   const e = CLEAN[tab](draft); store(tab, e.id, e); draft = null; return e;
 }
 const aiText = () => `Write content for a text survival game set in a rough city district. The player is an adult who arrived with $20 and gets by on collecting cans. Every character is an adult.
 Reply with only one JSON object. Leave out any of the lists you don't need. It looks like this:
-${JSON.stringify({ people: [{ id: 'dez1', name: 'Dez', about: 'One line about them.', start: 0 }],
+${JSON.stringify({ stories: [{ id: 'suitcase1', name: 'The suitcase', place: 'outside', when: 'late', chance: 35, scenes: [
+    { id: 'open', name: 'Opening', text: 'What the player reads.', choices: [{ label: 'Take it', next: 'alone' }, { label: 'Hide', trait: 'stealth', risk: 40, text: 'It works.', next: 'alone', badText: 'It doesn\'t.', badNext: 'caught' }, { label: 'Leave it', text: 'What happens.', next: '' }] },
+    { id: 'alone', name: 'Alone with it', text: 'What the player reads.', choices: [{ label: 'Open it', mark: 'opened the suitcase', next: 'deliver' }, { label: 'Leave it shut', next: 'deliver' }] },
+    { id: 'caught', name: 'Caught', text: 'What the player reads.', choices: [{ label: 'Fight', fx: { foe: 'mugger1' }, next: 'deliver', onLose: 'lost' }] },
+    { id: 'deliver', name: 'Two days later', place: 'libra1', when: 'day', wait: 2, clue: 'Take it to the library in Old Town.', text: 'What the player reads.', extras: [{ if: { k: 'mark', a: 'opened the suitcase' }, text: 'Text that only shows if they opened it.' }], ending: 'Delivered', choices: [{ label: 'Lie about it', show: { k: 'mark', a: 'opened the suitcase' }, next: '' }, { label: 'Hand it over', next: '' }] },
+    { id: 'lost', name: 'It\'s gone', text: 'What the player reads.', ending: 'Empty hands', choices: [] }] }],
+  people: [{ id: 'dez1', name: 'Dez', about: 'One line about them.', start: 0 }],
   items: [{ id: 'coffee1', name: 'Hot coffee', text: 'One line.', value: 2, use: true, fx: { energy: 12 }, perk: '' }],
   foes: [{ id: 'robber1', name: 'The mugger', text: 'What the player reads.', area: 'any', when: 'late', wants: 'money', hp: 45, str: 8, skill: 20, cash: 8, onWin: '', onLose: '', onFlee: '' }],
   areas: [{ id: 'nightmarket1', name: 'Night market', scene: 'neon', links: ['lantern1'], bus: true, fountain: false, cans: 100, rob: 20, text: 'What the player sees.', actions: [] }],
@@ -569,7 +600,13 @@ ${JSON.stringify({ people: [{ id: 'dez1', name: 'Dez', about: 'One line about th
   events: [{ id: 'courier1', name: 'Night courier', place: 'Street', when: 'night', chance: 15, repeat: true, after: '', need: { stat: 'money', dir: 'below', n: 20 }, bond: { who: 'dez1', dir: 'above', n: 15 }, text: 'What the player reads.', choices: [{ label: 'Button text', text: 'What happens.', fx: { money: 30, energy: -10, hours: 2, who: 'dez1', like: 5 }, risk: 30, badText: 'What happens if it goes wrong.', badFx: { money: -20 } }] }] }, null, 1)}
 Rules:
 - id: 3 or more letters and numbers, no spaces, different for everything.
-- An event's place: ${Object.keys(PLACES).join(', ')}, a district's id, or a place's id. when: ${Object.keys(WHENS).join(', ')}. color: ${Object.keys(COLORS).join(', ')}.
+- stories are branching stories, and the best thing to write. The first scene opens the story. Every choice names the next scene, and different choices should lead to different scenes. Aim for 8 to 20 scenes, 3 or more endings, and choices that matter several scenes later. Avoid choices that all lead to the same place.
+- next: a scene id, or empty to end the story. badNext: where it goes if the risk fails. onWin, onLose, onFlee: where it goes after a fight started with fx.foe. Name each ending in ending, on the scene where the story stops.
+- A scene can wait: place, when and wait (days) hold it until the player is there at the right time. Always give a waiting scene a clue for the journal. Leave all three out and it plays at once.
+- mark: a memory saved when that choice is picked. Any later scene, in this story or another, can check it.
+- if (on extras) and show (on choices) are conditions: { k, a, dir, n }. k: mark or nomark (a is the memory), seen or noseen (a is storyid:sceneid), stat (a is a stat, dir above or below, n), bond (a is a person's id, dir, n), item or noitem (a is an item's id). A story can have cond in the same format for who it starts for.
+- fx.story, in any event or place: starts a story. Give that story the place linked if it should only start that way.
+- Story and event places: ${Object.keys(PLACES).join(', ')}, a district's id, or a place's id. when: ${Object.keys(WHENS).join(', ')}. color: ${Object.keys(COLORS).join(', ')}.
 - chance: percent, 1 to 100. Most should be 5 to 15.
 - after: empty, or another event's id, or id:0 for that event's first choice, id:1 for its second.
 - need.stat: empty, money, thirst, hunger, energy, hygiene or day. dir: below or above.
@@ -591,6 +628,7 @@ Rules:
 - Money is tight: a meal is $5, a hostel bed $15, a day of hard labor pays $80.
 People already in the game: ${byName('people').map(p => `${p.name} (id ${p.id})`).join(', ') || 'none'}.
 Districts: ${byName('areas').map(p => `${p.name} (id ${p.id})`).join(', ')}.
+Stories: ${byName('stories').map(p => `${p.name} (id ${p.id})`).join(', ') || 'none'}.
 Opponents: ${byName('foes').map(p => `${p.name} (id ${p.id})`).join(', ')}.
 Items: ${byName('items').map(p => `${p.name} (id ${p.id})`).join(', ')}.
 Places: ${byName('places').map(p => `${p.name} (id ${p.id})`).join(', ') || 'none'}.`;
@@ -602,9 +640,9 @@ function pasteIn() {
   const t = $('paste').value, note = $('pnote'); let got;
   try { got = JSON.parse(t.slice(t.search(/[[{]/), Math.max(t.lastIndexOf(']'), t.lastIndexOf('}')) + 1)); } catch (e) { note.textContent = 'That isn\'t complete. Copy the whole answer, including the first and last bracket.'; return; }
   if (Array.isArray(got)) got = { events: got };
-  else if (!KINDS.some(k => Array.isArray(got[k]))) got = { events: [got] };
+  else if (!KINDS.some(k => Array.isArray(got[k]))) got = Array.isArray(got.scenes) ? { stories: [got] } : { events: [got] };
   let count = 0;
-  for (const kind of ['people', 'items', 'areas', 'foes', 'places', 'events']) for (const raw of Array.isArray(got[kind]) ? got[kind] : []) {
+  for (const kind of ['people', 'items', 'areas', 'foes', 'places', 'stories', 'events']) for (const raw of Array.isArray(got[kind]) ? got[kind] : []) {
     const x = CLEAN[kind](raw); if (!usable(kind, x)) continue;
     if (kind === 'events' && !own(PLACES, x.place) && !all.places[x.place] && !all.areas[x.place]) x.place = 'any';
     if (kind === 'places' && !all.areas[x.area]) x.area = 'home';
@@ -623,6 +661,7 @@ $('maker').addEventListener('input', ev => {
     $(k + '-' + m[1]).hidden = !ev.target.value;
     if (ev.target.value && !get(q)) { put(q, n); $('o-' + q).textContent = '+' + n; }
   }
+  storyInput(p, ev.target.value);
   if (p === 'slot') $('slotbox').hidden = !ev.target.value;
   if (p === 'use') $('usebox').hidden = !ev.target.checked;
 });
@@ -631,14 +670,15 @@ $('maker').addEventListener('click', ev => {
   const d = b.dataset;
   if (d.s) {
     const k = d.s.split('.').pop(), now = get(d.s) || 0, dir = +d.d;
-    const big = /(need|min)\.n$/.test(d.s), size = k === 'hours' ? 0.5 : ['count', 'str', 'guard', 'phys', 'looks', 'allure'].includes(k) ? 1 : (k === 'money' || k === 'value' || big) && Math.abs(now + dir) <= 10 ? 1 : 5;
-    const max = big ? 1000 : { value: 500, count: 20, cans: 200, hp: 200, str: 40, cash: 500, guard: 20, looks: 40, allure: 40 }[k] || FX[k]?.[1] || 100, min = k === 'hp' ? 10 : k === 'str' ? 1 : PCT[k] || big || ['value', 'hours', 'skill', 'cash', 'guard'].includes(k) ? 0 : -max;
+    const big = /(need|min)\.n$/.test(d.s), cond = /(^cond|show|if)\.n$/.test(d.s), size = k === 'hours' ? 0.5 : ['count', 'wait', 'str', 'guard', 'phys', 'looks', 'allure'].includes(k) ? 1 : (k === 'money' || k === 'value' || big) && Math.abs(now + dir) <= 10 ? 1 : 5;
+    const max = big || cond ? 1000 : k === 'wait' ? 60 : { value: 500, count: 20, cans: 200, hp: 200, str: 40, cash: 500, guard: 20, looks: 40, allure: 40 }[k] || FX[k]?.[1] || 100, min = k === 'hp' ? 10 : k === 'str' ? 1 : PCT[k] || big || ['value', 'hours', 'skill', 'cash', 'guard', 'wait'].includes(k) ? 0 : cond ? -100 : -max;
     const x = Math.max(min, Math.min(max, now + dir * size)); put(d.s, x); $('o-' + d.s).textContent = shown(k, x);
-    if (k === 'risk') $('bad' + d.s.split('.')[1]).hidden = !x;
-  } else if (d.tab) { tab = d.tab; drawList(); }
+    if (k === 'risk') for (const id of ['bad-', 'alt-']) { const box = $(id + d.s.slice(0, -5)); if (box) box.hidden = !x; }
+  } else if (tab === 'stories' && storyClick(d)) return;
+  else if (d.tab) { tab = d.tab; drawList(); }
   else if (d.new) {
     const e = CLEAN[tab]({ ...TEMPLATES[tab][d.new], id: newId() });
-    if (d.new.startsWith('Blank')) { e.name = ''; if (e.choices) e.choices = [blankChoice()]; if (tab === 'places') e.actions = [blankChoice()]; }
+    if (d.new.startsWith('Blank')) { e.name = ''; if (e.choices) e.choices = [blankChoice()]; if (e.scenes) e.scenes[0].choices = [storyChoice(), storyChoice()]; if (tab === 'places') e.actions = [blankChoice()]; }
     edit(e);
   }
   else if (d.edit) edit(all[tab][d.edit]);
@@ -648,8 +688,8 @@ $('maker').addEventListener('click', ev => {
   else if (d.copy) copy(d.copy === 'ai' ? aiText() : JSON.stringify(Object.fromEntries(KINDS.map(k => [k, Object.values(mine[k])])), null, 1), b);
   else if ('paste' in d) pasteIn();
   else if ('play' in d) { show('game'); refresh(); }
-  else if (d.addc) { const l = draft[d.addc]; l.push(blankChoice()); drawForm(); $(`${d.addc}.${l.length - 1}.label`).focus(); }
-  else if (d.rm) { (draft.choices || draft.actions).splice(+d.rm, 1); drawForm(); }
+  else if (d.addc) { const l = get(d.addc); l.push(tab === 'stories' ? storyChoice() : blankChoice()); drawForm(); $(`${d.addc}.${l.length - 1}.label`).focus(); }
+  else if (d.rm) { const ks = d.rm.split('.'), at = +ks.pop(); get(ks.join('.')).splice(at, 1); drawForm(); }
   else if ('save' in d) { if (saveDraft()) show('list'); }
   else if ('savetry' in d) { const e = saveDraft(); if (e) tryItem(e); }
   else if ('cancel' in d) { if (JSON.stringify(draft) !== before && b.textContent === 'Cancel') b.textContent = 'Tap again to lose your changes'; else { draft = null; show('list'); } }

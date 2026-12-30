@@ -29,6 +29,7 @@ h1,h2,.sign,#clock,#cash{font-family:"Barlow Condensed",Impact,sans-serif;font-w
 <div class="top"><div id="clock"></div><div id="cash"></div></div>
 <div id="needs"></div><p id="extra"></p>
 <details id="you"><summary id="ycount"></summary><div id="ylist"></div></details>
+<details id="journal" hidden><summary id="jcount"></summary><div id="jlist"></div></details>
 <details id="people" hidden><summary id="pcount"></summary><div id="plist"></div></details>
 <details id="bag" hidden><summary id="bcount"></summary><div id="blist"></div></details>
 <style>
@@ -68,8 +69,9 @@ details{margin:18px 0}summary{min-height:44px;padding:10px 0;font-weight:600;cur
 .step>div{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;background:#141219;border:1px solid var(--line);border-radius:8px}
 .step button{min-height:46px;margin:0;padding:0;text-align:center;font-size:22px;border:0;touch-action:manipulation}
 .ev{padding:12px 0;border-bottom:1px solid var(--line)}.ev>*{display:block}.row{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.row button{padding:8px 4px;text-align:center;font-size:15px}
-.row.few{grid-template-columns:1fr 1fr}.cold{color:#f09a90}#you,#people,#bag{margin:2px 0 0}#you summary,#people summary,#bag summary{color:var(--soft);font-weight:400;font-size:15px}
-.tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:14px 0}.tabs button{margin:0;text-align:center;grid-column:span 2}.tick{margin:8px 0}.tabs [aria-pressed=true]{background:var(--ink);color:#1d1a22}
+.row.few{grid-template-columns:1fr 1fr}.cold{color:#f09a90}#you,#journal,#people,#bag{margin:2px 0 0}#you summary,#journal summary,#people summary,#bag summary{color:var(--soft);font-weight:400;font-size:15px}
+.tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:14px 0}.tabs button{margin:0;text-align:center;grid-column:span 2}.tabs button:first-child{grid-column:1/-1}.tick{margin:8px 0}
+.tree button{margin:4px 0}.tree small{display:block;font-weight:400;font-size:14px;color:var(--soft);margin-top:3px}.tree ul{list-style:none;margin:0;padding:0 0 0 12px;border-left:2px solid var(--line)}.tree li{padding:6px 0 2px}.tree li>span{display:block;font-size:15px}.tree li>em{display:block;font-style:normal;color:var(--hot);font-size:15px}.tree li.bad>span{color:#f09a90}.tabs [aria-pressed=true]{background:var(--ink);color:#1d1a22}
 .main{background:var(--hot);border-color:var(--hot);color:#1d1a22}.main:active{background:#c67646}
 </style>
 <div class="wrap" id="maker" hidden><div id="elist" hidden></div><div id="eform" hidden></div><p id="estatus" role="status"></p></div>
@@ -91,12 +93,14 @@ let place = 'Start', saved, links = [], sure = false, testing = null;
 
 /*BODY*/
 
+/*STORIES*/
+
 const SHOPS = {
   Market: ['24 hr market', '#d98b4a'], Laundromat: ['Laundromat', '#7fa9b5'], 'Soup Kitchen': ['Soup kitchen', '#c9a05c'],
   'Labor Hall': ['Labor hall', '#a8a29a'], Hostel: ['Hostel', '#b56b6b'], Collapse: ['Clinic', '#9db8ac']
 };
 function drawScene() {
-  const shop = signFor(place === 'Event' ? State.variables.ev.back : place), h = setup.hourOfDay(), day = h >= 7 && h < 18, edge = (h >= 5 && h < 7) || (h >= 18 && h < 20);
+  const shop = signFor(place === 'Event' ? State.variables.ev.back : place === 'Story' ? State.variables.tale?.back : place), h = setup.hourOfDay(), day = h >= 7 && h < 18, edge = (h >= 5 && h < 7) || (h >= 18 && h < 20);
   const [a, b, far, near] = day ? ['#77808f', '#b3a59d', '#69697a', '#3b3644'] : edge ? ['#463d5c', '#c4785a', '#4d4056', '#2b2532'] : ['#15141f', '#352d42', '#262232', '#18151e'];
   const win = day ? '#565063' : '#c9955a';
   let s = `<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="700" height="300" fill="url(#sky)"/>`;
@@ -152,7 +156,7 @@ function render() {
     return `<section class="${x < 25 ? 'low' : ''}"><div><span>${n[0].toUpperCase() + n.slice(1)}</span><span>${x}</span></div><i><b style="width:${x}%"></b></i></section>`;
   }).join('');
   $('extra').textContent = testing ? 'Just testing. Your real run is safe.' : [god() && 'God mode', all.areas[areaNow()].name, 'Can collecting: ' + setup.canLevel().name, v.boots && 'Work boots', v.minutes < v.sickUntil && 'Sick'].filter(Boolean).join(' · ');
-  drawPeople(); drawBag(); drawYou();
+  drawJournal(); drawPeople(); drawBag(); drawYou();
   sure = false; $('new').textContent = testing ? 'Stop the test' : 'Start over'; $('make').hidden = $('god').hidden = !!testing;
   $('god').textContent = god() ? 'God mode: on (tap to go back to your real stats)' : 'God mode: off'; $('god').setAttribute('aria-pressed', god());
   drawScene();
@@ -169,19 +173,22 @@ $('story').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const [dest, run] = links[b.dataset.i];
   if (testing && place === 'TestDone') return endTest();
-  const wasEvent = place === 'Event';
   const onMap = place === 'Map', since = State.variables.minutes, was = place;
   run();
-  if (was === 'Fight') place = State.variables.fight ? 'Fight' : place;            // the fight decides where it ends
+  if (was === 'Fight') place = State.variables.fight ? 'Fight' : place;            // fights and stories decide where they go
+  else if (was === 'Story') { /* already set */ }
   else place = testing ? 'TestDone' : dest;
   if (!testing) place = Config.navigation.override(place) || place;
   if (was === 'Collapse') State.variables.area = 'home';          // the clinic is in The Grates
   if (place === 'Street') place = streetOf(areaNow());            // "Street" means the street of this district
   const foe = all.foes[State.variables.pend]; delete State.variables.pend;
+  const tale = all.stories[State.variables.pendStory]; delete State.variables.pendStory;
   if (foe && place !== 'Collapse') startFight(foe, place);
-  else if (!testing && !wasEvent && was !== 'Fight' && was !== 'Collapse' && State.variables.minutes !== since) {   // events only when time has passed
-    const hit = pickEvent(place);
-    if (hit) { State.variables.ev = { event: hit, back: place }; place = 'Event'; }
+  else if (tale && !['Collapse', 'Story', 'Fight'].includes(place) && canBegin(tale)) startStory(tale, place);
+  else if (!testing && !['Event', 'Story', 'Fight', 'Collapse'].includes(was) && State.variables.minutes !== since) {   // events only when time has passed
+    const tell = storyFor(place), hit = tell ? null : pickEvent(place);
+    if (tell) tell();
+    else if (hit) { State.variables.ev = { event: hit, back: place }; place = 'Event'; }
     else { const who = ambush(place); if (who) startFight(who, place); }
   }
   render(); if (!onMap || place !== 'Map') $('clock').scrollIntoView({ block: 'nearest' });
