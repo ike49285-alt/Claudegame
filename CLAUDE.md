@@ -17,7 +17,7 @@ A text survival game that runs as one self-contained HTML page. No framework, no
 - `src/life.js`: rent and the room, stress, arousal, borrowing, and private moments. Numbers are in `LIFE` at the top.
 - `src/template.html`: layout, styles, scenery drawings, and the click handler that moves the player around.
 
-- `android/`: the Android app, a plain WebView around `index.html` with no internet permission. GitHub builds it on every push to `main` that changes the game, and puts it on the `android` release. `debug.keystore` is a public test key: don't use it for a store release, and don't replace it, or updates won't install over older builds.
+- `android/`: the Android app, a WebView around `index.html`. `app-page.js` adds an updater that downloads `index.html` from `main`, so **anything pushed to `main` reaches the player's phone**: only push there when the tests pass. The app falls back to its built-in copy if an update doesn't start. A new APK is only needed when `android/` changes. `debug.keystore` is a public test key: don't use it for a store release, and don't replace it, or updates won't install over older builds.
 
 ## Rules that are easy to break
 - `render()` saves before a passage runs. To redraw, call `refresh()`, or a passage like Collapse happens twice.

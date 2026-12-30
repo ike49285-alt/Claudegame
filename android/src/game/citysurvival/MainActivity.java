@@ -12,7 +12,7 @@ import android.webkit.WebViewClient;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 
-/** Shows the game page from inside the app. It has no internet permission: nothing leaves the phone. */
+/** Shows the game page from inside the app. The page itself checks GitHub for newer versions (see app-page.js). */
 public class MainActivity extends Activity {
     private static final String HOST = "citysurvival.local", HOME = "https://" + HOST + "/index.html";
     private WebView web;
@@ -30,7 +30,7 @@ public class MainActivity extends Activity {
                 if (HOST.equals(u.getHost()) && "/index.html".equals(u.getPath())) {
                     try { return new WebResourceResponse("text/html", "utf-8", getAssets().open("index.html")); } catch (IOException e) { /* falls through */ }
                 }
-                return new WebResourceResponse("text/plain", "utf-8", new ByteArrayInputStream(new byte[0]));
+                return HOST.equals(u.getHost()) ? new WebResourceResponse("text/plain", "utf-8", new ByteArrayInputStream(new byte[0])) : null;
             }
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 if (HOST.equals(r.getUrl().getHost())) return false;
