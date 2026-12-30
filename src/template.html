@@ -63,7 +63,8 @@ input,textarea,select{width:100%;min-height:48px;padding:10px 12px;font:17px/1.4
 textarea{resize:vertical;field-sizing:content;min-height:92px;max-height:50vh}::placeholder{color:#857b84}
 input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--hot);outline-offset:1px}
 input[type=range]{padding:0;border:0;background:none;accent-color:var(--hot)}#story input,#ylist input{margin-bottom:8px}
-.tick{display:flex;align-items:center;gap:12px;min-height:48px}.tick input{width:24px;min-height:24px;accent-color:var(--hot)}
+.creator{display:grid;grid-template-columns:130px 1fr;gap:16px;align-items:end}.creator svg{display:block;width:100%}#story .two{margin:6px 0}.gifts{border-left:2px solid var(--line);padding-left:12px}
+.tick{display:flex;align-items:center;gap:12px;min-height:48px}.tick input{flex:none;width:24px;min-height:24px;accent-color:var(--hot)}
 fieldset{margin:22px 0;padding:4px 14px 12px;border:1px solid var(--line);border-radius:10px}legend{padding:0 6px;font:600 20px "Barlow Condensed",sans-serif}
 details{margin:18px 0}summary{min-height:44px;padding:10px 0;font-weight:600;cursor:pointer}
 .steps,.two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
@@ -91,6 +92,8 @@ let place = 'Start', saved, links = [], sure = false, testing = null;
 
 /*WORLD*/
 
+/*CAST*/
+
 /*EVENTS*/
 
 /*BODY*/
@@ -100,6 +103,10 @@ let place = 'Start', saved, links = [], sure = false, testing = null;
 /*LIFE*/
 
 /*SKIN*/
+
+/*ME*/
+
+/*PEOPLE*/
 
 /*DEV*/
 
@@ -141,8 +148,9 @@ function drawScene() {
     s += town ? `<path d="M262 262V128q0-14 16-14h26" fill="none" stroke="#141118" stroke-width="7"/><path d="M296 110h34l6 12h-46z" fill="#141118"/>
     ${day ? '' : '<path d="M294 122h38l52 138H242z" fill="#e8b273" opacity=".16"/><rect x="298" y="121" width="30" height="4" fill="#e8b273"/>'}
     <path d="M408 212h54l-5 48h-44z" fill="#4b4552"/><rect x="403" y="205" width="64" height="9" rx="3" fill="#645d6b"/><path d="M424 220v34M435 220v34M446 220v34" stroke="#352f3b" stroke-width="4"/>` : '';
-    s += `<g fill="#15121a"><circle cx="342" cy="190" r="10"/><path d="M328 204q14-8 28 0l4 36h-8l-1 22h-7l-2-20-2 20h-7l-1-22h-8z"/></g><path d="M330 208l-9 26 8 4 6-20z" fill="#7d5a49"/>`;
+    if (!personAt(place)) s += meFigure(342);
   }
+  const who = personAt(place); if (who) { const scale = shop ? 1.1 : 1.45; s += meFigure(300, { scale }) + figure(396, who.look, { scale, flip: true }); }
   if (place === 'Fight') s += '<g fill="#5a2f33" transform="translate(796 0) scale(-1 1)"><circle cx="342" cy="186" r="11"/><path d="M326 202q16-9 32 0l4 40h-9l-1 20h-8l-2-20-2 20h-8l-1-20h-9z"/><path d="M354 206l22-6 2 8-20 9z"/></g>';
   $('view').innerHTML = s; $('view').style.display = place === 'Map' ? 'none' : '';
 }
@@ -154,8 +162,8 @@ function render() {
   links = [];
   if (!placeOk(place)) place = streetOf(areaNow());
   const body = passage(place);
-  $('story').innerHTML = (v.msg ? `<p id="msg">${esc(v.msg)}</p>` : '') +
-    body.split('\n').filter(l => l.trim()).map(l => /^<(button|h2|div)/.test(l) ? l : `<p>${l}</p>`).join('');
+  $('story').innerHTML = (v.msg ? `<p id="msg">${fill(esc(v.msg))}</p>` : '') +
+    fill(body.split('\n').filter(l => l.trim()).map(l => /^<(button|h2|div)/.test(l) ? l : `<p>${l}</p>`).join(''));
   v.msg = '';
   $('clock').textContent = `Day ${setup.day()}, ${setup.clock()}`;
   $('cash').textContent = setup.cash();
@@ -164,7 +172,7 @@ function render() {
     return `<section class="${x < 25 ? 'low' : ''}"><div><span>${n[0].toUpperCase() + n.slice(1)}</span><span>${x}</span></div><i><b style="width:${x}%"></b></i></section>`;
   }).join('');
   $('needs').innerHTML += [['Stress', stress()], ...(v.noDesire ? [] : [['Arousal', desire()]])].map(([n, x]) => `<section class="${x > 70 ? 'low' : ''}"><div><span>${n}</span><span>${x}</span></div><i><b style="width:${x}%"></b></i></section>`).join('');
-  $('extra').textContent = testing ? 'Just testing. Your real run is safe.' : [god() && 'God mode', all.areas[areaNow()].name, 'Can collecting: ' + setup.canLevel().name, v.boots && 'Work boots', v.minutes < v.sickUntil && 'Sick', ...lifeLine()].filter(Boolean).join(' · ');
+  $('extra').textContent = testing ? 'Just testing. Your real run is safe.' : [DAYNAMES[weekday()], god() && 'God mode', all.areas[areaNow()].name, 'Can collecting: ' + setup.canLevel().name, v.boots && 'Work boots', v.minutes < v.sickUntil && 'Sick', ...lifeLine()].filter(Boolean).join(' · ');
   drawJournal(); drawPeople(); drawBag(); drawYou();
   sure = false; $('new').textContent = testing ? 'Stop the test' : 'Start over'; $('make').hidden = $('god').hidden = $('devbtn').hidden = !!testing;
   $('god').textContent = god() ? 'God mode: on (tap to go back to your real stats)' : 'God mode: off'; $('god').setAttribute('aria-pressed', god());
@@ -174,7 +182,7 @@ function render() {
 function refresh() { State.variables = JSON.parse(JSON.stringify(saved.vars)); place = saved.place; render(); }
 function link(label, dest, run, cls = '', style = '') { links.push([dest, run]); return `<button data-i="${links.length - 1}"${cls ? ` class="${cls}"` : ''}${style ? ` style="${style}"` : ''}>${esc(label)}</button>`; }
 function begin(s) {
-  PASSAGES.StoryInit(); place = 'Start';
+  PASSAGES.StoryInit(); place = 'Create'; meDraft = null;
   if (s?.vars && s.place) { Object.assign(State.variables, s.vars); place = s.place; }
   render();
 }
@@ -184,7 +192,8 @@ $('story').addEventListener('click', e => {
   if (testing && place === 'TestDone') return endTest();
   const onMap = place === 'Map', since = State.variables.minutes, was = place;
   run();
-  if (was === 'Fight') place = State.variables.fight ? 'Fight' : place;            // fights and stories decide where they go
+  if (was === 'Create') { /* the creator decides */ }
+  else if (was === 'Fight') place = State.variables.fight ? 'Fight' : place;            // fights and stories decide where they go
   else if (was === 'Story') { /* already set */ }
   else place = testing ? 'TestDone' : dest;
   if (!testing) place = Config.navigation.override(place) || place;
@@ -197,7 +206,7 @@ $('story').addEventListener('click', e => {
   if (foe && place !== 'Collapse') startFight(foe, place);
   else if (tale && !['Collapse', 'Story', 'Fight'].includes(place) && canBegin(tale)) startStory(tale, place);
   else if (moment && !testing && !['Collapse', 'Story', 'Fight'].includes(place) && playMoment(moment, place)) { /* the player's own scene */ }
-  else if (!testing && !['Event', 'Story', 'Fight', 'Collapse'].includes(was) && State.variables.minutes !== since) {   // events only when time has passed
+  else if (!testing && !['Event', 'Story', 'Fight', 'Collapse', 'Create', 'Start'].includes(was) && State.variables.minutes !== since) {   // events only when time has passed
     const tell = storyFor(place), hit = tell ? null : pickEvent(place);
     if (tell) tell();
     else if (hit) { State.variables.ev = { event: hit, back: place }; place = 'Event'; }
@@ -205,7 +214,7 @@ $('story').addEventListener('click', e => {
   }
   render(); if (!onMap || place !== 'Map') $('clock').scrollIntoView({ block: 'nearest' });
 });
-$('ylist').addEventListener('click', e => { if (e.target.closest('[data-desire]')) { const v = State.variables; v.noDesire = !v.noDesire; render(); } const off = e.target.closest('[data-off]'); if (off) { takeOff(off.dataset.off); render(); } else if (e.target.closest('[data-write]')) { const t = str($('wtext').value, 60); if (t) { addMark($('wpart').value, 'writing', t); render(); } } });
+$('ylist').addEventListener('click', e => { if (e.target.closest('[data-editme]')) { State.variables.meBack = place; meDraft = null; place = 'Create'; return render(); } if (e.target.closest('[data-desire]')) { const v = State.variables; v.noDesire = !v.noDesire; render(); } const off = e.target.closest('[data-off]'); if (off) { takeOff(off.dataset.off); render(); } else if (e.target.closest('[data-write]')) { const t = str($('wtext').value, 60); if (t) { addMark($('wpart').value, 'writing', t); render(); } } });
 $('blist').addEventListener('click', e => {
   const w = e.target.closest('[data-wear]'); if (w) { wearItem(w.dataset.wear); return render(); }
   const b = e.target.closest('[data-use]'); if (!b) return;

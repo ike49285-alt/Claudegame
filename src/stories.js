@@ -32,6 +32,13 @@ function holds(c) {
     case 'bond': return all.people[c.a] ? side(liking(c.a)) : false;
     case 'item': return !!carrying(c.a);
     case 'noitem': return !carrying(c.a);
+    case 'dating': return !!npc(c.a).dating;
+    case 'nodating': return !npc(c.a).dating;
+    case 'withwho': return v.withWho === c.a;
+    case 'from': return me().from === c.a;
+    case 'trait': return quality(c.a);
+    case 'body': return me().body === c.a;
+    case 'pro': return me().pro === c.a;
     case 'wears': return wearing(c.a);
     case 'nowears': return !wearing(c.a);
     case 'shows': return skin().some(m => m.part === c.a && partShows(m.part));
@@ -41,7 +48,7 @@ function holds(c) {
 }
 
 /* ---------- playing ---------- */
-const rightPlace = (p, dest) => !p || happensAt(p, dest) || (!own(PLACES, p) && !all.places[p] && !all.areas[p]);      // a deleted place never blocks a story
+const rightPlace = (p, dest) => !p || happensAt(p, dest) || (!own(PLACES, p) && !all.places[p] && !all.areas[p] && !all.people[p]);      // a deleted place never blocks a story
 const straightOn = s => testing || (!s.place && !s.wait && s.when === 'any');
 const canBegin = s => { const t = taleOf(s.id); return testing || (s.on && s.scenes[0]?.text && (!t || (t.done && s.repeat))); };
 const pause = s => { const day = s.wait ? `in ${s.wait} day${s.wait > 1 ? 's' : ''}` : '', where = s.place && s.place !== 'any' ? placeName(s.place) : '', time = s.when === 'any' ? '' : WHENS[s.when][0].split(',')[0].toLowerCase(); return [where, time, day].filter(Boolean).join(', '); };
@@ -54,12 +61,12 @@ function startStory(s, back) { State.variables.lastTale = State.variables.minute
 /* What should play now: first a story that was waiting for this place and time, then maybe a new one. */
 function storyFor(dest) {
   const v = State.variables;
-  if (!onStreet(dest) && !own(PLACES, dest) && !customPlace(dest)) return null;
+  if (!onStreet(dest) && !own(PLACES, dest) && !customPlace(dest) && !personAt(dest)) return null;
   for (const id in v.tales || {}) {
     const t = v.tales[id], s = all.stories[id], scene = !t.done && s?.on && sceneOf(s, t.at);
     if (scene && rightPlace(scene.place, dest) && isTime(scene.when) && v.minutes >= t.since + scene.wait * 1440) return () => enterScene(s, scene, dest);
   }
-  if (v.minutes < (v.lastTale ?? -9999) + 360) return null;
+  if (v.minutes < (v.lastTale ?? -9999) + (personAt(dest) ? 30 : 360)) return null;
   const fresh = Object.values(all.stories).filter(s => canBegin(s) && happensAt(s.place, dest) && isTime(s.when) && holds(s.cond) && random(1, 100) <= s.chance);
   return fresh.length ? () => startStory(fresh[random(0, fresh.length - 1)], dest) : null;
 }
@@ -135,14 +142,14 @@ const sceneOpts = none => ({ ...(none === undefined ? {} : { '': none }), ...Obj
 function condRow(p, title) {
   const c = get(p) || blankCond(); if (!get(p)) put(p, c);
   const seen = {}; for (const s of [draft, ...byName('stories').filter(s => s.id !== draft.id)]) for (const x of s.scenes) seen[`${s.id}:${x.id}`] = (s === draft ? '' : s.name + ': ') + sceneName(s, x);
-  const from = { mark: allMarks(), nomark: allMarks(), seen, noseen: seen, stat: NEEDS, bond: names('people'), item: names('items'), noitem: names('items'), wears: names('items'), nowears: names('items'), shows: PARTS, noshows: PARTS }[c.k];
+  const from = { mark: allMarks(), nomark: allMarks(), seen, noseen: seen, stat: NEEDS, bond: names('people'), item: names('items'), noitem: names('items'), wears: names('items'), nowears: names('items'), shows: PARTS, noshows: PARTS, dating: names('people'), nodating: names('people'), withwho: names('people'), from: FROM, trait: TRAITLIST, body: BODIES, pro: PRONOUNS }[c.k];
   let o = pick(p + '.k', title, COND);
   if (from) { const list = { '': 'Pick one', ...from }; delete list['No rule']; if (c.a && !(c.a in list)) list[c.a] = c.a; list[''] = 'Pick one'; o += pick(p + '.a', 'Which one?', list); }
   if (c.k === 'stat' || c.k === 'bond') o += `<div class="two"><div>${pick(p + '.dir', 'is', { above: 'at least', below: 'below' })}</div>${step(p + '.n', 'This number')}</div>`;
   if ((c.k === 'mark' || c.k === 'nomark') && !Object.keys(allMarks()).length) o += '<p class="soft">Nothing to remember yet. Fill in "Remember this" on a choice first.</p>';
   return o;
 }
-const whereOpts = none => ({ ...(none ? { '': none } : {}), ...PLACES, ...Object.fromEntries(byName('areas').filter(a => a.id !== 'home').map(a => [a.id, a.name + ', on the street'])), ...names('places') });
+const whereOpts = none => ({ ...(none ? { '': none } : {}), ...PLACES, ...Object.fromEntries(byName('areas').filter(a => a.id !== 'home').map(a => [a.id, a.name + ', on the street'])), ...names('places'), ...Object.fromEntries(byName('people').map(p => [p.id, 'While talking to ' + p.name])) });
 /* The story as a tree. Each scene is drawn once; later arrows just name it. */
 function outline() {
   const drawn = new Set();

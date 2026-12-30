@@ -12,7 +12,7 @@ const LIFE = {
 const UPGRADES = { bed: ['A better mattress', 40, 'You sleep deeper.'], plate: ['A hot plate', 25, 'You can cook for yourself.'], radio: ['A radio', 20, 'Something to come home to.'] };
 const MOMENTS = { alone: 'Time alone', together: 'Going home with someone' };
 const stress = () => Math.round(State.variables.stress ?? 15), desire = () => State.variables.noDesire ? 0 : Math.round(State.variables.desire ?? 10);
-const addStress = n => { const v = State.variables; if (!(god() && n > 0)) v.stress = limit((v.stress ?? 15) + n); };
+let addStress = n => { const v = State.variables; if (!(god() && n > 0)) v.stress = limit((v.stress ?? 15) + n); };
 const addDesire = n => { const v = State.variables; if (!v.noDesire && !(god() && n > 0)) v.desire = limit((v.desire ?? 10) + n); };
 /* Being stressed or distracted makes risky choices go wrong more often. */
 const strain = () => 1 + Math.max(0, stress() - 40) / 150 + Math.max(0, desire() - 60) / 200;

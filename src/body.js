@@ -6,8 +6,8 @@ const limit = (x, a = 0, b = 100) => Math.max(a, Math.min(b, x));
 const phys = () => State.variables.phys ?? 30, hurt = () => State.variables.hurt || 0;
 const skill = k => State.variables.skills?.[k] || 0;
 /* Attractiveness is how good you look. Allure is how much you stand out. Both are worked out fresh each time. */
-const looks = () => { const v = State.variables; return Math.round(limit(14 + v.hygiene * .28 + v.energy * .1 + v.hunger * .06 + phys() * .16 - hurt() * .15 + outfit('looks') + skinScore('looks'))); };
-const allure = () => { const h = setup.hourOfDay(); return Math.round(limit(4 + looks() * .35 + (h >= 18 || h < 5 ? 10 : 0) + outfit('allure') + skinScore('allure'))); };
+const looks = () => { const v = State.variables; return Math.round(limit(14 + v.hygiene * .28 + v.energy * .1 + v.hunger * .06 + phys() * .16 - hurt() * .15 + outfit('looks') + skinScore('looks') + (quality('face') ? 8 : 0))); };
+const allure = () => { const h = setup.hourOfDay(); return Math.round(limit(4 + looks() * .35 + (h >= 18 || h < 5 ? 10 : 0) + outfit('allure') + skinScore('allure') + (quality('loud') ? 10 : 0))); };
 function statOf(k) {
   if (k === 'day') return setup.day();
   if (k === 'looks') return looks();
@@ -19,11 +19,11 @@ function statOf(k) {
 }
 function train(n) { const v = State.variables, p = phys(); v.phys = limit(p + (n > 0 ? n * (1 - p / 130) : n), 5); }
 /* Skills only ever go up, and slow down as they grow. */
-function learn(k, n) {
+let learn = (k, n) => {
   const v = State.variables, was = skill(k), now = limit(was + n * (1 - was / 115));
   v.skills = { ...v.skills, [k]: now };
   if (Math.floor(now / 10) > Math.floor(was / 10)) setup.say(`${SKILLS[k]} is now ${Math.floor(now / 10) * 10}.`);
-}
+};
 const helped = c => c.risk ? limit(c.risk * (c.trait ? 1 - .6 * statOf(c.trait) / 100 : 1) * strain(), 0, c.risk >= 100 ? 100 : 95) : 0;
 const tips = (c, cash) => cash > 0 && (c.trait === 'looks' || c.trait === 'allure') ? Math.round(cash * (1 + statOf(c.trait) / 200)) : cash;
 
@@ -55,6 +55,7 @@ function drawYou() {
   $('ycount').textContent = `You: attractiveness ${looks()}, allure ${allure()}, physique ${Math.round(phys())}${hurt() >= 1 ? `, hurt ${Math.round(hurt())}` : ''}`;
   const bar = (name, n, note) => `<section><div><span>${name}</span><span>${Math.floor(n)}</span></div><i><b style="width:${n}%"></b></i>${note ? `<span class="soft">${note}</span>` : ''}</section>`;
   $('ylist').innerHTML = `<div class="bars wide">${bar('Attractiveness', looks(), 'Helps you get what you want. Comes from being clean, rested, fed, fit and well dressed.')}${bar('Allure', allure(), 'Gets you noticed. Better tips, more trouble.')}${bar('Physique', phys(), 'Grows with hard work and real food. Drops with hunger, junk food, exhaustion and sitting around.')}</div>
+  <button data-editme>${State.variables.me ? `${esc(me().name || 'Your character')}: change how you look` : 'Create your character'}</button>
   <button data-desire>Arousal: ${State.variables.noDesire ? 'off' : 'on'}</button>
   <h2>Skills</h2><div class="bars">${Object.keys(SKILLS).map(k => bar(SKILLS[k], skill(k))).join('')}</div>
   <h2>Wearing</h2>${Object.keys(SLOTS).filter(k => k && worn(k)).map(k => { const x = worn(k); return `<div class="ev"><strong>${SLOTS[k]}: ${esc(x.name)}</strong><span class="soft">${[clothesNote(x), slotShows(k) ? '' : 'covered'].filter(Boolean).join(', ')}</span>${canTakeOff(k) && place !== 'Fight' && place !== 'Collapse' && !testing ? `<button data-off="${k}">Take it off</button>` : ''}</div>`; }).join('')}<p class="soft">Nothing on: ${Object.keys(SLOTS).filter(k => k && !worn(k)).map(k => SLOTS[k].toLowerCase()).join(', ') || 'you\'re wearing something everywhere'}.</p>
@@ -66,7 +67,7 @@ const INTENTS = {
   jab: [45, 'is about to throw a quick punch.'], heavy: [25, 'winds up for a huge swing.'], guard: [12, 'covers up and watches you.'],
   grab: [10, 'reaches out to grab you.'], wait: [8, 'stops to catch a breath.']
 };
-const maxHp = () => Math.round(40 + phys() * .6);
+const maxHp = () => Math.round(40 + phys() * .6 + (quality('tough') ? 10 : 0));
 function plan(f) {
   let roll = random(1, 100); f.intent = 'jab';
   for (const k in INTENTS) { roll -= INTENTS[k][0]; if (roll <= 0) { f.intent = k; break; } }

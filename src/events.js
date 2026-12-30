@@ -23,7 +23,7 @@ const PERKS = { '': 'Nothing special', sleep: 'Sleeping rough', safe: 'Not getti
 const SCENES = { city: 'Old city street', downtown: 'Glass towers', towers: 'Apartment towers', rich: 'Nice houses', neon: 'Nightlife', factory: 'Factories', rails: 'Railyard', water: 'Harbor', beach: 'Beach', park: 'Park', woods: 'Woods' };
 const REST = 8 * 60;                      // minutes before a repeating event can come back
 
-const COND = { '': 'Always', mark: 'If the game remembers', nomark: 'Unless the game remembers', seen: 'If they went through this scene', noseen: 'Unless they went through this scene', stat: 'If the player\'s stat is', bond: 'If a person\'s feeling is', item: 'If they\'re carrying', noitem: 'Unless they\'re carrying', wears: 'If they\'re wearing', nowears: 'Unless they\'re wearing', shows: 'If a tattoo or writing shows on', noshows: 'Unless a tattoo or writing shows on' };
+const COND = { '': 'Always', mark: 'If the game remembers', nomark: 'Unless the game remembers', seen: 'If they went through this scene', noseen: 'Unless they went through this scene', stat: 'If the player\'s stat is', bond: 'If a person\'s feeling is', item: 'If they\'re carrying', noitem: 'Unless they\'re carrying', wears: 'If they\'re wearing', nowears: 'Unless they\'re wearing', shows: 'If a tattoo or writing shows on', noshows: 'Unless a tattoo or writing shows on', dating: 'If they\'re seeing', nodating: 'Unless they\'re seeing', withwho: 'If they just went home with', from: 'If their past is', trait: 'If they have the trait', body: 'If their anatomy is', pro: 'If their pronouns are' };
 const PARTS = { face: 'Face', neck: 'Neck', chest: 'Chest', back: 'Back', arms: 'Arms', hands: 'Hands', belly: 'Belly', hips: 'Hips', butt: 'Backside', groin: 'Groin', thighs: 'Thighs', calves: 'Lower legs', feet: 'Feet' };
 const COLORS = { orange: ['Orange', '#d98b4a'], teal: ['Teal', '#7fa9b5'], gold: ['Gold', '#c9a05c'], red: ['Red', '#b56b6b'], green: ['Green', '#8fae82'], violet: ['Violet', '#a08cba'], grey: ['Grey', '#a8a29a'] };
 const FEELINGS = [[75, 'Devoted to you'], [45, 'Trusts you'], [15, 'Likes you'], [-14, 'Neutral'], [-44, 'Dislikes you'], [-100, 'Hates you']];
@@ -36,7 +36,7 @@ const liking = id => State.variables.likes?.[id] ?? all.people[id]?.start ?? 0;
 const byName = kind => Object.values(all[kind]).sort((a, b) => a.name.localeCompare(b.name));
 const customPlace = p => String(p).startsWith('place:') ? all.places[p.slice(6)] : null;
 const customArea = p => String(p).startsWith('area:') ? all.areas[p.slice(5)] : null;
-const placeName = p => PLACES[p] || all.places[p]?.name || all.areas[p]?.name || 'A place you deleted';
+const placeName = p => PLACES[p] || all.places[p]?.name || all.areas[p]?.name || (all.people[p] ? 'With ' + all.people[p].name : 'A place you deleted');
 
 const newId = () => 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const blankChoice = () => ({ label: '', text: '', fx: {}, risk: 0, badText: '', badFx: {}, min: { stat: '', dir: 'above', n: 0 }, has: '', when: 'any', sleep: false, trait: '' });
@@ -110,7 +110,11 @@ const CLEAN = {
   },
   people(p) {
     p = p && typeof p === 'object' ? p : {};
-    return { id: idOf(p.id), name: str(p.name, 40), about: str(p.about, 600), start: num(p.start, -100, 100) };
+    const ids = a => (Array.isArray(a) ? a : []).filter(ID.test).slice(0, 4), L = p.look || {}, one = (o, k, d) => own(o, k) ? k : d, lines = (a, n) => (Array.isArray(a) ? a : typeof a === 'string' ? a.split('\n') : []).map(x => str(x, 600)).filter(Boolean).slice(0, n);
+    return { id: idOf(p.id), name: str(p.name, 40), about: str(p.about, 600), start: num(p.start, -100, 100), on: p.on !== false, age: p.age ? Math.round(num(p.age, 18, 110)) : 30, pro: one(PRONOUNS, p.pro, 'they'), romance: p.romance === true, jealous: p.jealous === true,
+      look: { skin: one(SKIN, L.skin, 's3'), hair: one(HAIR, L.hair, 'brown'), style: one(STYLES, L.style, 'short'), build: one(BUILDS, L.build, 'average'), coat: one(COATS, L.coat, 'slate') },
+      hello: Object.fromEntries(['cold', 'neutral', 'warm', 'close'].map(k => [k, str(p.hello?.[k], 600)])), chat: lines(p.chat, 12), facts: (Array.isArray(p.facts) ? p.facts : []).slice(0, 8).map(f => ({ n: num(f?.n, -100, 100), text: str(f?.text, 800) })).filter(f => f.text),
+      loves: ids(p.loves), hates: ids(p.hates), week: (Array.isArray(p.week) ? p.week : []).slice(0, 8).map(w => ({ when: one(WHENS, w?.when, 'any'), days: one(DAYS, w?.days, 'all'), place: own(PLACES, w?.place) || ID.test(w?.place) ? w.place : '' })).filter(w => w.place) };
   }
 };
 for (const k of KINDS) for (const x of WORLD[k]) base[k][x.id] = CLEAN[k](x);
@@ -144,7 +148,7 @@ function toggleGod() {
 /* ---------- playing events ---------- */
 const isTime = when => { const h = setup.hourOfDay(), w = WHENS[when]; return (h >= w[1] && h < w[2]) || h + 24 < w[2]; };
 const onStreet = d => d === 'Street' || d.startsWith('area:');
-const happensAt = (p, d) => own(MOMENTS, d) || own(MOMENTS, p) ? p === d : p === 'any' || (p === d && p !== 'linked') || 'place:' + p === d || 'area:' + p === d || (p === 'outside' && onStreet(d)) || (p === 'home' && d === 'Street');
+const happensAt = (p, d) => own(MOMENTS, d) || own(MOMENTS, p) ? p === d : d.startsWith('with:') ? 'with:' + p === d : p === 'any' || (p === d && p !== 'linked') || 'place:' + p === d || 'area:' + p === d || (p === 'outside' && onStreet(d)) || (p === 'home' && d === 'Street');
 
 /* ---------- items ---------- */
 const carrying = id => State.variables.bag?.[id] || 0;
@@ -243,7 +247,7 @@ function canFire(e, dest) {
   return true;
 }
 function pickEvent(dest) {
-  if (!own(PLACES, dest) && !customPlace(dest) && !customArea(dest)) return null;
+  if (!own(PLACES, dest) && !customPlace(dest) && !customArea(dest) && !personAt(dest)) return null;
   const hits = Object.values(all.events).filter(e => canFire(e, dest) && random(1, 100) <= e.chance);
   return hits.length ? hits[random(0, hits.length - 1)] : null;
 }
@@ -321,6 +325,12 @@ function showPlace(p) {
 }
 /* Text for any place, built in or made by the player. */
 function passage(name) {
+  const who = personAt(name); if (who) return showPerson(who);
+  const body = placeText(name);
+  if (['Start', 'Create', 'Map', 'Event', 'Story', 'Fight', 'Collapse', 'TestDone', 'Sleep Rough'].includes(name) || testing) return body;
+  const here = hereList(name); return here ? body.replace('\n', () => '\n' + here) : body;       // right under the description
+}
+function placeText(name) {
   const p = customPlace(name); if (p) return showPlace(p);
   const a = customArea(name); if (a) return showArea(a);
   const body = PASSAGES[name]();
@@ -339,14 +349,8 @@ function drawBag() {
   $('blist').innerHTML = list.map(id => { const x = all.items[id]; return `<div class="ev"><strong>${esc(x.name)}${carrying(id) > 1 ? ` x ${carrying(id)}` : ''}</strong><span class="soft">${esc([x.text, x.perk && `Helps with: ${PERKS[x.perk].toLowerCase()}.`].filter(Boolean).join(' '))}</span>${x.slot && clothesNote(x) ? `<span class="soft">${clothesNote(x)}</span>` : ''}${x.slot && place !== 'Collapse' && place !== 'Fight' ? `<button data-wear="${id}">Wear it</button>` : ''}${x.use && place !== 'Collapse' && place !== 'Fight' ? `<button data-use="${id}">Use it${fxText(x.fx) ? ` (${esc(fxText(x.fx))})` : ''}</button>` : ''}</div>`; }).join('');
 }
 function useItem(id) { const x = all.items[id]; if (!carrying(id)) return; giveItem(id, -1); setup.say(`You use it: ${x.name}.`); resolve({ fx: x.fx, text: '' }); }
-const placeOk = name => !!(own(PASSAGES, name) || customPlace(name) || customArea(name));
-function signFor(name) { const p = customPlace(name); return p ? [p.name, COLORS[p.color][1]] : SHOPS[name]; }
-function drawPeople() {
-  const known = byName('people').filter(p => State.variables.likes && p.id in State.variables.likes);
-  $('people').hidden = !known.length || !!testing;
-  $('pcount').textContent = `People you know (${known.length})`;
-  $('plist').innerHTML = known.map(p => { const n = liking(p.id); return `<div class="ev"><strong>${esc(p.name)}</strong><span class="${n < -14 ? 'cold' : 'soft'}">${feeling(n)} (${n})</span>${p.about ? `<span class="soft">${esc(p.about)}</span>` : ''}</div>`; }).join('');
-}
+const placeOk = name => !!(own(PASSAGES, name) || customPlace(name) || customArea(name) || personAt(name));
+function signFor(name) { if (personAt(name)) return signFor(State.variables.talkBack || 'Street'); const p = customPlace(name); return p ? [p.name, COLORS[p.color][1]] : SHOPS[name]; }
 PASSAGES.TestDone = () => '<h2>End of test</h2>\nYour real run hasn\'t changed.\n' + link('Back to the game maker', 'TestDone', () => {});
 
 /* ---------- saving ---------- */
@@ -459,7 +463,7 @@ const area = (p, label, hint) => `<label for="${p}">${label}</label><textarea id
 const line = (p, label, hint) => `<label for="${p}">${label}</label><input id="${p}" data-p="${p}" maxlength="${p === 'name' ? { places: 30, people: 40 }[tab] || 80 : 120}" autocomplete="off" placeholder="${esc(hint)}" value="${esc(get(p) || '')}">`;
 const pick = (p, label, o) => `<label for="${p}">${label}</label><select id="${p}" data-p="${p}">${opts(o, get(p))}</select>`;
 const PCT = { risk: 1, rob: 1, cans: 1, buys: 1 };
-const shown = (k, n) => PCT[k] ? (n || 0) + '%' : (k === 'hours' || k === 'n' || k === 'start' || ['wait', 'value', 'hp', 'str', 'skill', 'cash', 'guard'].includes(k) || !n) ? String(n || 0) : (n > 0 ? '+' : '') + n;
+const shown = (k, n) => PCT[k] ? (n || 0) + '%' : (k === 'hours' || k === 'n' || k === 'start' || ['age', 'wait', 'value', 'hp', 'str', 'skill', 'cash', 'guard'].includes(k) || !n) ? String(n || 0) : (n > 0 ? '+' : '') + n;
 const tick = (p, label) => `<label class="tick"><input type="checkbox" id="${p}" data-p="${p}"${get(p) ? ' checked' : ''}> ${label}</label>`;
 const names = (kind, none, skip) => ({ ...(none ? { '': none } : {}), ...Object.fromEntries(byName(kind).filter(x => x.id !== skip).map(x => [x.id, x.name])) });
 const step = (p, label) => { const k = p.split('.').pop(); return `<div class="step"><span>${label}</span><div><button type="button" data-s="${p}" data-d="-1" aria-label="${label} down">&minus;</button><output id="o-${p}">${shown(k, get(p))}</output><button type="button" data-s="${p}" data-d="1" aria-label="${label} up">+</button></div></div>`; };
@@ -493,7 +497,7 @@ function drawList() {
   const about = { stories: s => `${n(s.scenes.length, 'scene')}, ${n(new Set(s.scenes.map(x => x.ending).filter(Boolean)).size, 'named ending')}. Starts: ${placeName(s.place).toLowerCase()}, ${WHENS[s.when][0].split(',')[0].toLowerCase()}`,
     events: e => `${placeName(e.place)}, ${WHENS[e.when][0].split(',')[0].toLowerCase()}, ${e.chance}%`,
     places: p => `In ${all.areas[p.area]?.name || 'a district you deleted'}. ${WHENS[p.when][0]}. ${n(p.actions.length, 'thing')} to do`,
-    people: p => `Now: ${feeling(liking(p.id)).toLowerCase()} (${liking(p.id)})`,
+    people: p => `${p.week.length ? `Now at: ${placeOfPerson(p)}. ` : ''}Feels: ${feeling(liking(p.id)).toLowerCase()} (${liking(p.id)})`,
     items: x => [x.value ? `Worth $${x.value}` : 'Can\'t be sold', x.use && 'can be used', x.slot && 'clothing', x.perk && 'helps with ' + PERKS[x.perk].toLowerCase()].filter(Boolean).join(', '),
     areas: a => `${n(Object.values(all.places).filter(p => p.area === a.id).length + (a.id === 'home' ? 5 : 0), 'place')}, ${n(neighbours(a.id).length, 'road')}${a.bus ? ', bus stop' : ''}`,
     foes: f => `${f.area === 'none' ? 'Only when a choice starts it' : f.area === 'any' ? 'Any street' : all.areas[f.area]?.name || 'A deleted district'}. Health ${f.hp}, strength ${f.str}, skill ${f.skill}` }[tab];
@@ -510,12 +514,13 @@ function drawList() {
   <button data-play class="main">Back to the game</button>`;
   $('paste').value = pasted;
 }
+const peoplePlaces = () => { const o = { ...PLACES, ...Object.fromEntries(byName('areas').filter(a => a.id !== 'home').map(a => [a.id, a.name + ', on the street'])), ...names('places') }; for (const k of ['any', 'linked', 'outside', 'alone', 'together', 'Room']) delete o[k]; return o; };
 const FORMS = {
   events() {
     const afters = { '': 'No, it can happen any time' };
     for (const e of byName('events')) if (e.id !== draft.id) { afters[e.id] = `After "${e.name}"`; e.choices.forEach((c, i) => { afters[`${e.id}:${i}`] = `After "${e.name}", if they chose "${c.label}"`; }); }
     const ch = { ...CHANCES }; if (!(draft.chance in ch)) ch[draft.chance] = draft.chance + '%';
-    const where = { ...PLACES, ...Object.fromEntries(byName('areas').filter(a => a.id !== 'home').map(a => [a.id, a.name + ', on the street'])), ...names('places') }; if (draft.place === 'home') draft.place = 'Street'; if (!(draft.place in where)) where[draft.place] = placeName(draft.place);
+    const where = { ...PLACES, ...Object.fromEntries(byName('areas').filter(a => a.id !== 'home').map(a => [a.id, a.name + ', on the street'])), ...names('places'), ...Object.fromEntries(byName('people').map(p => [p.id, 'While talking to ' + p.name])) }; if (draft.place === 'home') draft.place = 'Street'; if (!(draft.place in where)) where[draft.place] = placeName(draft.place);
     const sides = { above: 'above', below: 'below' };
     return `${line('name', 'Name (only you see this)', 'Night courier')}
     ${area('text', 'What the player reads', 'A man in a parked car rolls his window down.')}
@@ -540,8 +545,17 @@ const FORMS = {
     ${draft.actions.length < 8 ? '<button data-addc="actions">Add a thing to do</button>' : ''}`,
   people: () => `${line('name', 'Name', 'Dez')}
     ${area('about', 'Who they are (shown once you\'ve met)', 'Forty years on these streets. Knows every alley.')}
+    <div class="two"><div>${step('age', 'Age')}</div><div>${pick('pro', 'Pronouns', PRONOUNS)}</div></div>
     ${step('start', 'How they feel about you at first')}
-    <p class="soft">-100 is hates you, 0 is neutral, 100 is devoted. The player meets them the first time a choice changes their opinion.</p>`,
+    <h2>Where they are</h2><p class="soft">The first line that fits the time is used. With none, they never show up on their own.</p>
+    ${draft.week.map((w, i) => `<fieldset><legend>Routine ${i + 1}</legend>${pick(`week.${i}.when`, 'When', WHENS)}${pick(`week.${i}.days`, 'Days', DAYS)}${pick(`week.${i}.place`, 'Where', { '': 'Pick a place', ...peoplePlaces() })}<button data-rml="week.${i}">Remove</button></fieldset>`).join('')}${draft.week.length < 8 ? '<button data-addl="week">Add to their routine</button>' : ''}
+    <h2>What they say</h2>${area('hello.cold', 'Hello, if they dislike you', 'She keeps her eyes on the door.')}${area('hello.neutral', 'Hello, if they barely know you', '"Help you?"')}${area('hello.warm', 'Hello, if they like you', 'She moves her bag off the chair.')}${area('hello.close', 'Hello, if they trust you', 'She was already smiling.')}
+    ${area('chat', 'Small talk, one per line', 'He tells you about the winter the river froze.')}
+    <h2>What they'd tell a friend</h2>${draft.facts.map((f, i) => `<fieldset><legend>Secret ${i + 1}</legend>${step(`facts.${i}.n`, 'Once they like you this much')}${area(`facts.${i}.text`, 'What they tell you', 'She was at sea for eleven years.')}<button data-rml="facts.${i}">Remove</button></fieldset>`).join('')}${draft.facts.length < 8 ? '<button data-addl="facts">Add a secret</button>' : ''}
+    <h2>Gifts and romance</h2>${pick('loves.0', 'Loves', names('items', 'Nothing special'))}${pick('loves.1', 'Also loves', names('items', 'Nothing special'))}${pick('hates.0', 'Hates', names('items', 'Nothing special'))}
+    ${tick('romance', 'They can be more than a friend')}${tick('jealous', 'They mind if you see other people')}
+    <h2>How they look</h2><div class="two"><div>${pick('look.skin', 'Skin', SKIN)}</div><div>${pick('look.build', 'Build', BUILDS)}</div><div>${pick('look.hair', 'Hair color', HAIR)}</div><div>${pick('look.style', 'Hair', STYLES)}</div></div>
+    <p class="soft">Feelings run from -100 (hates you) to 100 (devoted). To write scenes with them, make a story or event and set Where to "While talking to" them.</p>`,
   items: () => `${line('name', 'Name', 'Hot coffee')}${area('text', 'What it is', 'Burnt, but hot.')}
     ${step('value', 'What it\'s worth in dollars (0 means it can\'t be sold)')}
     ${pick('perk', 'Carrying it helps with', PERKS)}
@@ -580,7 +594,7 @@ function show(view) {
   if (view === 'list') drawList(); if (view === 'form') drawForm();
   scrollTo(0, 0);
 }
-function edit(e) { sceneAt = -1; draft = JSON.parse(JSON.stringify(e)); before = JSON.stringify(draft); show('form'); }
+function edit(e) { sceneAt = -1; draft = JSON.parse(JSON.stringify(e)); if (tab === 'people') draft.chat = draft.chat.join('\n'); before = JSON.stringify(draft); show('form'); }
 function tryItem(e) {
   if (tab === 'stories') return tryStory(e, 0);
   testing = true;
@@ -603,7 +617,7 @@ ${JSON.stringify({ stories: [{ id: 'suitcase1', name: 'The suitcase', place: 'ou
     { id: 'caught', name: 'Caught', text: 'What the player reads.', choices: [{ label: 'Fight', fx: { foe: 'mugger1' }, next: 'deliver', onLose: 'lost' }] },
     { id: 'deliver', name: 'Two days later', place: 'libra1', when: 'day', wait: 2, clue: 'Take it to the library in Old Town.', text: 'What the player reads.', extras: [{ if: { k: 'mark', a: 'opened the suitcase' }, text: 'Text that only shows if they opened it.' }], ending: 'Delivered', choices: [{ label: 'Lie about it', show: { k: 'mark', a: 'opened the suitcase' }, next: '' }, { label: 'Hand it over', next: '' }] },
     { id: 'lost', name: 'It\'s gone', text: 'What the player reads.', ending: 'Empty hands', choices: [] }] }],
-  people: [{ id: 'dez1', name: 'Dez', about: 'One line about them.', start: 0 }],
+  people: [{ id: 'dez1', name: 'Dez', age: 44, pro: 'he', about: 'One line about them.', start: 0, romance: false, jealous: false, look: { skin: 's4', hair: 'grey', style: 'short', build: 'average', coat: 'rust' }, hello: { cold: 'If he dislikes you.', neutral: 'If he barely knows you.', warm: 'If he likes you.', close: 'If he trusts you.' }, chat: ['Small talk.', 'More small talk.'], facts: [{ n: 15, text: 'Something he tells friends.' }], loves: ['coffee1'], hates: [], week: [{ when: 'evening', days: 'all', place: 'bar1' }] }],
   items: [{ id: 'coffee1', name: 'Hot coffee', text: 'One line.', value: 2, use: true, fx: { energy: 12 }, perk: '' }],
   foes: [{ id: 'robber1', name: 'The mugger', text: 'What the player reads.', area: 'any', when: 'late', wants: 'money', hp: 45, str: 8, skill: 20, cash: 8, onWin: '', onLose: '', onFlee: '' }],
   areas: [{ id: 'nightmarket1', name: 'Night market', scene: 'neon', links: ['lantern1'], bus: true, fountain: false, cans: 100, rob: 20, text: 'What the player sees.', actions: [] }],
@@ -618,6 +632,10 @@ Rules:
 - if (on extras) and show (on choices) are conditions: { k, a, dir, n }. k: mark or nomark (a is the memory), seen or noseen (a is storyid:sceneid), stat (a is a stat, dir above or below, n), bond (a is a person's id, dir, n), item or noitem (a is an item's id). A story can have cond in the same format for who it starts for.
 - fx.story, in any event or place: starts a story. Give that story the place linked if it should only start that way.
 - Story and event places: ${Object.keys(PLACES).join(', ')}, a district's id, or a place's id. when: ${Object.keys(WHENS).join(', ')}. color: ${Object.keys(COLORS).join(', ')}.
+- people: every one is an adult, 18 or older. week is where they are: the first line that fits the time and day is used. days: all, week or end. place: like an event's place. facts are told once they like the player at least n. loves and hates are item ids. romance: true means they can date the player. look options: skin ${Object.keys(SKIN).join(' ')}, hair ${Object.keys(HAIR).join(' ')}, style ${Object.keys(STYLES).join(' ')}, build ${Object.keys(BUILDS).join(' ')}, coat ${Object.keys(COATS).join(' ')}.
+- A story or event whose place is a person's id happens while talking to them. Pair it with cond { k: 'bond' } so it waits until they like the player.
+- Text can use {name}, {they}, {them} and {their} for the player.
+- More conditions: dating or nodating (a is a person's id), from (a is ${Object.keys(FROM).join(', ')}).
 - chance: percent, 1 to 100. Most should be 5 to 15.
 - after: empty, or another event's id, or id:0 for that event's first choice, id:1 for its second.
 - need.stat: empty, money, thirst, hunger, energy, hygiene or day. dir: below or above.
@@ -658,7 +676,7 @@ function pasteIn() {
   let count = 0;
   for (const kind of ['people', 'items', 'areas', 'foes', 'places', 'stories', 'events']) for (const raw of Array.isArray(got[kind]) ? got[kind] : []) {
     const x = CLEAN[kind](raw); if (!usable(kind, x)) continue;
-    if (kind === 'events' && !own(PLACES, x.place) && !all.places[x.place] && !all.areas[x.place]) x.place = 'any';
+    if (kind === 'events' && !own(PLACES, x.place) && !all.places[x.place] && !all.areas[x.place] && !all.people[x.place]) x.place = 'any';
     if (kind === 'places' && !all.areas[x.area]) x.area = 'home';
     store(kind, x.id, x); count++;
   }
@@ -684,8 +702,8 @@ $('maker').addEventListener('click', ev => {
   const d = b.dataset;
   if (d.s) {
     const k = d.s.split('.').pop(), now = get(d.s) || 0, dir = +d.d;
-    const big = /(need|min)\.n$/.test(d.s), cond = /(^cond|show|if)\.n$/.test(d.s), size = k === 'hours' ? 0.5 : ['count', 'wait', 'str', 'guard', 'phys', 'looks', 'allure'].includes(k) ? 1 : (k === 'money' || k === 'value' || big) && Math.abs(now + dir) <= 10 ? 1 : 5;
-    const max = big || cond ? 1000 : k === 'wait' ? 60 : { value: 500, count: 20, cans: 200, hp: 200, str: 40, cash: 500, guard: 20, looks: 40, allure: 40 }[k] || FX[k]?.[1] || 100, min = k === 'hp' ? 10 : k === 'str' ? 1 : PCT[k] || big || ['value', 'hours', 'skill', 'cash', 'guard', 'wait'].includes(k) ? 0 : cond ? -100 : -max;
+    const big = /(need|min)\.n$/.test(d.s), cond = /(^cond|show|if)\.n$/.test(d.s), size = k === 'hours' ? 0.5 : ['count', 'wait', 'age', 'str', 'guard', 'phys', 'looks', 'allure'].includes(k) ? 1 : (k === 'money' || k === 'value' || big) && Math.abs(now + dir) <= 10 ? 1 : 5;
+    const max = big || cond ? 1000 : k === 'wait' ? 60 : { value: 500, count: 20, cans: 200, hp: 200, str: 40, cash: 500, guard: 20, looks: 40, allure: 40 }[k] || FX[k]?.[1] || 100, min = k === 'hp' ? 10 : k === 'age' ? 18 : k === 'str' ? 1 : PCT[k] || big || ['value', 'hours', 'skill', 'cash', 'guard', 'wait'].includes(k) ? 0 : cond ? -100 : -max;
     const x = Math.max(min, Math.min(max, now + dir * size)); put(d.s, x); $('o-' + d.s).textContent = shown(k, x);
     if (k === 'risk') for (const id of ['bad-', 'alt-']) { const box = $(id + d.s.slice(0, -5)); if (box) box.hidden = !x; }
   } else if (tab === 'stories' && storyClick(d)) return;
@@ -703,6 +721,8 @@ $('maker').addEventListener('click', ev => {
   else if ('paste' in d) pasteIn();
   else if ('play' in d) { show('game'); refresh(); }
   else if (d.addc) { const l = get(d.addc); l.push(tab === 'stories' ? storyChoice() : blankChoice()); drawForm(); $(`${d.addc}.${l.length - 1}.label`).focus(); }
+  else if (d.addl) { get(d.addl).push(d.addl === 'week' ? { when: 'day', days: 'all', place: '' } : { n: 15, text: '' }); drawForm(); }
+  else if (d.rml) { const [l, i] = d.rml.split('.'); draft[l].splice(+i, 1); drawForm(); }
   else if (d.rm) { const ks = d.rm.split('.'), at = +ks.pop(); get(ks.join('.')).splice(at, 1); drawForm(); }
   else if ('save' in d) { if (saveDraft()) show('list'); }
   else if ('savetry' in d) { const e = saveDraft(); if (e) tryItem(e); }

@@ -6,7 +6,7 @@ let devOpen = {};
 function devDo(f, leave) {
   State.variables = JSON.parse(JSON.stringify(saved.vars)); place = saved.place;
   const v = State.variables; v.msg = '';
-  if (leave || place === 'Collapse' || place === 'Start') { for (const k of ['fight', 'tale', 'pend', 'pendStory', 'pendMoment', 'afterFight']) delete v[k]; v.collapsed = ''; if (!placeOk(place) || ['Collapse', 'Start', 'Fight', 'Event', 'Story', 'Map'].includes(place)) place = streetOf(areaNow()); }
+  if (leave || place === 'Collapse' || place === 'Start') { for (const k of ['fight', 'tale', 'pend', 'pendStory', 'pendMoment', 'afterFight']) delete v[k]; v.collapsed = ''; if (!placeOk(place) || ['Collapse', 'Start', 'Fight', 'Event', 'Story', 'Map', 'Create'].includes(place) || personAt(place)) place = streetOf(areaNow()); }
   f(v); render();
 }
 const devGo = f => { devDo(f, true); show('game'); };
@@ -24,7 +24,7 @@ function drawDev() {
     + box('items', 'Items', choose('di', names('items'), 'Item') + act('give', 'Give me one') + act('take', 'Take one away') + act('giveall', 'Give me one of everything') + act('boots', v.boots ? 'Remove work boots' : 'Give me work boots'))
     + box('go', 'Place and time', choose('dw', where, 'Go to') + act('go', 'Go there') + choose('dh', { 6: '6 AM', 9: '9 AM', 12: 'Noon', 15: '3 PM', 19: '7 PM', 23: '11 PM', 2: '2 AM' }, 'Time') + act('time', 'Skip ahead to that time') + act('day', 'Skip one day') + act('week', 'Skip one week'))
     + box('force', 'Force an encounter', choose('de', names('events'), 'Event') + act('event', 'Play this event') + choose('ds', scenes, 'Story scene') + act('scene', 'Play from this scene') + choose('df', names('foes'), 'Opponent') + act('fight', 'Start this fight') + act('ambush', 'Get jumped by somebody who fits this street') + act('random', 'Any random event that fits here') + choose('dm', MOMENTS, 'Private moment') + act('moment', 'Play this private moment'))
-    + box('people', 'People', byName('people').map(p => slide('like-' + p.id, p.name, liking(p.id), -100, 100)).join('') || '<p class="soft">Nobody yet.</p>')
+    + box('people', 'People', byName('people').map(p => slide('like-' + p.id, p.name, liking(p.id), -100, 100)).join('') + choose('dn', names('people'), 'Person') + act('talk', 'Talk to them now') + act('date', 'Start or stop dating them') + act('newday', 'Let me talk, give and flirt again today') + act('me', 'Remake my character from scratch'))
     + box('mem', 'Story memories', choose('dk', memories, 'Memory') + act('mark', 'Turn it on or off') + act('forget', 'Forget all stories and memories'))
     + box('life', 'Rent and debt', act('room', v.home ? 'Give up the room' : 'Give me the back room') + (v.home ? act('due', 'Make rent due now') + act('lock', v.home.locked ? 'Let me back in' : 'Lock me out') : '') + act('loan', v.loan ? 'Clear my debt to Crane' : 'Owe Crane $120, already late') + act('clinic', 'Collapse and wake at the clinic'))
     + box('skin', 'Tattoos and writing', choose('dp', PARTS, 'Where') + `<label for="dt">Words</label><input id="dt" maxlength="60" autocomplete="off">` + choose('dd', Object.fromEntries(Object.entries(DESIGNS).map(([k, d]) => [k, d[0]])), 'Tattoo design') + act('ink', 'Add the tattoo') + act('write', 'Write the words') + act('clean', 'Clear all skin'));
@@ -39,6 +39,7 @@ const DEV = {
   time: v => { const t = +$('dh').value * 60; v.minutes += ((t - v.minutes % 1440) + 1440) % 1440 || 1440; lifeTick(0); },
   mark: v => { const m = $('dk').value; v.marks = { ...v.marks, [m]: 1 }; if (saved.vars.marks?.[m]) delete v.marks[m]; }, forget: v => { v.tales = {}; v.marks = {}; v.evLog = {}; delete v.lastTale; },
   room: v => { if (v.home) delete v.home; else v.home = firstRent(v); }, due: v => { v.home.dueAt = v.minutes; lifeTick(0); }, lock: v => { v.home.locked = !v.home.locked; if (!v.home.locked) { v.home.owed = 0; v.home.lateSince = 0; v.home.dueAt = v.minutes + LIFE.week; } else v.home.owed = v.home.owed || v.home.rent; },
+  date: v => { const id = $('dn').value; setNpc(id, { dating: !npc(id).dating, seen: v.minutes }); if (npc(id).dating && liking(id) < 50) v.likes = { ...v.likes, [id]: 50 }; }, newday: v => { for (const id in v.npc || {}) setNpc(id, { chat: 0, gift: 0, flirt: 0, date: 0, night: 0, favor: -1 }); },
   loan: v => { if (v.loan) delete v.loan; else v.loan = { owed: 120, cap: 250, dueAt: v.minutes - 2880 }; },
   ink: () => addMark($('dp').value, 'tattoo', $('dt').value || 'words', $('dd').value), write: () => addMark($('dp').value, 'writing', $('dt').value || 'hello'), clean: v => { v.skin = []; }
 };
@@ -51,6 +52,8 @@ const DEV_GO = {
   ambush: () => { const id = areaNow(), who = Object.values(all.foes).filter(f => f.area === 'any' || f.area === id); startFight(who[random(0, who.length - 1)], place); },
   random: v => { const fits = Object.values(all.events).filter(e => e.on && e.text && happensAt(e.place, place)), e = fits[random(0, fits.length - 1)]; if (e) { v.ev = { event: e, back: place }; place = 'Event'; } else setup.say('No event fits this spot.'); },
   moment: () => { const m = $('dm').value; if (!playMoment(m, place)) setup.say(m === 'alone' ? 'You lock the door and take your time. (Nothing written for this moment yet.)' : 'You leave together. (Nothing written for this moment yet.)'); },
+  talk: v => { const id = $('dn').value; v.talkBack = place; if (!met(id)) { v.likes = { ...v.likes, [id]: liking(id) }; v.justMet = id; } place = 'with:' + id; },
+  me: v => { v.meBack = place; delete v.me; meDraft = null; place = 'Create'; },
   clinic: v => { v.collapsed = 'exhaustion'; place = 'Collapse'; }
 };
 $('dev').addEventListener('click', e => {
