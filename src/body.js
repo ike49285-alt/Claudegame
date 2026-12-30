@@ -1,15 +1,13 @@
 /* =====================================================================
    THE PLAYER'S BODY AND SKILLS, CLOTHES, AND FIGHTS
    ===================================================================== */
-const START_WEAR = { outer: 'jack1', top: 'tee1', bottom: 'jeans1', feet: 'shoes1' };
+const START_WEAR = { outer: 'jack1', upper: 'tee1', lower: 'jeans1', underupper: 'vest1', underlower: 'pants1', legs: 'socks1', shoes: 'shoes1' };
 const limit = (x, a = 0, b = 100) => Math.max(a, Math.min(b, x));
 const phys = () => State.variables.phys ?? 30, hurt = () => State.variables.hurt || 0;
 const skill = k => State.variables.skills?.[k] || 0;
-const wear = () => State.variables.wear || START_WEAR;
-const outfit = k => Object.values(wear()).reduce((n, id) => n + (all.items[id]?.[k] || 0), 0);
 /* Attractiveness is how good you look. Allure is how much you stand out. Both are worked out fresh each time. */
-const looks = () => { const v = State.variables; return Math.round(limit(14 + v.hygiene * .28 + v.energy * .1 + v.hunger * .06 + phys() * .16 - hurt() * .15 + outfit('looks'))); };
-const allure = () => { const h = setup.hourOfDay(); return Math.round(limit(4 + looks() * .35 + (h >= 18 || h < 5 ? 10 : 0) + outfit('allure'))); };
+const looks = () => { const v = State.variables; return Math.round(limit(14 + v.hygiene * .28 + v.energy * .1 + v.hunger * .06 + phys() * .16 - hurt() * .15 + outfit('looks') + skinScore('looks'))); };
+const allure = () => { const h = setup.hourOfDay(); return Math.round(limit(4 + looks() * .35 + (h >= 18 || h < 5 ? 10 : 0) + outfit('allure') + skinScore('allure'))); };
 function statOf(k) {
   if (k === 'day') return setup.day();
   if (k === 'looks') return looks();
@@ -51,13 +49,6 @@ const tips = (c, cash) => cash > 0 && (c.trait === 'looks' || c.trait === 'allur
 }
 
 /* ---------- clothes ---------- */
-function wearItem(id) {
-  const v = State.variables, x = all.items[id]; if (!x?.slot || !carrying(id)) return;
-  const on = { ...wear() }, old = on[x.slot];
-  giveItem(id, -1); if (old && all.items[old]) giveItem(old, 1);
-  on[x.slot] = id; v.wear = on;
-}
-function takeOff(slot) { const v = State.variables, on = { ...wear() }; if (all.items[on[slot]]) giveItem(on[slot], 1); delete on[slot]; v.wear = on; }
 const clothesNote = x => [['looks', 'attractiveness'], ['allure', 'allure'], ['guard', 'protection']].filter(([k]) => x[k]).map(([k, w]) => `${x[k] > 0 ? '+' : ''}${x[k]} ${w}`).join(', ');
 function drawYou() {
   $('you').hidden = !!testing && place !== 'Fight';
@@ -66,7 +57,8 @@ function drawYou() {
   $('ylist').innerHTML = `<div class="bars wide">${bar('Attractiveness', looks(), 'Helps you get what you want. Comes from being clean, rested, fed, fit and well dressed.')}${bar('Allure', allure(), 'Gets you noticed. Better tips, more trouble.')}${bar('Physique', phys(), 'Grows with hard work and real food. Drops with hunger, junk food, exhaustion and sitting around.')}</div>
   <button data-desire>Arousal: ${State.variables.noDesire ? 'off' : 'on'}</button>
   <h2>Skills</h2><div class="bars">${Object.keys(SKILLS).map(k => bar(SKILLS[k], skill(k))).join('')}</div>
-  <h2>Wearing</h2>${Object.keys(SLOTS).filter(s => s).map(s => { const x = all.items[wear()[s]]; return `<div class="ev"><strong>${SLOTS[s]}: ${x ? esc(x.name) : 'nothing'}</strong>${x && clothesNote(x) ? `<span class="soft">${clothesNote(x)}</span>` : ''}${s === 'outer' && x && place !== 'Fight' && place !== 'Collapse' ? '<button data-off="outer">Take it off</button>' : ''}</div>`; }).join('')}`;
+  <h2>Wearing</h2>${Object.keys(SLOTS).filter(k => k && worn(k)).map(k => { const x = worn(k); return `<div class="ev"><strong>${SLOTS[k]}: ${esc(x.name)}</strong><span class="soft">${[clothesNote(x), slotShows(k) ? '' : 'covered'].filter(Boolean).join(', ')}</span>${canTakeOff(k) && place !== 'Fight' && place !== 'Collapse' && !testing ? `<button data-off="${k}">Take it off</button>` : ''}</div>`; }).join('')}<p class="soft">Nothing on: ${Object.keys(SLOTS).filter(k => k && !worn(k)).map(k => SLOTS[k].toLowerCase()).join(', ') || 'you\'re wearing something everywhere'}.</p>
+  ${drawSkin()}`;
 }
 
 /* ---------- fights ---------- */

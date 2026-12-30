@@ -1,0 +1,74 @@
+/* =====================================================================
+   DEV MODE: change anything and force any encounter. It edits the real run.
+   ===================================================================== */
+let devOpen = {};
+/* Work from the saved moment, step out of anything half-finished if asked, then redraw. */
+function devDo(f, leave) {
+  State.variables = JSON.parse(JSON.stringify(saved.vars)); place = saved.place;
+  const v = State.variables; v.msg = '';
+  if (leave || place === 'Collapse' || place === 'Start') { for (const k of ['fight', 'tale', 'pend', 'pendStory', 'pendMoment', 'afterFight']) delete v[k]; v.collapsed = ''; if (!placeOk(place) || ['Collapse', 'Start', 'Fight', 'Event', 'Story', 'Map'].includes(place)) place = streetOf(areaNow()); }
+  f(v); render();
+}
+const devGo = f => { devDo(f, true); show('game'); };
+const BARS = { thirst: 'Thirst', hunger: 'Hunger', energy: 'Energy', hygiene: 'Hygiene', stress: 'Stress', desire: 'Arousal', phys: 'Physique', hurt: 'Hurt' };
+function drawDev() {
+  const v = State.variables, box = (id, title, body) => `<details data-box="${id}"${devOpen[id] ? ' open' : ''}><summary>${title}</summary>${body}</details>`;
+  const slide = (key, name, n, lo = 0, hi = 100) => `<label for="d-${key}">${esc(name)}: <output id="do-${key}">${Math.round(n)}</output></label><input type="range" id="d-${key}" data-dev="${key}" min="${lo}" max="${hi}" value="${Math.round(n)}">`;
+  const choose = (id, list, label) => `<label for="${id}">${label}</label><select id="${id}">${opts(list, $(id)?.value)}</select>`, act = (k, t) => `<button data-act="${k}">${t}</button>`;
+  const where = { ...Object.fromEntries(areasOn().map(a => [streetOf(a.id), a.name + ', on the street'])), ...Object.fromEntries(byName('places').map(p => ['place:' + p.id, p.name])), Market: 'Corner market', Laundromat: 'Laundromat', 'Soup Kitchen': 'Soup kitchen', 'Labor Hall': 'Labor hall', Hostel: 'Hostel', Landlord: 'Building office', Lender: 'Crane\'s table', Parlor: 'Tattoo parlor', ...(v.home && !v.home.locked ? { Room: 'Your room' } : {}) };
+  const scenes = Object.fromEntries(byName('stories').flatMap(s => s.scenes.map(x => [`${s.id}:${x.id}`, `${s.name}: ${x.name || x.id}`])));
+  const memories = Object.fromEntries(Object.values(all.stories).flatMap(s => s.scenes.flatMap(x => x.choices.map(c => c.mark))).filter(Boolean).map(m => [m, (v.marks?.[m] ? 'On: ' : 'Off: ') + m]));
+  $('dev').innerHTML = `<h1>Dev mode</h1><p class="soft">Changes your real run. Day ${setup.day()}, ${setup.clock()}, ${setup.cash()}.</p><button data-act="play" class="main">Back to the game</button><p id="dnote" role="status"></p>`
+    + box('stats', 'Stats and cash', `<label for="d-money">Cash</label><input type="number" inputmode="decimal" id="d-money" data-dev="money" min="0" value="${v.money}">${Object.keys(BARS).map(k => slide(k, BARS[k], { stress: stress(), desire: v.desire ?? 10, phys: phys(), hurt: hurt() }[k] ?? v[k])).join('')}${act('full', 'Fill every need')}${act('low', 'Nearly empty every need')}`)
+    + box('skills', 'Skills', Object.keys(SKILLS).map(k => slide('skill-' + k, SKILLS[k], skill(k))).join('') + slide('cans', 'Hours of can collecting', v.canHours, 0, 100))
+    + box('items', 'Items', choose('di', names('items'), 'Item') + act('give', 'Give me one') + act('take', 'Take one away') + act('giveall', 'Give me one of everything') + act('boots', v.boots ? 'Remove work boots' : 'Give me work boots'))
+    + box('go', 'Place and time', choose('dw', where, 'Go to') + act('go', 'Go there') + choose('dh', { 6: '6 AM', 9: '9 AM', 12: 'Noon', 15: '3 PM', 19: '7 PM', 23: '11 PM', 2: '2 AM' }, 'Time') + act('time', 'Skip ahead to that time') + act('day', 'Skip one day') + act('week', 'Skip one week'))
+    + box('force', 'Force an encounter', choose('de', names('events'), 'Event') + act('event', 'Play this event') + choose('ds', scenes, 'Story scene') + act('scene', 'Play from this scene') + choose('df', names('foes'), 'Opponent') + act('fight', 'Start this fight') + act('ambush', 'Get jumped by somebody who fits this street') + act('random', 'Any random event that fits here') + choose('dm', MOMENTS, 'Private moment') + act('moment', 'Play this private moment'))
+    + box('people', 'People', byName('people').map(p => slide('like-' + p.id, p.name, liking(p.id), -100, 100)).join('') || '<p class="soft">Nobody yet.</p>')
+    + box('mem', 'Story memories', choose('dk', memories, 'Memory') + act('mark', 'Turn it on or off') + act('forget', 'Forget all stories and memories'))
+    + box('life', 'Rent and debt', act('room', v.home ? 'Give up the room' : 'Give me the back room') + (v.home ? act('due', 'Make rent due now') + act('lock', v.home.locked ? 'Let me back in' : 'Lock me out') : '') + act('loan', v.loan ? 'Clear my debt to Crane' : 'Owe Crane $120, already late') + act('clinic', 'Collapse and wake at the clinic'))
+    + box('skin', 'Tattoos and writing', choose('dp', PARTS, 'Where') + `<label for="dt">Words</label><input id="dt" maxlength="60" autocomplete="off">` + choose('dd', Object.fromEntries(Object.entries(DESIGNS).map(([k, d]) => [k, d[0]])), 'Tattoo design') + act('ink', 'Add the tattoo') + act('write', 'Write the words') + act('clean', 'Clear all skin'));
+}
+const note = t => { $('dnote').textContent = t; };
+const firstRent = v => ({ tier: 0, rent: LIFE.rooms[0].rent, dueAt: v.minutes + LIFE.week, owed: 0, lateSince: 0, fee: false, talked: false, locked: false, stash: {}, cash: 0, up: {}, since: v.minutes });
+const DEV = {
+  play: () => { show('game'); refresh(); },
+  full: v => { for (const k of NEED_BARS) v[k] = 100; v.stress = 0; v.hurt = 0; }, low: v => { for (const k of NEED_BARS) v[k] = 12; },
+  give: () => giveItem($('di').value, 1), take: () => giveItem($('di').value, -1), giveall: () => { for (const id in all.items) giveItem(id, 1); }, boots: v => { v.boots = !v.boots; },
+  day: v => { v.minutes += 1440; lifeTick(0); }, week: v => { v.minutes += 7 * 1440; lifeTick(0); },
+  time: v => { const t = +$('dh').value * 60; v.minutes += ((t - v.minutes % 1440) + 1440) % 1440 || 1440; lifeTick(0); },
+  mark: v => { const m = $('dk').value; v.marks = { ...v.marks, [m]: 1 }; if (saved.vars.marks?.[m]) delete v.marks[m]; }, forget: v => { v.tales = {}; v.marks = {}; v.evLog = {}; delete v.lastTale; },
+  room: v => { if (v.home) delete v.home; else v.home = firstRent(v); }, due: v => { v.home.dueAt = v.minutes; lifeTick(0); }, lock: v => { v.home.locked = !v.home.locked; if (!v.home.locked) { v.home.owed = 0; v.home.lateSince = 0; v.home.dueAt = v.minutes + LIFE.week; } else v.home.owed = v.home.owed || v.home.rent; },
+  loan: v => { if (v.loan) delete v.loan; else v.loan = { owed: 120, cap: 250, dueAt: v.minutes - 2880 }; },
+  ink: () => addMark($('dp').value, 'tattoo', $('dt').value || 'words', $('dd').value), write: () => addMark($('dp').value, 'writing', $('dt').value || 'hello'), clean: v => { v.skin = []; }
+};
+/* These leave dev mode and drop you straight into the scene. */
+const DEV_GO = {
+  go: v => { const w = $('dw').value, a = customArea(w), p = customPlace(w); v.area = a ? a.id : p ? p.area : { Landlord: 'flats1', Room: 'flats1', Lender: 'lantern1', Parlor: 'lantern1' }[w] || 'home'; place = w; },
+  event: v => { const e = all.events[$('de').value]; v.ev = { event: e, back: place }; place = 'Event'; },
+  scene: v => { const [id, x] = $('ds').value.split(':'), s = all.stories[id]; if (!v.tales?.[id] || v.tales[id].done) setTale(id, { seen: {} }); enterScene(s, sceneOf(s, x), place); },
+  fight: () => startFight(all.foes[$('df').value], place),
+  ambush: () => { const id = areaNow(), who = Object.values(all.foes).filter(f => f.area === 'any' || f.area === id); startFight(who[random(0, who.length - 1)], place); },
+  random: v => { const fits = Object.values(all.events).filter(e => e.on && e.text && happensAt(e.place, place)), e = fits[random(0, fits.length - 1)]; if (e) { v.ev = { event: e, back: place }; place = 'Event'; } else setup.say('No event fits this spot.'); },
+  moment: () => { const m = $('dm').value; if (!playMoment(m, place)) setup.say(m === 'alone' ? 'You lock the door and take your time. (Nothing written for this moment yet.)' : 'You leave together. (Nothing written for this moment yet.)'); },
+  clinic: v => { v.collapsed = 'exhaustion'; place = 'Collapse'; }
+};
+$('dev').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return; const k = b.dataset.act;
+  if (k === 'play') return DEV.play();
+  if (own(DEV_GO, k)) return devGo(DEV_GO[k]);
+  devDo(DEV[k]); drawDev(); note('Done.');
+});
+$('dev').addEventListener('input', e => { const k = e.target.dataset.dev; if (k && k !== 'money') $('do-' + k).textContent = e.target.value; });
+$('dev').addEventListener('change', e => {
+  const k = e.target.dataset.dev, n = Number(e.target.value) || 0; if (!k) return;
+  devDo(v => {
+    if (k === 'money') v.money = Math.max(0, Math.round(n * 100) / 100);
+    else if (k === 'cans') v.canHours = n;
+    else if (k.startsWith('skill-')) v.skills = { ...v.skills, [k.slice(6)]: n };
+    else if (k.startsWith('like-')) v.likes = { ...v.likes, [k.slice(5)]: n };
+    else v[k] = NEED_BARS.includes(k) ? Math.max(1, n) : n;
+  });
+});
+$('dev').addEventListener('toggle', e => { if (e.target.dataset?.box) devOpen[e.target.dataset.box] = e.target.open; }, true);
+$('devbtn').addEventListener('click', () => { if (testing) return; show('dev'); drawDev(); });

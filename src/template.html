@@ -52,16 +52,17 @@ footer [aria-pressed=true]{color:var(--hot)!important;font-weight:600!important}
 footer button{background:none;border:0;color:var(--soft);font-weight:400}
 </style>
 <main id="story" aria-live="polite"></main>
-<footer><button id="god" aria-pressed="false">God mode: off</button><button id="make">Game maker</button><button id="new">Start over</button></footer>
+<footer><button id="god" aria-pressed="false">God mode: off</button><button id="make">Game maker</button><button id="devbtn">Dev mode</button><button id="new">Start over</button></footer>
 </div>
 <style>
 [hidden]{display:none!important}
-#maker{padding-top:20px}#maker h1{font-size:34px;line-height:1.05;margin:0 0 8px}#maker h2{font-size:22px;margin:26px 0 6px}
+#maker,#dev{padding-top:20px}#maker h1,#dev h1{font-size:34px;line-height:1.05;margin:0 0 8px}#maker h2{font-size:22px;margin:26px 0 6px}
 .soft{color:var(--soft)}#ferr,#pnote{color:#f0b08e;min-height:1.5em;margin:10px 0}#estatus{font-size:15px;color:var(--soft)}
 label,.step>span{display:block;margin:14px 0 4px;font-weight:600;font-size:15px}
 input,textarea,select{width:100%;min-height:48px;padding:10px 12px;font:17px/1.4 Barlow,system-ui,sans-serif;color:var(--ink);background:#141219;border:1px solid var(--line);border-radius:8px}
 textarea{resize:vertical;field-sizing:content;min-height:92px;max-height:50vh}::placeholder{color:#857b84}
 input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--hot);outline-offset:1px}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--hot)}#story input,#ylist input{margin-bottom:8px}
 .tick{display:flex;align-items:center;gap:12px;min-height:48px}.tick input{width:24px;min-height:24px;accent-color:var(--hot)}
 fieldset{margin:22px 0;padding:4px 14px 12px;border:1px solid var(--line);border-radius:10px}legend{padding:0 6px;font:600 20px "Barlow Condensed",sans-serif}
 details{margin:18px 0}summary{min-height:44px;padding:10px 0;font-weight:600;cursor:pointer}
@@ -74,6 +75,7 @@ details{margin:18px 0}summary{min-height:44px;padding:10px 0;font-weight:600;cur
 .tree button{margin:4px 0}.tree small{display:block;font-weight:400;font-size:14px;color:var(--soft);margin-top:3px}.tree ul{list-style:none;margin:0;padding:0 0 0 12px;border-left:2px solid var(--line)}.tree li{padding:6px 0 2px}.tree li>span{display:block;font-size:15px}.tree li>em{display:block;font-style:normal;color:var(--hot);font-size:15px}.tree li.bad>span{color:#f09a90}.tabs [aria-pressed=true]{background:var(--ink);color:#1d1a22}
 .main{background:var(--hot);border-color:var(--hot);color:#1d1a22}.main:active{background:#c67646}
 </style>
+<div class="wrap" id="dev" hidden></div>
 <div class="wrap" id="maker" hidden><div id="elist" hidden></div><div id="eform" hidden></div><p id="estatus" role="status"></p></div>
 <script>
 {
@@ -97,9 +99,13 @@ let place = 'Start', saved, links = [], sure = false, testing = null;
 
 /*LIFE*/
 
+/*SKIN*/
+
+/*DEV*/
+
 const SHOPS = {
   Market: ['24 hr market', '#d98b4a'], Laundromat: ['Laundromat', '#7fa9b5'], 'Soup Kitchen': ['Soup kitchen', '#c9a05c'],
-  'Labor Hall': ['Labor hall', '#a8a29a'], Hostel: ['Hostel', '#b56b6b'], Room: ['Varga Building', '#b3a08d'], Landlord: ['Building office', '#a8a29a'], Lender: ['The Lantern', '#b56b6b'], Collapse: ['Clinic', '#9db8ac']
+  'Labor Hall': ['Labor hall', '#a8a29a'], Hostel: ['Hostel', '#b56b6b'], Room: ['Varga Building', '#b3a08d'], Landlord: ['Building office', '#a8a29a'], Lender: ['The Lantern', '#b56b6b'], Parlor: ['Ink', '#8fae82'], Collapse: ['Clinic', '#9db8ac']
 };
 function drawScene() {
   const shop = signFor(place === 'Event' ? State.variables.ev.back : place === 'Story' ? State.variables.tale?.back : place), h = setup.hourOfDay(), day = h >= 7 && h < 18, edge = (h >= 5 && h < 7) || (h >= 18 && h < 20);
@@ -160,7 +166,7 @@ function render() {
   $('needs').innerHTML += [['Stress', stress()], ...(v.noDesire ? [] : [['Arousal', desire()]])].map(([n, x]) => `<section class="${x > 70 ? 'low' : ''}"><div><span>${n}</span><span>${x}</span></div><i><b style="width:${x}%"></b></i></section>`).join('');
   $('extra').textContent = testing ? 'Just testing. Your real run is safe.' : [god() && 'God mode', all.areas[areaNow()].name, 'Can collecting: ' + setup.canLevel().name, v.boots && 'Work boots', v.minutes < v.sickUntil && 'Sick', ...lifeLine()].filter(Boolean).join(' · ');
   drawJournal(); drawPeople(); drawBag(); drawYou();
-  sure = false; $('new').textContent = testing ? 'Stop the test' : 'Start over'; $('make').hidden = $('god').hidden = !!testing;
+  sure = false; $('new').textContent = testing ? 'Stop the test' : 'Start over'; $('make').hidden = $('god').hidden = $('devbtn').hidden = !!testing;
   $('god').textContent = god() ? 'God mode: on (tap to go back to your real stats)' : 'God mode: off'; $('god').setAttribute('aria-pressed', god());
   drawScene();
 }
@@ -183,7 +189,8 @@ $('story').addEventListener('click', e => {
   else place = testing ? 'TestDone' : dest;
   if (!testing) place = Config.navigation.override(place) || place;
   if (was === 'Collapse') State.variables.area = 'home';          // the clinic is in The Grates
-  if (place === 'Street') place = streetOf(areaNow());            // "Street" means the street of this district
+  if (place === 'Street') place = streetOf(areaNow());
+  if (!testing && onStreet(place)) getDressed();            // "Street" means the street of this district
   const foe = all.foes[State.variables.pend]; delete State.variables.pend;
   const tale = all.stories[State.variables.pendStory]; delete State.variables.pendStory;
   const moment = State.variables.pendMoment; delete State.variables.pendMoment;
@@ -198,7 +205,7 @@ $('story').addEventListener('click', e => {
   }
   render(); if (!onMap || place !== 'Map') $('clock').scrollIntoView({ block: 'nearest' });
 });
-$('ylist').addEventListener('click', e => { if (e.target.closest('[data-desire]')) { const v = State.variables; v.noDesire = !v.noDesire; render(); } if (e.target.closest('[data-off]')) { takeOff('outer'); render(); } });
+$('ylist').addEventListener('click', e => { if (e.target.closest('[data-desire]')) { const v = State.variables; v.noDesire = !v.noDesire; render(); } const off = e.target.closest('[data-off]'); if (off) { takeOff(off.dataset.off); render(); } else if (e.target.closest('[data-write]')) { const t = str($('wtext').value, 60); if (t) { addMark($('wpart').value, 'writing', t); render(); } } });
 $('blist').addEventListener('click', e => {
   const w = e.target.closest('[data-wear]'); if (w) { wearItem(w.dataset.wear); return render(); }
   const b = e.target.closest('[data-use]'); if (!b) return;

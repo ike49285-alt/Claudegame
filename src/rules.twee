@@ -74,6 +74,7 @@ setup.hours = {
 	dumpster: [20, 24],
 	labor:    [5, 8],
 	office:   [8, 20],
+	parlor:   [12, 24],
 	noon:     [12, 13]
 };
 

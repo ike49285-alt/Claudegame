@@ -15,6 +15,8 @@ A text survival game that runs as one self-contained HTML page. No framework, no
 - `src/body.js`: attractiveness, allure, physique, skills, clothes and turn-by-turn fights.
 - `src/stories.js`: branching stories: conditions, memories, waiting scenes, the journal, and the story editor. The format is at the top.
 - `src/life.js`: rent and the room, stress, arousal, borrowing, and private moments. Numbers are in `LIFE` at the top.
+- `src/skin.js`: the ten clothing slots and what covers what, tattoos, body writing, and the tattoo parlor.
+- `src/dev.js`: dev mode. When you add a stat, a place with its own passage, or a kind of encounter, add it here too.
 - `src/template.html`: layout, styles, scenery drawings, and the click handler that moves the player around.
 
 - `android/`: the Android app, a WebView around `index.html`. `app-page.js` adds an updater that downloads `index.html` from `main`, so **anything pushed to `main` reaches the player's phone**: only push there when the tests pass. The app falls back to its built-in copy if an update doesn't start. A new APK is only needed when `android/` changes. `debug.keystore` is a public test key: don't use it for a store release, and don't replace it, or updates won't install over older builds.

@@ -52,16 +52,17 @@ footer [aria-pressed=true]{color:var(--hot)!important;font-weight:600!important}
 footer button{background:none;border:0;color:var(--soft);font-weight:400}
 </style>
 <main id="story" aria-live="polite"></main>
-<footer><button id="god" aria-pressed="false">God mode: off</button><button id="make">Game maker</button><button id="new">Start over</button></footer>
+<footer><button id="god" aria-pressed="false">God mode: off</button><button id="make">Game maker</button><button id="devbtn">Dev mode</button><button id="new">Start over</button></footer>
 </div>
 <style>
 [hidden]{display:none!important}
-#maker{padding-top:20px}#maker h1{font-size:34px;line-height:1.05;margin:0 0 8px}#maker h2{font-size:22px;margin:26px 0 6px}
+#maker,#dev{padding-top:20px}#maker h1,#dev h1{font-size:34px;line-height:1.05;margin:0 0 8px}#maker h2{font-size:22px;margin:26px 0 6px}
 .soft{color:var(--soft)}#ferr,#pnote{color:#f0b08e;min-height:1.5em;margin:10px 0}#estatus{font-size:15px;color:var(--soft)}
 label,.step>span{display:block;margin:14px 0 4px;font-weight:600;font-size:15px}
 input,textarea,select{width:100%;min-height:48px;padding:10px 12px;font:17px/1.4 Barlow,system-ui,sans-serif;color:var(--ink);background:#141219;border:1px solid var(--line);border-radius:8px}
 textarea{resize:vertical;field-sizing:content;min-height:92px;max-height:50vh}::placeholder{color:#857b84}
 input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--hot);outline-offset:1px}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--hot)}#story input,#ylist input{margin-bottom:8px}
 .tick{display:flex;align-items:center;gap:12px;min-height:48px}.tick input{width:24px;min-height:24px;accent-color:var(--hot)}
 fieldset{margin:22px 0;padding:4px 14px 12px;border:1px solid var(--line);border-radius:10px}legend{padding:0 6px;font:600 20px "Barlow Condensed",sans-serif}
 details{margin:18px 0}summary{min-height:44px;padding:10px 0;font-weight:600;cursor:pointer}
@@ -74,6 +75,7 @@ details{margin:18px 0}summary{min-height:44px;padding:10px 0;font-weight:600;cur
 .tree button{margin:4px 0}.tree small{display:block;font-weight:400;font-size:14px;color:var(--soft);margin-top:3px}.tree ul{list-style:none;margin:0;padding:0 0 0 12px;border-left:2px solid var(--line)}.tree li{padding:6px 0 2px}.tree li>span{display:block;font-size:15px}.tree li>em{display:block;font-style:normal;color:var(--hot);font-size:15px}.tree li.bad>span{color:#f09a90}.tabs [aria-pressed=true]{background:var(--ink);color:#1d1a22}
 .main{background:var(--hot);border-color:var(--hot);color:#1d1a22}.main:active{background:#c67646}
 </style>
+<div class="wrap" id="dev" hidden></div>
 <div class="wrap" id="maker" hidden><div id="elist" hidden></div><div id="eform" hidden></div><p id="estatus" role="status"></p></div>
 <script>
 {
@@ -143,6 +145,7 @@ setup.hours = {
 	dumpster: [20, 24],
 	labor:    [5, 8],
 	office:   [8, 20],
+	parlor:   [12, 24],
 	noon:     [12, 13]
 };
 
@@ -607,15 +610,32 @@ const WORLD = {
     { id: 'hood1', name: 'Dark hoodie', text: 'Nobody looks twice.', value: 10, slot: 'outer', looks: -3, allure: -12 },
     { id: 'wool1', name: 'Long wool coat', text: 'You look like you have somewhere to be.', value: 30, slot: 'outer', looks: 8, allure: -4, guard: 3 },
     { id: 'leath1', name: 'Leather jacket', text: 'Heavy, scuffed, and it fits.', value: 45, slot: 'outer', looks: 8, allure: 8, guard: 8 },
-    { id: 'tee1', name: 'Plain T-shirt', text: 'Grey, mostly.', value: 1, slot: 'top' },
-    { id: 'shirt1', name: 'Pressed shirt', text: 'All the buttons, even.', value: 12, slot: 'top', looks: 8, allure: 2 },
-    { id: 'black1', name: 'Fitted black top', text: 'Made for a room with low light.', value: 14, slot: 'top', looks: 7, allure: 15 },
-    { id: 'jeans1', name: 'Worn jeans', text: 'One good knee.', value: 1, slot: 'bottom' },
-    { id: 'cargo1', name: 'Cargo trousers', text: 'Tough cloth, too many pockets.', value: 14, slot: 'bottom', allure: -3, guard: 3 },
-    { id: 'tight1', name: 'Tight trousers', text: 'Hard to run in, hard to miss.', value: 16, slot: 'bottom', looks: 6, allure: 12 },
-    { id: 'shoes1', name: 'Old sneakers', text: 'Glue is holding the left one.', value: 1, slot: 'feet' },
-    { id: 'heavy1', name: 'Heavy boots', text: 'Laced to the shin.', value: 25, slot: 'feet', looks: 2, guard: 3 },
-    { id: 'shine1', name: 'Polished shoes', text: 'You can see the streetlights in them.', value: 20, slot: 'feet', looks: 7, allure: 3 },
+    { id: 'tee1', name: 'Plain T-shirt', text: 'Grey, mostly.', value: 1, slot: 'upper' },
+    { id: 'shirt1', name: 'Pressed shirt', text: 'All the buttons, even.', value: 12, slot: 'upper', looks: 8, allure: 2 },
+    { id: 'black1', name: 'Fitted black top', text: 'Made for a room with low light.', value: 14, slot: 'upper', looks: 7, allure: 15 },
+    { id: 'jeans1', name: 'Worn jeans', text: 'One good knee.', value: 1, slot: 'lower' },
+    { id: 'cargo1', name: 'Cargo trousers', text: 'Tough cloth, too many pockets.', value: 14, slot: 'lower', allure: -3, guard: 3 },
+    { id: 'tight1', name: 'Tight trousers', text: 'Hard to run in, hard to miss.', value: 16, slot: 'lower', looks: 6, allure: 12 },
+    { id: 'shoes1', name: 'Old sneakers', text: 'Glue is holding the left one.', value: 1, slot: 'shoes' },
+    { id: 'heavy1', name: 'Heavy boots', text: 'Laced to the shin.', value: 25, slot: 'shoes', looks: 2, guard: 3 },
+    { id: 'shine1', name: 'Polished shoes', text: 'You can see the streetlights in them.', value: 20, slot: 'shoes', looks: 7, allure: 3 },
+    { id: 'vest1', name: 'Cotton undershirt', text: 'Soft from too many washes.', value: 1, slot: 'underupper' },
+    { id: 'pants1', name: 'Plain underwear', text: 'Clean, mostly.', value: 1, slot: 'underlower' },
+    { id: 'socks1', name: 'Wool socks', text: 'Darned at both heels.', value: 1, slot: 'legs' },
+    { id: 'beanie1', name: 'Wool beanie', text: 'Pulled low, it hides half of you.', value: 5, slot: 'hat', looks: -1, allure: -5 },
+    { id: 'cap1', name: 'Flat cap', text: 'Somebody\'s grandfather had good taste.', value: 8, slot: 'hat', looks: 3 },
+    { id: 'shades1', name: 'Dark glasses', text: 'Nobody can tell where you\'re looking.', value: 9, slot: 'glasses', looks: 4, allure: -3 },
+    { id: 'specs1', name: 'Wire glasses', text: 'Plain lenses. You look like you read contracts.', value: 6, slot: 'glasses', looks: 2, allure: -1 },
+    { id: 'crop1', name: 'Cropped top', text: 'Half a shirt, all of the price.', value: 13, slot: 'upper', looks: 5, allure: 13, short: true },
+    { id: 'dress1', name: 'Slip dress', text: 'Dark green, cut to move.', value: 24, slot: 'upper', looks: 10, allure: 12, short: true, full: true },
+    { id: 'skirt1', name: 'Short skirt', text: 'Not made for this weather.', value: 14, slot: 'lower', looks: 5, allure: 14, short: true },
+    { id: 'shorts1', name: 'Work shorts', text: 'More pocket than short.', value: 7, slot: 'lower', allure: 3, short: true },
+    { id: 'tights1', name: 'Black tights', text: 'One ladder, up the back.', value: 6, slot: 'legs', looks: 3, allure: 6 },
+    { id: 'lacetop1', name: 'Lace underlayer', text: 'For you, or for somebody who has earned it.', value: 15, slot: 'underupper', looks: 5, allure: 14 },
+    { id: 'laceund1', name: 'Lace underwear', text: 'Impractical in every way that matters.', value: 12, slot: 'underlower', looks: 4, allure: 14 },
+    { id: 'pad1', name: 'Padded vest', text: 'Goes under a shirt and takes the worst of a punch.', value: 18, slot: 'underupper', guard: 4 },
+    { id: 'cup1', name: 'Hard cup', text: 'Boxers swear by it. Then they swear anyway.', value: 8, slot: 'genitals', guard: 3 },
+    { id: 'marker1', name: 'Permanent marker', text: 'Permanent for about two showers.', value: 2 },
     { id: 'wire1', name: 'Copper wire', text: 'A heavy coil. Somebody pays for this.', value: 16 },
     { id: 'coin1', name: 'Old coin', text: 'You can still make out a ship on one side.', value: 14 }
   ],
@@ -626,6 +646,9 @@ const WORLD = {
       { label: 'Buy a loud whistle', text: 'It hangs off your zipper.', fx: { money: -9, item: 'whist1', count: 1 } },
       { label: 'Buy an old skateboard', text: 'Sal shrugs. "No returns."', fx: { money: -32, item: 'skate1', count: 1 } }] },
     { id: 'thrift1', area: 'old1', name: 'Second Chance Thrift', color: 'orange', when: 'day', buys: 40, text: 'Racks sorted by color, a cracked mirror, and a cat asleep on the scarves.', actions: [
+      { label: 'Buy a flat cap', text: 'It suits you. That\'s annoying.', fx: { money: -8, item: 'cap1', count: 1 } },
+      { label: 'Buy wire glasses', text: 'The mirror takes you more seriously.', fx: { money: -6, item: 'specs1', count: 1 } },
+      { label: 'Buy work shorts', text: 'One careful owner.', fx: { money: -7, item: 'shorts1', count: 1 } },
       { label: 'Buy a dark hoodie', text: 'It smells of somebody else\'s detergent.', fx: { money: -10, item: 'hood1', count: 1 } },
       { label: 'Buy a pressed shirt', text: 'The mirror is kinder than you expected.', fx: { money: -12, item: 'shirt1', count: 1 } },
       { label: 'Buy cargo trousers', text: 'They\'ll outlast you.', fx: { money: -14, item: 'cargo1', count: 1 } },
@@ -651,6 +674,12 @@ const WORLD = {
       { label: 'Buy a drink and listen', trait: 'charm', text: 'You learn more than you paid for.', fx: { money: -4, thirst: 10, hours: 1, stress: -6 } },
       { label: 'Flirt with somebody who keeps looking over', trait: 'looks', risk: 60, text: 'You leave together, laughing about something neither of you will remember. The rest is nobody else\'s business.', fx: { hours: 3, desire: -85, stress: -15, energy: -8, moment: 'together' }, badText: 'You talk for an hour and part as friends.', badFx: { hours: 1, desire: 8, stress: -2 }, min: { stat: 'hygiene', n: 50 }, daily: true }] },
     { id: 'velv1', area: 'lantern1', name: 'Velvet Rail', color: 'violet', when: 'evening', text: 'Clothes for people who want to be looked at. Adults only, like the rest of the row.', actions: [
+      { label: 'Buy dark glasses', text: 'The clerk disappears a little.', fx: { money: -9, item: 'shades1', count: 1 } },
+      { label: 'Buy a slip dress', text: 'The clerk nods, twice.', fx: { money: -24, item: 'dress1', count: 1 } },
+      { label: 'Buy a short skirt', text: 'You check the length again outside.', fx: { money: -14, item: 'skirt1', count: 1 } },
+      { label: 'Buy black tights', text: 'They come in a very small bag.', fx: { money: -6, item: 'tights1', count: 1 } },
+      { label: 'Buy lace underwear', text: 'Wrapped in tissue, like a secret.', fx: { money: -12, item: 'laceund1', count: 1 } },
+      { label: 'Buy a lace underlayer', text: 'Wrapped in more tissue.', fx: { money: -15, item: 'lacetop1', count: 1 } },
       { label: 'Buy a fitted black top', text: 'The clerk nods, once.', fx: { money: -14, item: 'black1', count: 1 } },
       { label: 'Buy tight trousers', text: 'You practice sitting down.', fx: { money: -16, item: 'tight1', count: 1 } },
       { label: 'Buy a leather jacket', text: 'It creaks when you move.', fx: { money: -45, item: 'leath1', count: 1 } }] },
@@ -659,6 +688,10 @@ const WORLD = {
     { id: 'scrap1', area: 'mill1', name: 'Scrapyard', color: 'grey', when: 'day', buys: 75, text: 'A magnet crane, a dog on a chain, a man with a scale. He pays better than Sal.', actions: [
       { label: 'Sort scrap', trait: 'handy', text: 'Steel here, brass there, cuts everywhere.', fx: { money: 9, hours: 3, energy: -8, hygiene: -12 }, daily: true }] },
     { id: 'surpl1', area: 'mill1', name: 'Army surplus', color: 'green', when: 'day', text: 'Racks of canvas and wool that smell like a basement.', actions: [
+      { label: 'Buy a wool beanie', text: 'Warm ears at last.', fx: { money: -5, item: 'beanie1', count: 1 } },
+      { label: 'Buy a padded vest', text: 'It makes you stand straighter.', fx: { money: -18, item: 'pad1', count: 1 } },
+      { label: 'Buy a hard cup', text: 'He sells it to you without a word.', fx: { money: -8, item: 'cup1', count: 1 } },
+      { label: 'Buy a permanent marker', text: 'It squeaks.', fx: { money: -2, item: 'marker1', count: 1 } },
       { label: 'Buy work gloves', text: 'Stiff, but they\'ll soften.', fx: { money: -15, item: 'gloves1', count: 1 } },
       { label: 'Buy heavy boots', text: 'They weigh about what you do.', fx: { money: -25, item: 'heavy1', count: 1 } },
       { label: 'Buy a wool blanket', text: 'You roll it under your arm.', fx: { money: -12, item: 'blank1', count: 1 } },
@@ -813,20 +846,22 @@ const WORLD = {
    A choice can also have min: { stat, n }, has: an item id, and sleep. fx can hold item + count.
    One person: { id, name, about, start }       feelings run from -100 to 100
    ===================================================================== */
-const PLACES = { any: 'Anywhere', linked: 'Only when something else leads to it', outside: 'On any street', Street: 'The Grates, on the street', Market: 'Corner market', Laundromat: 'Laundromat', 'Soup Kitchen': 'Soup kitchen', 'Labor Hall': 'Labor hall', Hostel: 'Hostel', Room: 'Your room', Landlord: 'Building office', Lender: 'Crane\'s table', alone: 'Private moment: time alone', together: 'Private moment: going home with someone' };
+const PLACES = { any: 'Anywhere', linked: 'Only when something else leads to it', outside: 'On any street', Street: 'The Grates, on the street', Market: 'Corner market', Laundromat: 'Laundromat', 'Soup Kitchen': 'Soup kitchen', 'Labor Hall': 'Labor hall', Hostel: 'Hostel', Room: 'Your room', Landlord: 'Building office', Lender: 'Crane\'s table', Parlor: 'Tattoo parlor', alone: 'Private moment: time alone', together: 'Private moment: going home with someone' };
 const WHENS = { any: ['Any time', 0, 24], morning: ['Morning, 5 AM to noon', 5, 12], afternoon: ['Afternoon, noon to 6 PM', 12, 18], evening: ['Evening, 6 to 10 PM', 18, 22], night: ['Night, 10 PM to 5 AM', 22, 29], day: ['Daytime, 8 AM to 6 PM', 8, 18], late: ['After dark, 6 PM to 5 AM', 18, 29] };
 const CHANCES = { 5: 'Rarely (5%)', 15: 'Sometimes (15%)', 35: 'Often (35%)', 100: 'Every time (100%)' };
 const FX = { money: ['Cash', 500], thirst: ['Thirst', 100], hunger: ['Hunger', 100], energy: ['Energy', 100], hygiene: ['Hygiene', 100], hours: ['Hours', 12], phys: ['Physique', 20], stress: ['Stress', 100], desire: ['Arousal', 100] };
 const SKILLS = { brawl: 'Brawling', charm: 'Charm', smarts: 'Street smarts', stealth: 'Stealth', handy: 'Handiwork' };
 const TRAITS = { '': 'Nothing, just luck', looks: 'Attractiveness', allure: 'Allure', phys: 'Physique', ...SKILLS };
-const SLOTS = { '': 'Not clothing', outer: 'Jacket', top: 'Top', bottom: 'Bottoms', feet: 'Shoes' };
+const SLOTS = { '': 'Not clothing', hat: 'Hat', glasses: 'Glasses', outer: 'Outer', upper: 'Upper', lower: 'Lower', underupper: 'Under, upper', underlower: 'Under, lower', legs: 'Legs', shoes: 'Shoes', genitals: 'Genitals' };
+const OLD_SLOTS = { top: 'upper', bottom: 'lower', feet: 'shoes' };
 const WANTS = { money: 'Your money', hurt: 'To hurt you', spar: 'A friendly spar' };
 const NEEDS = { '': 'No rule', money: 'Cash', thirst: 'Thirst', hunger: 'Hunger', energy: 'Energy', hygiene: 'Hygiene', looks: 'Attractiveness', allure: 'Allure', phys: 'Physique', brawl: 'Brawling', charm: 'Charm', smarts: 'Street smarts', stealth: 'Stealth', handy: 'Handiwork', stress: 'Stress', desire: 'Arousal', day: 'Day number' };
 const PERKS = { '': 'Nothing special', sleep: 'Sleeping rough', safe: 'Not getting robbed', cans: 'Collecting cans', walk: 'Walking faster', fight: 'Hitting harder in fights' };
 const SCENES = { city: 'Old city street', downtown: 'Glass towers', towers: 'Apartment towers', rich: 'Nice houses', neon: 'Nightlife', factory: 'Factories', rails: 'Railyard', water: 'Harbor', beach: 'Beach', park: 'Park', woods: 'Woods' };
 const REST = 8 * 60;                      // minutes before a repeating event can come back
 
-const COND = { '': 'Always', mark: 'If the game remembers', nomark: 'Unless the game remembers', seen: 'If they went through this scene', noseen: 'Unless they went through this scene', stat: 'If the player\'s stat is', bond: 'If a person\'s feeling is', item: 'If they\'re carrying', noitem: 'Unless they\'re carrying' };
+const COND = { '': 'Always', mark: 'If the game remembers', nomark: 'Unless the game remembers', seen: 'If they went through this scene', noseen: 'Unless they went through this scene', stat: 'If the player\'s stat is', bond: 'If a person\'s feeling is', item: 'If they\'re carrying', noitem: 'Unless they\'re carrying', wears: 'If they\'re wearing', nowears: 'Unless they\'re wearing', shows: 'If a tattoo or writing shows on', noshows: 'Unless a tattoo or writing shows on' };
+const PARTS = { face: 'Face', neck: 'Neck', chest: 'Chest', back: 'Back', arms: 'Arms', hands: 'Hands', belly: 'Belly', hips: 'Hips', butt: 'Backside', groin: 'Groin', thighs: 'Thighs', calves: 'Lower legs', feet: 'Feet' };
 const COLORS = { orange: ['Orange', '#d98b4a'], teal: ['Teal', '#7fa9b5'], gold: ['Gold', '#c9a05c'], red: ['Red', '#b56b6b'], green: ['Green', '#8fae82'], violet: ['Violet', '#a08cba'], grey: ['Grey', '#a8a29a'] };
 const FEELINGS = [[75, 'Devoted to you'], [45, 'Trusts you'], [15, 'Likes you'], [-14, 'Neutral'], [-44, 'Dislikes you'], [-100, 'Hates you']];
 const KINDS = ['stories', 'events', 'places', 'people', 'items', 'areas', 'foes'];
@@ -855,11 +890,12 @@ function cleanFx(f) {
   if (ID.test(f?.foe)) o.foe = f.foe;
   if (ID.test(f?.story)) o.story = f.story;
   if (f?.moment === 'alone' || f?.moment === 'together') o.moment = f.moment;
+  if (own(PARTS, f?.ink?.part) && str(f.ink.text, 60)) o.ink = { part: f.ink.part, kind: f.ink.kind === 'tattoo' ? 'tattoo' : 'writing', text: str(f.ink.text, 60) };
   return o;
 }
 const cleanChoice = c => ({ label: str(c?.label, 120) || 'Continue', text: str(c?.text, 4000), fx: cleanFx(c?.fx), risk: num(c?.risk, 0, 100), badText: str(c?.badText, 4000), badFx: cleanFx(c?.badFx),
   min: { stat: own(NEEDS, c?.min?.stat) ? c.min.stat : '', n: num(c?.min?.n, 0, 1000) }, has: ID.test(c?.has) ? c.has : '', when: own(WHENS, c?.when) ? c.when : 'any', sleep: c?.sleep === true, trait: own(TRAITS, c?.trait) ? c.trait : '' });
-const cleanActions = a => (Array.isArray(a) ? a : []).slice(0, 8).map(x => ({ ...cleanChoice(x), daily: x?.daily === true }));
+const cleanActions = a => (Array.isArray(a) ? a : []).slice(0, 12).map(x => ({ ...cleanChoice(x), daily: x?.daily === true }));
 const cleanCond = c => ({ k: own(COND, c?.k) ? c.k : '', a: str(c?.a, 90), dir: c?.dir === 'below' ? 'below' : 'above', n: num(c?.n, -100, 1000) });
 const CLEAN = {
   stories(s) {
@@ -901,7 +937,7 @@ const CLEAN = {
   items(p) {
     p = p && typeof p === 'object' ? p : {};
     return { id: idOf(p.id), name: str(p.name, 40), text: str(p.text, 600), value: num(p.value, 0, 500), use: p.use === true, fx: cleanFx(p.fx), perk: own(PERKS, p.perk) ? p.perk : '',
-      slot: own(SLOTS, p.slot) ? p.slot : '', looks: num(p.looks, -40, 40), allure: num(p.allure, -40, 40), guard: num(p.guard, 0, 20) };
+      slot: own(OLD_SLOTS, p.slot) ? OLD_SLOTS[p.slot] : own(SLOTS, p.slot) ? p.slot : '', short: p.short === true, full: p.full === true, looks: num(p.looks, -40, 40), allure: num(p.allure, -40, 40), guard: num(p.guard, 0, 20) };
   },
   foes(p) {
     p = p && typeof p === 'object' ? p : {};
@@ -996,7 +1032,7 @@ PASSAGES.Map = () => {
   const tiles = list.map(a => { const [x, y] = at[a.id]; return link(a.name + (a.id === cur ? ' (you)' : ''), 'Map', () => { v.mapSel = a.id; }, `t-${a.scene}${a.id === cur ? ' cur' : ''}${a.id === sel ? ' sel' : ''}`, `left:${x / cols * 100}%;top:${(y - top) / rows * 100}%;width:${100 / cols}%;height:${100 / rows}%`); }).join('');
   let o = `<div class="map${cols > 3 ? ' small' : ""}" style="--rows:${rows}"><svg viewBox="0 0 ${cols * 100} ${rows * 100}" preserveAspectRatio="none" aria-hidden="true">${roads}</svg>${tiles}</div><div class="sea" aria-hidden="true">The sea</div>\n`;
   const a = all.areas[sel], known = byName('places').filter(p => p.on && p.area === sel).map(p => p.name);
-  if (sel === 'flats1') known.push('Building office (rooms to rent)'); if (sel === 'lantern1') known.push('Crane\'s table');
+  if (sel === 'flats1') known.push('Building office (rooms to rent)'); if (sel === 'lantern1') known.push('Crane\'s table', 'Tattoo parlor');
   if (sel === 'home') known.unshift('Corner market', 'Laundromat', 'Soup kitchen', 'Labor hall', 'Hostel');
   o += `<h2>${esc(a.name)}</h2>\n${esc(a.text)}\n`;
   if (known.length) o += `Here: ${esc(known.join(', '))}.\n`;
@@ -1027,7 +1063,7 @@ function blocked(c) {
   const v = State.variables, cost = -(c.fx.money || 0), m = c.min;
   if (!testing && !isTime(c.when)) return `only ${WHENS[c.when][0].replace(/^.*?, /, '')}`;
   if (cost > v.money) return `you need ${setup.cash(cost)}`;
-  if (c.has && !carrying(c.has)) return `you need ${itemName(c.has)}`;
+  if (c.has && !carrying(c.has) && !wearing(c.has)) return `you need ${itemName(c.has)}`;
   if (c.fx.item && c.fx.count < 0 && carrying(c.fx.item) < -c.fx.count) return `you need ${itemName(c.fx.item, c.fx.count)}`;
   if (m.stat && statOf(m.stat) < m.n) return m.stat === 'money' ? `you need ${setup.cash(m.n)}` : m.stat === 'day' ? `not until day ${m.n}` : `you need ${m.n} ${NEEDS[m.stat].toLowerCase()}`;
   return '';
@@ -1035,7 +1071,7 @@ function blocked(c) {
 function canFire(e, dest) {
   const v = State.variables, log = v.evLog || {};
   if (!e.on || !e.text || !happensAt(e.place, dest)) return false;
-  if (e.has && !carrying(e.has)) return false;
+  if (e.has && !carrying(e.has) && !wearing(e.has)) return false;
   if (!isTime(e.when)) return false;
   if (e.id in log && (!e.repeat || v.minutes < log[e.id] + REST)) return false;
   if (e.after && !(e.after in log)) return false;
@@ -1051,7 +1087,8 @@ function pickEvent(dest) {
 function fxText(fx) {
   return Object.keys(FX).filter(k => fx[k]).map(k => k === 'hours' ? `${fx[k]} hr` : k === 'money' ? `${fx[k] < 0 ? '-' : '+'}$${Math.abs(fx[k])}` : `${fx[k] > 0 ? '+' : ''}${fx[k]} ${k === 'phys' ? 'physique' : k === 'desire' ? 'arousal' : k}`)
     .concat(all.people[fx.who] && fx.like ? `${all.people[fx.who].name} likes you ${fx.like > 0 ? 'more' : 'less'}` : [])
-    .concat(all.items[fx.item] ? (fx.count > 0 ? '+' : '-') + itemName(fx.item, fx.count) : []).join(', ');
+    .concat(all.items[fx.item] ? (fx.count > 0 ? '+' : '-') + itemName(fx.item, fx.count) : [])
+    .concat(fx.ink ? `${fx.ink.kind === 'tattoo' ? 'new tattoo' : 'writing'} on your ${PART_WORDS[fx.ink.part]}` : []).join(', ');
 }
 function applyChoice(e, i) {
   const v = State.variables, c = e.choices[i];
@@ -1078,6 +1115,7 @@ function resolve(c) {
   if (fx.stress) addStress(fx.stress);
   if (fx.desire) addDesire(fx.desire);
   if (fx.moment) v.pendMoment = fx.moment;
+  if (fx.ink) addMark(fx.ink.part, fx.ink.kind, fx.ink.text);
   if (own(SKILLS, c.trait)) learn(c.trait, bad ? .8 : 1.6);
   if (all.foes[fx.foe]) v.pend = fx.foe;
   if (all.stories[fx.story]) v.pendStory = fx.story;
@@ -1230,7 +1268,7 @@ const TEMPLATES = { events: {
   'Blank item': {},
   'Food or drink': { name: 'Hot coffee', text: 'Burnt, but hot.', value: 2, use: true, fx: { energy: 12, thirst: 5 } },
   'Useful gear': { name: 'Rain poncho', text: 'Bright yellow, one tear.', value: 8, perk: 'sleep' },
-  'Clothing': { name: 'Red dress shirt', text: 'Somebody\'s good shirt, once.', value: 14, slot: 'top', looks: 9, allure: 8 },
+  'Clothing': { name: 'Red dress shirt', text: 'Somebody\'s good shirt, once.', value: 14, slot: 'upper', looks: 9, allure: 8 },
   'Something to sell': { name: 'Broken watch', text: 'Stopped at 4:10.', value: 20 }
 }, foes: {
   'Blank opponent': {},
@@ -1262,7 +1300,8 @@ const shown = (k, n) => PCT[k] ? (n || 0) + '%' : (k === 'hours' || k === 'n' ||
 const tick = (p, label) => `<label class="tick"><input type="checkbox" id="${p}" data-p="${p}"${get(p) ? ' checked' : ''}> ${label}</label>`;
 const names = (kind, none, skip) => ({ ...(none ? { '': none } : {}), ...Object.fromEntries(byName(kind).filter(x => x.id !== skip).map(x => [x.id, x.name])) });
 const step = (p, label) => { const k = p.split('.').pop(); return `<div class="step"><span>${label}</span><div><button type="button" data-s="${p}" data-d="-1" aria-label="${label} down">&minus;</button><output id="o-${p}">${shown(k, get(p))}</output><button type="button" data-s="${p}" data-d="1" aria-label="${label} up">+</button></div></div>`; };
-const more = p => { const open = get(p + '.item') || get(p + '.who') || get(p + '.foe') || get(p + '.story') || get(p + '.moment'); return `<details${open ? ' open' : ''}><summary>Items, people, fights and stories</summary>${itemRow(p)}${whoRow(p)}${pick(p + '.foe', 'Starts a fight with', names('foes', 'Nobody'))}${pick(p + '.story', 'Starts a story', names('stories', 'None', tab === 'stories' ? draft.id : ''))}${pick(p + '.moment', 'Leads to a private moment', { '': 'No', ...MOMENTS })}</details>`; };
+const more = p => { const open = get(p + '.item') || get(p + '.who') || get(p + '.foe') || get(p + '.story') || get(p + '.moment') || get(p + '.ink.text'); return `<details${open ? ' open' : ''}><summary>Items, people, fights and stories</summary>${itemRow(p)}${whoRow(p)}${pick(p + '.foe', 'Starts a fight with', names('foes', 'Nobody'))}${pick(p + '.story', 'Starts a story', names('stories', 'None', tab === 'stories' ? draft.id : ''))}${pick(p + '.moment', 'Leads to a private moment', { '': 'No', ...MOMENTS })}${inkRow(p)}</details>`; };
+const inkRow = p => { if (!get(p + '.ink')) put(p + '.ink', { part: 'arms', kind: 'writing', text: '' }); return `${line(p + '.ink.text', 'Puts words on their skin', 'Leave empty for none')}<div class="two"><div>${pick(p + '.ink.part', 'Where', PARTS)}</div><div>${pick(p + '.ink.kind', 'How', { writing: 'Written', tattoo: 'Tattooed' })}</div></div>`; };
 const steps = p => `<div class="steps">${Object.keys(FX).map(k => step(p + '.' + k, FX[k][0])).join('')}</div>` + more(p);
 const itemRow = p => `${pick(p + '.item', 'Item gained or lost', names('items', 'None'))}<div id="count-${p}"${get(p + '.item') ? '' : ' hidden'}>${step(p + '.count', 'How many (minus takes them away)')}</div>`;
 const peopleOpts = none => ({ '': none, ...Object.fromEntries(byName('people').map(x => [x.id, x.name])) });
@@ -1345,7 +1384,7 @@ const FORMS = {
     ${pick('perk', 'Carrying it helps with', PERKS)}
     ${tick('use', 'The player can use it up')}
     ${pick('slot', 'Can it be worn?', SLOTS)}
-    <div id="slotbox"${draft.slot ? '' : ' hidden'}>${step('looks', 'Attractiveness')}${step('allure', 'Allure')}${step('guard', 'Protection in fights')}</div>
+    <div id="slotbox"${draft.slot ? '' : ' hidden'}>${step('looks', 'Attractiveness')}${step('allure', 'Allure')}${step('guard', 'Protection in fights')}${tick('short', 'Short: leaves the belly or legs bare')}${tick('full', 'Upper only: covers the lower body too, like a dress')}</div>
     <div id="usebox"${draft.use ? '' : ' hidden'}><h2>What using it does</h2>${steps('fx')}</div>`,
   foes: () => { const after = { '': 'The usual' }; for (const e of byName('events')) after[e.id] = `Play "${e.name}"`; for (const e of byName('stories')) after[e.id] = `Start the story "${e.name}"`;
     return `${line('name', 'Name (starts a sentence, like "The mugger")', 'The mugger')}${area('text', 'What the player reads when it starts', 'He steps out from between two parked cars.')}
@@ -1374,7 +1413,7 @@ function drawForm() {
 }
 function show(view) {
   $('game').hidden = view !== 'game'; $('view').style.display = view === 'game' ? '' : 'none';
-  $('maker').hidden = view === 'game'; $('elist').hidden = view !== 'list'; $('eform').hidden = view !== 'form';
+  $('maker').hidden = view === 'game' || view === 'dev'; $('dev').hidden = view !== 'dev'; $('elist').hidden = view !== 'list'; $('eform').hidden = view !== 'form';
   if (view === 'list') drawList(); if (view === 'form') drawForm();
   scrollTo(0, 0);
 }
@@ -1430,7 +1469,9 @@ Rules:
 - trait: what lowers risk for that choice, and the skill it trains: ${Object.keys(TRAITS).filter(k => k).join(', ')}. need.stat and min.stat can use these too. Skills run 0 to 100 and start at 0. looks usually sits around 50.
 - fx.stress and fx.desire (arousal) change those, -30 to 30. High stress or arousal makes risky choices fail more. Characters are consenting adults, and intimate scenes fade out.
 - fx.phys changes physique. Exercise is 1 to 3, junk food is -1.
-- Clothing is an item with slot: ${Object.keys(SLOTS).filter(k => k).join(', ')}, plus looks and allure (-20 to 20) and guard (0 to 10).
+- Clothing is an item with slot: ${Object.keys(SLOTS).filter(k => k).join(', ')}, plus looks and allure (-20 to 20) and guard (0 to 10). short: true leaves the belly or legs bare. full: true on an upper item covers the lower body too. Under layers only count when nothing covers them.
+- fx.ink: { part, kind, text } puts writing or a tattoo on the player. part: ${Object.keys(PARTS).join(', ')}. kind: writing or tattoo. Writing washes off.
+- Conditions can also use wears or nowears (a is an item's id) and shows or noshows (a is a body part, for a tattoo or writing people can see).
 - foes are opponents for turn-by-turn fights. area: none, any, or a district's id. wants: money, hurt or spar. hp 30 to 90, str 5 to 14, skill 0 to 60. onWin, onLose and onFlee: empty, or the id of an event to play after. Give that event the place linked.
 - fx.foe: the id of an opponent this choice starts a fight with.
 - buys: 0, or the percent of an item's value that place pays when the player sells.
@@ -1502,7 +1543,7 @@ $('maker').addEventListener('click', ev => {
   else if (d.rm) { const ks = d.rm.split('.'), at = +ks.pop(); get(ks.join('.')).splice(at, 1); drawForm(); }
   else if ('save' in d) { if (saveDraft()) show('list'); }
   else if ('savetry' in d) { const e = saveDraft(); if (e) tryItem(e); }
-  else if ('cancel' in d) { if (JSON.stringify(draft) !== before && b.textContent === 'Cancel') b.textContent = 'Tap again to lose your changes'; else { draft = null; show('list'); } }
+  else if ('cancel' in d) { if (JSON.stringify(CLEAN[tab](draft)) !== JSON.stringify(CLEAN[tab](JSON.parse(before || '{}'))) && b.textContent === 'Cancel') b.textContent = 'Tap again to lose your changes'; else { draft = null; show('list'); } }
 });
 $('god').addEventListener('click', toggleGod);
 $('make').addEventListener('click', () => show(draft ? 'form' : 'list'));
@@ -1511,15 +1552,13 @@ $('make').addEventListener('click', () => show(draft ? 'form' : 'list'));
 /* =====================================================================
    THE PLAYER'S BODY AND SKILLS, CLOTHES, AND FIGHTS
    ===================================================================== */
-const START_WEAR = { outer: 'jack1', top: 'tee1', bottom: 'jeans1', feet: 'shoes1' };
+const START_WEAR = { outer: 'jack1', upper: 'tee1', lower: 'jeans1', underupper: 'vest1', underlower: 'pants1', legs: 'socks1', shoes: 'shoes1' };
 const limit = (x, a = 0, b = 100) => Math.max(a, Math.min(b, x));
 const phys = () => State.variables.phys ?? 30, hurt = () => State.variables.hurt || 0;
 const skill = k => State.variables.skills?.[k] || 0;
-const wear = () => State.variables.wear || START_WEAR;
-const outfit = k => Object.values(wear()).reduce((n, id) => n + (all.items[id]?.[k] || 0), 0);
 /* Attractiveness is how good you look. Allure is how much you stand out. Both are worked out fresh each time. */
-const looks = () => { const v = State.variables; return Math.round(limit(14 + v.hygiene * .28 + v.energy * .1 + v.hunger * .06 + phys() * .16 - hurt() * .15 + outfit('looks'))); };
-const allure = () => { const h = setup.hourOfDay(); return Math.round(limit(4 + looks() * .35 + (h >= 18 || h < 5 ? 10 : 0) + outfit('allure'))); };
+const looks = () => { const v = State.variables; return Math.round(limit(14 + v.hygiene * .28 + v.energy * .1 + v.hunger * .06 + phys() * .16 - hurt() * .15 + outfit('looks') + skinScore('looks'))); };
+const allure = () => { const h = setup.hourOfDay(); return Math.round(limit(4 + looks() * .35 + (h >= 18 || h < 5 ? 10 : 0) + outfit('allure') + skinScore('allure'))); };
 function statOf(k) {
   if (k === 'day') return setup.day();
   if (k === 'looks') return looks();
@@ -1561,13 +1600,6 @@ const tips = (c, cash) => cash > 0 && (c.trait === 'looks' || c.trait === 'allur
 }
 
 /* ---------- clothes ---------- */
-function wearItem(id) {
-  const v = State.variables, x = all.items[id]; if (!x?.slot || !carrying(id)) return;
-  const on = { ...wear() }, old = on[x.slot];
-  giveItem(id, -1); if (old && all.items[old]) giveItem(old, 1);
-  on[x.slot] = id; v.wear = on;
-}
-function takeOff(slot) { const v = State.variables, on = { ...wear() }; if (all.items[on[slot]]) giveItem(on[slot], 1); delete on[slot]; v.wear = on; }
 const clothesNote = x => [['looks', 'attractiveness'], ['allure', 'allure'], ['guard', 'protection']].filter(([k]) => x[k]).map(([k, w]) => `${x[k] > 0 ? '+' : ''}${x[k]} ${w}`).join(', ');
 function drawYou() {
   $('you').hidden = !!testing && place !== 'Fight';
@@ -1576,7 +1608,8 @@ function drawYou() {
   $('ylist').innerHTML = `<div class="bars wide">${bar('Attractiveness', looks(), 'Helps you get what you want. Comes from being clean, rested, fed, fit and well dressed.')}${bar('Allure', allure(), 'Gets you noticed. Better tips, more trouble.')}${bar('Physique', phys(), 'Grows with hard work and real food. Drops with hunger, junk food, exhaustion and sitting around.')}</div>
   <button data-desire>Arousal: ${State.variables.noDesire ? 'off' : 'on'}</button>
   <h2>Skills</h2><div class="bars">${Object.keys(SKILLS).map(k => bar(SKILLS[k], skill(k))).join('')}</div>
-  <h2>Wearing</h2>${Object.keys(SLOTS).filter(s => s).map(s => { const x = all.items[wear()[s]]; return `<div class="ev"><strong>${SLOTS[s]}: ${x ? esc(x.name) : 'nothing'}</strong>${x && clothesNote(x) ? `<span class="soft">${clothesNote(x)}</span>` : ''}${s === 'outer' && x && place !== 'Fight' && place !== 'Collapse' ? '<button data-off="outer">Take it off</button>' : ''}</div>`; }).join('')}`;
+  <h2>Wearing</h2>${Object.keys(SLOTS).filter(k => k && worn(k)).map(k => { const x = worn(k); return `<div class="ev"><strong>${SLOTS[k]}: ${esc(x.name)}</strong><span class="soft">${[clothesNote(x), slotShows(k) ? '' : 'covered'].filter(Boolean).join(', ')}</span>${canTakeOff(k) && place !== 'Fight' && place !== 'Collapse' && !testing ? `<button data-off="${k}">Take it off</button>` : ''}</div>`; }).join('')}<p class="soft">Nothing on: ${Object.keys(SLOTS).filter(k => k && !worn(k)).map(k => SLOTS[k].toLowerCase()).join(', ') || 'you\'re wearing something everywhere'}.</p>
+  ${drawSkin()}`;
 }
 
 /* ---------- fights ---------- */
@@ -1728,6 +1761,10 @@ function holds(c) {
     case 'bond': return all.people[c.a] ? side(liking(c.a)) : false;
     case 'item': return !!carrying(c.a);
     case 'noitem': return !carrying(c.a);
+    case 'wears': return wearing(c.a);
+    case 'nowears': return !wearing(c.a);
+    case 'shows': return skin().some(m => m.part === c.a && partShows(m.part));
+    case 'noshows': return !skin().some(m => m.part === c.a && partShows(m.part));
   }
   return true;
 }
@@ -1827,7 +1864,7 @@ const sceneOpts = none => ({ ...(none === undefined ? {} : { '': none }), ...Obj
 function condRow(p, title) {
   const c = get(p) || blankCond(); if (!get(p)) put(p, c);
   const seen = {}; for (const s of [draft, ...byName('stories').filter(s => s.id !== draft.id)]) for (const x of s.scenes) seen[`${s.id}:${x.id}`] = (s === draft ? '' : s.name + ': ') + sceneName(s, x);
-  const from = { mark: allMarks(), nomark: allMarks(), seen, noseen: seen, stat: NEEDS, bond: names('people'), item: names('items'), noitem: names('items') }[c.k];
+  const from = { mark: allMarks(), nomark: allMarks(), seen, noseen: seen, stat: NEEDS, bond: names('people'), item: names('items'), noitem: names('items'), wears: names('items'), nowears: names('items'), shows: PARTS, noshows: PARTS }[c.k];
   let o = pick(p + '.k', title, COND);
   if (from) { const list = { '': 'Pick one', ...from }; delete list['No rule']; if (c.a && !(c.a in list)) list[c.a] = c.a; list[''] = 'Pick one'; o += pick(p + '.a', 'Which one?', list); }
   if (c.k === 'stat' || c.k === 'bond') o += `<div class="two"><div>${pick(p + '.dir', 'is', { above: 'at least', below: 'below' })}</div>${step(p + '.n', 'This number')}</div>`;
@@ -2062,14 +2099,205 @@ PASSAGES.Lender = () => {
   }
   return o + back();
 };
-const EXTRA_DOORS = { flats1: () => [['Landlord', 'Building office'], ...(State.variables.home && !State.variables.home.locked ? [['Room', 'Your room']] : [])], lantern1: () => [['Lender', 'Crane\'s table']] };
+const EXTRA_DOORS = { flats1: () => [['Landlord', 'Building office'], ...(State.variables.home && !State.variables.home.locked ? [['Room', 'Your room']] : [])], lantern1: () => [['Lender', 'Crane\'s table'], ['Parlor', 'Tattoo parlor']] };
 const extraDoors = id => (EXTRA_DOORS[id]?.() || []).map(([p, n]) => link(n, p, () => setup.walk()) + '\n').join('');
 function lifeLine() { const v = State.variables, h = v.home; return [h && (h.locked ? 'Locked out' : h.owed ? `Rent owed ${cashText(h.owed)}` : `Rent due ${days(h.dueAt - v.minutes)}`), v.loan && `You owe Crane ${cashText(v.loan.owed)}`]; }
 
 
+/* =====================================================================
+   CLOTHING LAYERS, TATTOOS AND BODY WRITING
+   v.wear = { slot: item id }.  v.skin = [{ part, kind: 'tattoo' | 'writing', text, design, fresh, at }], one of each kind per part.
+   Something underneath only counts, and only shows, when nothing covers it.
+   ===================================================================== */
+const PART_WORDS = { face: 'face', neck: 'neck', chest: 'chest', back: 'back', arms: 'arm', hands: 'hand', belly: 'belly', hips: 'hip', butt: 'backside', groin: 'groin', thighs: 'thigh', calves: 'lower leg', feet: 'foot' };
+const DESIGNS = { swallow: ['A swallow in flight', 45, 3, 3], moon: ['A thin moon', 30, 2, 2], thorns: ['A band of thorns', 60, 2, 7], moth: ['A large moth', 80, 4, 6], lamp: ['A lit streetlamp', 55, 4, 3], wave: ['Three small waves', 35, 2, 2], words: ['Your own words', 40, 0, 3] };
+const FRESH = ['', 'almost gone', 'smudged', 'fresh'], REMOVE_COST = 120;
+
+function wear() {
+  const v = State.variables; if (!v.wear) return START_WEAR;
+  if ('top' in v.wear || 'bottom' in v.wear || 'feet' in v.wear) { const { top, bottom, feet, ...rest } = v.wear; v.wear = { ...START_WEAR, ...(v.wear.outer ? {} : { outer: undefined }), ...rest, ...(top && { upper: top }), ...(bottom && { lower: bottom }), ...(feet && { shoes: feet }) }; }      // saves from before there were ten slots
+  return v.wear;
+}
+const worn = slot => all.items[wear()[slot]];
+const wearing = id => Object.values(wear()).includes(id);
+const topOn = () => !!worn('upper'), bottomOn = () => !!(worn('lower') || worn('upper')?.full);
+const legsBare = () => worn('lower') ? worn('lower').short : worn('upper')?.full ? worn('upper').short : true;
+/* Can other people see what is in this slot? */
+function slotShows(slot) {
+  if (slot === 'underupper') return !topOn();
+  if (slot === 'underlower') return !bottomOn();
+  if (slot === 'genitals') return !bottomOn() && !worn('underlower');
+  if (slot === 'legs') return !!legsBare();
+  return true;
+}
+function partShows(part) {
+  switch (part) {
+    case 'chest': case 'back': return !topOn() && !worn('underupper');
+    case 'belly': return !worn('upper') ? !worn('outer') || !topOn() : !!(worn('upper').short && !worn('upper').full && !worn('outer'));
+    case 'arms': return !worn('outer');
+    case 'hips': case 'butt': case 'groin': return !bottomOn() && !worn('underlower');
+    case 'thighs': case 'calves': return !!legsBare() && !worn('legs');
+    case 'feet': return !worn('shoes') && !worn('legs');
+  }
+  return true;                                          // face, neck and hands
+}
+const outfit = k => Object.keys(SLOTS).reduce((n, s) => { const x = s && worn(s); return x && (k === 'guard' || slotShows(s)) ? n + (x[k] || 0) : n; }, 0);
+
+/* ---------- skin ---------- */
+const skin = () => State.variables.skin || [];
+const markOn = (part, kind) => skin().find(m => m.part === part && (!kind || m.kind === kind));
+const markText = m => m.kind === 'tattoo' && m.design && m.design !== 'words' ? DESIGNS[m.design][0].toLowerCase() : `"${m.text}"`;
+function addMark(part, kind, text, design = 'words') { const v = State.variables; v.skin = [...skin().filter(m => !(m.part === part && m.kind === kind)), { part, kind, text: str(text, 60), design, fresh: 3, at: v.minutes }]; }
+function removeMark(part, kind) { State.variables.skin = skin().filter(m => !(m.part === part && m.kind === kind)); }
+function washSkin(n) {
+  if (!skin().some(m => m.kind === 'writing')) return;
+  const was = skin().length;
+  State.variables.skin = skin().map(m => m.kind === 'writing' ? { ...m, fresh: m.fresh - n } : m).filter(m => m.fresh > 0);
+  setup.say(skin().length < was ? 'The writing comes off.' : 'The writing fades, but it doesn\'t all come off.');
+}
+/* Visible marks change how you come across. */
+function skinScore(k) {
+  return skin().filter(m => partShows(m.part)).reduce((n, m) => n + (m.kind === 'writing' ? (k === 'looks' ? -m.fresh * 1.5 : m.fresh) : k === 'looks' ? (m.part === 'face' ? -3 : DESIGNS[m.design]?.[2] || 0) : DESIGNS[m.design]?.[3] || 3), 0);
+}
+{
+  const add = setup.add, hostel = setup.sleepHostel, pass = setup.pass;
+  setup.add = (k, n) => { add(k, n); if (k === 'hygiene' && n >= 25) washSkin(n >= 60 ? 2 : 1); };
+  setup.sleepHostel = h => { hostel(h); if (!State.variables.collapsed) washSkin(2); };
+  setup.pass = (h, asleep) => {
+    const ok = pass(h, asleep), v = State.variables;
+    if (skin().some(m => m.kind === 'writing')) v.skin = skin().map(m => m.kind === 'writing' && v.minutes > m.at + 2880 ? { ...m, fresh: m.fresh - 1, at: v.minutes } : m).filter(m => m.fresh > 0);
+    return ok;
+  };
+}
+
+/* ---------- getting dressed ---------- */
+function wearItem(id) {
+  const v = State.variables, x = all.items[id]; if (!x?.slot || !carrying(id)) return;
+  const on = { ...wear() }, off = s => { if (on[s] && all.items[on[s]]) giveItem(on[s], 1); delete on[s]; };
+  giveItem(id, -1); off(x.slot); if (x.slot === 'upper' && x.full) off('lower'); if (x.slot === 'lower' && all.items[on.upper]?.full) off('upper');
+  on[x.slot] = id; v.wear = on;
+}
+const canTakeOff = slot => place === 'Room' || ['hat', 'glasses', 'outer', 'legs', 'shoes'].includes(slot);
+function takeOff(slot) { if (!canTakeOff(slot)) return; const v = State.variables, on = { ...wear() }; if (all.items[on[slot]]) giveItem(on[slot], 1); delete on[slot]; v.wear = on; }
+/* Nobody walks out undressed: put on whatever is at hand before going outside. */
+function getDressed() {
+  const v = State.variables;
+  for (const [slot, spare, need] of [['upper', 'tee1', () => !topOn()], ['lower', 'jeans1', () => !bottomOn()]]) {
+    if (!need()) continue;
+    const fits = id => all.items[id]?.slot === slot, stash = v.home?.stash || {};
+    let id = bagList().find(fits);
+    if (!id && (id = Object.keys(stash).find(fits))) { stash[id]--; if (!stash[id]) delete stash[id]; giveItem(id, 1); }
+    if (!id) { id = spare; giveItem(id, 1); }
+    wearItem(id); setup.say(`You put on ${all.items[id].name.toLowerCase()} before you go out.`);
+  }
+}
+function drawSkin() {
+  const list = skin(), pen = carrying('marker1') && !['Fight', 'Collapse'].includes(place) && !testing;
+  return `<h2>On your skin</h2>${list.length ? '' : '<span class="soft">Nothing.</span>'}${list.map(m => `<div class="ev"><strong>${PARTS[m.part]}: ${esc(markText(m))}</strong><span class="soft">${m.kind === 'tattoo' ? 'Tattoo' : `Writing, ${FRESH[m.fresh]}`}. ${partShows(m.part) ? 'People can see it.' : 'Your clothes cover it.'}</span></div>`).join('')}
+  ${pen ? `<label for="wpart">Write on yourself</label><select id="wpart">${opts(PARTS, 'arms')}</select><label for="wtext">What it says</label><input id="wtext" maxlength="60" autocomplete="off"><button data-write>Write it</button>` : ''}`;
+}
+
+/* ---------- the tattoo parlor ---------- */
+PASSAGES.Parlor = () => {
+  const v = State.variables, out = '\n' + link('Back to the street', 'Street', () => setup.walk());
+  if (!setup.isOpen('parlor')) return 'The needle is off. A card in the window says noon to midnight, adults only.' + out;
+  const pickd = v.inkPart in PARTS ? v.inkPart : 'arms', has = markOn(pickd, 'tattoo');
+  let o = 'Ink and green soap. The artist checks you\'re old enough, washes both hands, and points at the chair. "Where?"\n<h2>Where</h2>\n<div class="moves">' + Object.keys(PARTS).map(p => link(PARTS[p] + (markOn(p, 'tattoo') ? ' (inked)' : ''), 'Parlor', () => { v.inkPart = p; }, p === pickd ? 'main' : '')).join('') + '</div>\n';
+  if (has) {
+    o += `Your ${PART_WORDS[pickd]} already has ${esc(markText(has))}.\n`;
+    return o + (v.money >= REMOVE_COST ? link(`Have it lasered off ($${REMOVE_COST}, 1 hr)`, 'Parlor', () => { setup.earn(-REMOVE_COST); if (!setup.pass(1)) return; removeMark(pickd, 'tattoo'); addStress(4); setup.say('It smells like burnt hair. By the end there\'s only a pale patch.'); }) : `Lasering it off costs $${REMOVE_COST}.`) + out;
+  }
+  o += '<h2>What</h2>\n<div><label for="inktext">For your own words, write them here</label><input id="inktext" maxlength="60" autocomplete="off" placeholder="Up to 60 letters"></div>\n';
+  for (const k in DESIGNS) {
+    const [name, cost] = DESIGNS[k];
+    o += v.money >= cost ? link(`${name} ($${cost}, 2 hr)`, 'Parlor', () => {
+      const words = str($('inktext')?.value, 60); if (k === 'words' && !words) { setup.say('"Words, then," says the artist, waiting. Write them in the box first.'); return; }
+      setup.earn(-cost); if (!setup.pass(2)) return; addMark(pickd, 'tattoo', words, k); v.hurt = limit(hurt() + 4); addStress(-4); setup.say(`Two hours, and it's yours for good. Your ${PART_WORDS[pickd]} hums.`);
+    }) + '\n' : `${name}: $${cost}.\n`;
+  }
+  return o + out;
+};
+
+
+/* =====================================================================
+   DEV MODE: change anything and force any encounter. It edits the real run.
+   ===================================================================== */
+let devOpen = {};
+/* Work from the saved moment, step out of anything half-finished if asked, then redraw. */
+function devDo(f, leave) {
+  State.variables = JSON.parse(JSON.stringify(saved.vars)); place = saved.place;
+  const v = State.variables; v.msg = '';
+  if (leave || place === 'Collapse' || place === 'Start') { for (const k of ['fight', 'tale', 'pend', 'pendStory', 'pendMoment', 'afterFight']) delete v[k]; v.collapsed = ''; if (!placeOk(place) || ['Collapse', 'Start', 'Fight', 'Event', 'Story', 'Map'].includes(place)) place = streetOf(areaNow()); }
+  f(v); render();
+}
+const devGo = f => { devDo(f, true); show('game'); };
+const BARS = { thirst: 'Thirst', hunger: 'Hunger', energy: 'Energy', hygiene: 'Hygiene', stress: 'Stress', desire: 'Arousal', phys: 'Physique', hurt: 'Hurt' };
+function drawDev() {
+  const v = State.variables, box = (id, title, body) => `<details data-box="${id}"${devOpen[id] ? ' open' : ''}><summary>${title}</summary>${body}</details>`;
+  const slide = (key, name, n, lo = 0, hi = 100) => `<label for="d-${key}">${esc(name)}: <output id="do-${key}">${Math.round(n)}</output></label><input type="range" id="d-${key}" data-dev="${key}" min="${lo}" max="${hi}" value="${Math.round(n)}">`;
+  const choose = (id, list, label) => `<label for="${id}">${label}</label><select id="${id}">${opts(list, $(id)?.value)}</select>`, act = (k, t) => `<button data-act="${k}">${t}</button>`;
+  const where = { ...Object.fromEntries(areasOn().map(a => [streetOf(a.id), a.name + ', on the street'])), ...Object.fromEntries(byName('places').map(p => ['place:' + p.id, p.name])), Market: 'Corner market', Laundromat: 'Laundromat', 'Soup Kitchen': 'Soup kitchen', 'Labor Hall': 'Labor hall', Hostel: 'Hostel', Landlord: 'Building office', Lender: 'Crane\'s table', Parlor: 'Tattoo parlor', ...(v.home && !v.home.locked ? { Room: 'Your room' } : {}) };
+  const scenes = Object.fromEntries(byName('stories').flatMap(s => s.scenes.map(x => [`${s.id}:${x.id}`, `${s.name}: ${x.name || x.id}`])));
+  const memories = Object.fromEntries(Object.values(all.stories).flatMap(s => s.scenes.flatMap(x => x.choices.map(c => c.mark))).filter(Boolean).map(m => [m, (v.marks?.[m] ? 'On: ' : 'Off: ') + m]));
+  $('dev').innerHTML = `<h1>Dev mode</h1><p class="soft">Changes your real run. Day ${setup.day()}, ${setup.clock()}, ${setup.cash()}.</p><button data-act="play" class="main">Back to the game</button><p id="dnote" role="status"></p>`
+    + box('stats', 'Stats and cash', `<label for="d-money">Cash</label><input type="number" inputmode="decimal" id="d-money" data-dev="money" min="0" value="${v.money}">${Object.keys(BARS).map(k => slide(k, BARS[k], { stress: stress(), desire: v.desire ?? 10, phys: phys(), hurt: hurt() }[k] ?? v[k])).join('')}${act('full', 'Fill every need')}${act('low', 'Nearly empty every need')}`)
+    + box('skills', 'Skills', Object.keys(SKILLS).map(k => slide('skill-' + k, SKILLS[k], skill(k))).join('') + slide('cans', 'Hours of can collecting', v.canHours, 0, 100))
+    + box('items', 'Items', choose('di', names('items'), 'Item') + act('give', 'Give me one') + act('take', 'Take one away') + act('giveall', 'Give me one of everything') + act('boots', v.boots ? 'Remove work boots' : 'Give me work boots'))
+    + box('go', 'Place and time', choose('dw', where, 'Go to') + act('go', 'Go there') + choose('dh', { 6: '6 AM', 9: '9 AM', 12: 'Noon', 15: '3 PM', 19: '7 PM', 23: '11 PM', 2: '2 AM' }, 'Time') + act('time', 'Skip ahead to that time') + act('day', 'Skip one day') + act('week', 'Skip one week'))
+    + box('force', 'Force an encounter', choose('de', names('events'), 'Event') + act('event', 'Play this event') + choose('ds', scenes, 'Story scene') + act('scene', 'Play from this scene') + choose('df', names('foes'), 'Opponent') + act('fight', 'Start this fight') + act('ambush', 'Get jumped by somebody who fits this street') + act('random', 'Any random event that fits here') + choose('dm', MOMENTS, 'Private moment') + act('moment', 'Play this private moment'))
+    + box('people', 'People', byName('people').map(p => slide('like-' + p.id, p.name, liking(p.id), -100, 100)).join('') || '<p class="soft">Nobody yet.</p>')
+    + box('mem', 'Story memories', choose('dk', memories, 'Memory') + act('mark', 'Turn it on or off') + act('forget', 'Forget all stories and memories'))
+    + box('life', 'Rent and debt', act('room', v.home ? 'Give up the room' : 'Give me the back room') + (v.home ? act('due', 'Make rent due now') + act('lock', v.home.locked ? 'Let me back in' : 'Lock me out') : '') + act('loan', v.loan ? 'Clear my debt to Crane' : 'Owe Crane $120, already late') + act('clinic', 'Collapse and wake at the clinic'))
+    + box('skin', 'Tattoos and writing', choose('dp', PARTS, 'Where') + `<label for="dt">Words</label><input id="dt" maxlength="60" autocomplete="off">` + choose('dd', Object.fromEntries(Object.entries(DESIGNS).map(([k, d]) => [k, d[0]])), 'Tattoo design') + act('ink', 'Add the tattoo') + act('write', 'Write the words') + act('clean', 'Clear all skin'));
+}
+const note = t => { $('dnote').textContent = t; };
+const firstRent = v => ({ tier: 0, rent: LIFE.rooms[0].rent, dueAt: v.minutes + LIFE.week, owed: 0, lateSince: 0, fee: false, talked: false, locked: false, stash: {}, cash: 0, up: {}, since: v.minutes });
+const DEV = {
+  play: () => { show('game'); refresh(); },
+  full: v => { for (const k of NEED_BARS) v[k] = 100; v.stress = 0; v.hurt = 0; }, low: v => { for (const k of NEED_BARS) v[k] = 12; },
+  give: () => giveItem($('di').value, 1), take: () => giveItem($('di').value, -1), giveall: () => { for (const id in all.items) giveItem(id, 1); }, boots: v => { v.boots = !v.boots; },
+  day: v => { v.minutes += 1440; lifeTick(0); }, week: v => { v.minutes += 7 * 1440; lifeTick(0); },
+  time: v => { const t = +$('dh').value * 60; v.minutes += ((t - v.minutes % 1440) + 1440) % 1440 || 1440; lifeTick(0); },
+  mark: v => { const m = $('dk').value; v.marks = { ...v.marks, [m]: 1 }; if (saved.vars.marks?.[m]) delete v.marks[m]; }, forget: v => { v.tales = {}; v.marks = {}; v.evLog = {}; delete v.lastTale; },
+  room: v => { if (v.home) delete v.home; else v.home = firstRent(v); }, due: v => { v.home.dueAt = v.minutes; lifeTick(0); }, lock: v => { v.home.locked = !v.home.locked; if (!v.home.locked) { v.home.owed = 0; v.home.lateSince = 0; v.home.dueAt = v.minutes + LIFE.week; } else v.home.owed = v.home.owed || v.home.rent; },
+  loan: v => { if (v.loan) delete v.loan; else v.loan = { owed: 120, cap: 250, dueAt: v.minutes - 2880 }; },
+  ink: () => addMark($('dp').value, 'tattoo', $('dt').value || 'words', $('dd').value), write: () => addMark($('dp').value, 'writing', $('dt').value || 'hello'), clean: v => { v.skin = []; }
+};
+/* These leave dev mode and drop you straight into the scene. */
+const DEV_GO = {
+  go: v => { const w = $('dw').value, a = customArea(w), p = customPlace(w); v.area = a ? a.id : p ? p.area : { Landlord: 'flats1', Room: 'flats1', Lender: 'lantern1', Parlor: 'lantern1' }[w] || 'home'; place = w; },
+  event: v => { const e = all.events[$('de').value]; v.ev = { event: e, back: place }; place = 'Event'; },
+  scene: v => { const [id, x] = $('ds').value.split(':'), s = all.stories[id]; if (!v.tales?.[id] || v.tales[id].done) setTale(id, { seen: {} }); enterScene(s, sceneOf(s, x), place); },
+  fight: () => startFight(all.foes[$('df').value], place),
+  ambush: () => { const id = areaNow(), who = Object.values(all.foes).filter(f => f.area === 'any' || f.area === id); startFight(who[random(0, who.length - 1)], place); },
+  random: v => { const fits = Object.values(all.events).filter(e => e.on && e.text && happensAt(e.place, place)), e = fits[random(0, fits.length - 1)]; if (e) { v.ev = { event: e, back: place }; place = 'Event'; } else setup.say('No event fits this spot.'); },
+  moment: () => { const m = $('dm').value; if (!playMoment(m, place)) setup.say(m === 'alone' ? 'You lock the door and take your time. (Nothing written for this moment yet.)' : 'You leave together. (Nothing written for this moment yet.)'); },
+  clinic: v => { v.collapsed = 'exhaustion'; place = 'Collapse'; }
+};
+$('dev').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return; const k = b.dataset.act;
+  if (k === 'play') return DEV.play();
+  if (own(DEV_GO, k)) return devGo(DEV_GO[k]);
+  devDo(DEV[k]); drawDev(); note('Done.');
+});
+$('dev').addEventListener('input', e => { const k = e.target.dataset.dev; if (k && k !== 'money') $('do-' + k).textContent = e.target.value; });
+$('dev').addEventListener('change', e => {
+  const k = e.target.dataset.dev, n = Number(e.target.value) || 0; if (!k) return;
+  devDo(v => {
+    if (k === 'money') v.money = Math.max(0, Math.round(n * 100) / 100);
+    else if (k === 'cans') v.canHours = n;
+    else if (k.startsWith('skill-')) v.skills = { ...v.skills, [k.slice(6)]: n };
+    else if (k.startsWith('like-')) v.likes = { ...v.likes, [k.slice(5)]: n };
+    else v[k] = NEED_BARS.includes(k) ? Math.max(1, n) : n;
+  });
+});
+$('dev').addEventListener('toggle', e => { if (e.target.dataset?.box) devOpen[e.target.dataset.box] = e.target.open; }, true);
+$('devbtn').addEventListener('click', () => { if (testing) return; show('dev'); drawDev(); });
+
+
 const SHOPS = {
   Market: ['24 hr market', '#d98b4a'], Laundromat: ['Laundromat', '#7fa9b5'], 'Soup Kitchen': ['Soup kitchen', '#c9a05c'],
-  'Labor Hall': ['Labor hall', '#a8a29a'], Hostel: ['Hostel', '#b56b6b'], Room: ['Varga Building', '#b3a08d'], Landlord: ['Building office', '#a8a29a'], Lender: ['The Lantern', '#b56b6b'], Collapse: ['Clinic', '#9db8ac']
+  'Labor Hall': ['Labor hall', '#a8a29a'], Hostel: ['Hostel', '#b56b6b'], Room: ['Varga Building', '#b3a08d'], Landlord: ['Building office', '#a8a29a'], Lender: ['The Lantern', '#b56b6b'], Parlor: ['Ink', '#8fae82'], Collapse: ['Clinic', '#9db8ac']
 };
 function drawScene() {
   const shop = signFor(place === 'Event' ? State.variables.ev.back : place === 'Story' ? State.variables.tale?.back : place), h = setup.hourOfDay(), day = h >= 7 && h < 18, edge = (h >= 5 && h < 7) || (h >= 18 && h < 20);
@@ -2130,7 +2358,7 @@ function render() {
   $('needs').innerHTML += [['Stress', stress()], ...(v.noDesire ? [] : [['Arousal', desire()]])].map(([n, x]) => `<section class="${x > 70 ? 'low' : ''}"><div><span>${n}</span><span>${x}</span></div><i><b style="width:${x}%"></b></i></section>`).join('');
   $('extra').textContent = testing ? 'Just testing. Your real run is safe.' : [god() && 'God mode', all.areas[areaNow()].name, 'Can collecting: ' + setup.canLevel().name, v.boots && 'Work boots', v.minutes < v.sickUntil && 'Sick', ...lifeLine()].filter(Boolean).join(' · ');
   drawJournal(); drawPeople(); drawBag(); drawYou();
-  sure = false; $('new').textContent = testing ? 'Stop the test' : 'Start over'; $('make').hidden = $('god').hidden = !!testing;
+  sure = false; $('new').textContent = testing ? 'Stop the test' : 'Start over'; $('make').hidden = $('god').hidden = $('devbtn').hidden = !!testing;
   $('god').textContent = god() ? 'God mode: on (tap to go back to your real stats)' : 'God mode: off'; $('god').setAttribute('aria-pressed', god());
   drawScene();
 }
@@ -2153,7 +2381,8 @@ $('story').addEventListener('click', e => {
   else place = testing ? 'TestDone' : dest;
   if (!testing) place = Config.navigation.override(place) || place;
   if (was === 'Collapse') State.variables.area = 'home';          // the clinic is in The Grates
-  if (place === 'Street') place = streetOf(areaNow());            // "Street" means the street of this district
+  if (place === 'Street') place = streetOf(areaNow());
+  if (!testing && onStreet(place)) getDressed();            // "Street" means the street of this district
   const foe = all.foes[State.variables.pend]; delete State.variables.pend;
   const tale = all.stories[State.variables.pendStory]; delete State.variables.pendStory;
   const moment = State.variables.pendMoment; delete State.variables.pendMoment;
@@ -2168,7 +2397,7 @@ $('story').addEventListener('click', e => {
   }
   render(); if (!onMap || place !== 'Map') $('clock').scrollIntoView({ block: 'nearest' });
 });
-$('ylist').addEventListener('click', e => { if (e.target.closest('[data-desire]')) { const v = State.variables; v.noDesire = !v.noDesire; render(); } if (e.target.closest('[data-off]')) { takeOff('outer'); render(); } });
+$('ylist').addEventListener('click', e => { if (e.target.closest('[data-desire]')) { const v = State.variables; v.noDesire = !v.noDesire; render(); } const off = e.target.closest('[data-off]'); if (off) { takeOff(off.dataset.off); render(); } else if (e.target.closest('[data-write]')) { const t = str($('wtext').value, 60); if (t) { addMark($('wpart').value, 'writing', t); render(); } } });
 $('blist').addEventListener('click', e => {
   const w = e.target.closest('[data-wear]'); if (w) { wearItem(w.dataset.wear); return render(); }
   const b = e.target.closest('[data-use]'); if (!b) return;
