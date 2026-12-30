@@ -27,7 +27,7 @@ const WORLD = {
     { id: 'pines1', name: 'The Pines', scene: 'woods', links: [], cans: 40, rob: 4, text: 'The road gives out and the trees begin. It\'s quiet enough to hear yourself think.', actions: [
       { label: 'Forage for berries and nuts', trait: 'smarts', when: 'day', text: 'Slow work, but it\'s something.', fx: { hunger: 18, thirst: 5, hours: 2, energy: -4 }, risk: 25, badText: 'You eat the wrong handful and regret it.', badFx: { hunger: -8, thirst: -12, hours: 2 }, daily: true }] },
     { id: 'rail1', name: 'Railyard', scene: 'rails', links: ['mill1'], cans: 80, rob: 22, text: 'Rusting boxcars on dead track, and a fence with more holes than wire.', actions: [
-      { label: 'Strip copper from the dead lines', trait: 'stealth', when: 'late', text: 'It takes two hours and most of the skin on your knuckles.', fx: { item: 'wire1', count: 1, hours: 2, energy: -8, hygiene: -6 }, risk: 35, badText: 'A flashlight swings your way. You drop everything and run.', badFx: { hours: 1, energy: -18 }, daily: true }] },
+      { label: 'Strip copper from the dead lines', trait: 'stealth', when: 'late', text: 'It takes two hours and most of the skin on your knuckles.', fx: { item: 'wire1', count: 1, hours: 2, energy: -8, hygiene: -6, heat: 6 }, risk: 35, badText: 'A flashlight swings your way. You drop everything and run.', badFx: { hours: 1, energy: -18 }, daily: true }] },
     { id: 'lantern1', name: 'Lantern Row', scene: 'neon', links: ['tide1'], cans: 120, rob: 28, bus: true, text: 'Bars, card rooms and kitchens with their back doors open. It only wakes up after dark.' },
     { id: 'mill1', name: 'Millside', scene: 'factory', links: ['docks1'], cans: 90, rob: 15, bus: true, text: 'Half the chimneys still smoke. The air tastes like pennies.' },
     { id: 'docks1', name: 'The Docks', scene: 'water', links: ['tide1'], cans: 90, rob: 20, bus: true, text: 'Cranes, gulls, and stacks of crates taller than houses.', actions: [
@@ -132,6 +132,7 @@ const WORLD = {
       { label: 'Buy a padded vest', text: 'It makes you stand straighter.', fx: { money: -18, item: 'pad1', count: 1 } },
       { label: 'Buy a hard cup', text: 'He sells it to you without a word.', fx: { money: -8, item: 'cup1', count: 1 } },
       { label: 'Buy a permanent marker', text: 'It squeaks.', fx: { money: -2, item: 'marker1', count: 1 } },
+      { label: 'Buy a short crowbar', text: '"Gardening," you say. He nods.', fx: { money: -12, item: 'crow1', count: 1 } },
       { label: 'Buy work gloves', text: 'Stiff, but they\'ll soften.', fx: { money: -15, item: 'gloves1', count: 1 } },
       { label: 'Buy heavy boots', text: 'They weigh about what you do.', fx: { money: -25, item: 'heavy1', count: 1 } },
       { label: 'Buy a wool blanket', text: 'You roll it under your arm.', fx: { money: -12, item: 'blank1', count: 1 } },

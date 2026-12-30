@@ -6,7 +6,7 @@ let devOpen = {};
 function devDo(f, leave) {
   State.variables = JSON.parse(JSON.stringify(saved.vars)); place = saved.place;
   const v = State.variables; v.msg = '';
-  if (leave || place === 'Collapse' || place === 'Start') { for (const k of ['fight', 'tale', 'pend', 'pendStory', 'pendMoment', 'afterFight']) delete v[k]; v.collapsed = ''; if (!placeOk(place) || ['Collapse', 'Start', 'Fight', 'Event', 'Story', 'Map', 'Create'].includes(place) || personAt(place)) place = streetOf(areaNow()); }
+  if (leave || place === 'Collapse' || place === 'Start') { for (const k of ['fight', 'tale', 'pend', 'pendStory', 'pendMoment', 'afterFight', 'caught', 'arrest', 'jail', 'job']) delete v[k]; v.collapsed = ''; if (!placeOk(place) || ['Collapse', 'Start', 'Fight', 'Event', 'Story', 'Map', 'Create', 'Crime', 'Lift', 'House', 'Caught', 'Station', 'Jail'].includes(place) || personAt(place)) place = streetOf(areaNow()); }
   f(v); render();
 }
 const devGo = f => { devDo(f, true); show('game'); };
@@ -27,6 +27,7 @@ function drawDev() {
     + box('people', 'People', byName('people').map(p => slide('like-' + p.id, p.name, liking(p.id), -100, 100)).join('') + choose('dn', names('people'), 'Person') + act('talk', 'Talk to them now') + act('date', 'Start or stop dating them') + act('newday', 'Let me talk, give and flirt again today') + act('me', 'Remake my character from scratch'))
     + box('mem', 'Story memories', choose('dk', memories, 'Memory') + act('mark', 'Turn it on or off') + act('forget', 'Forget all stories and memories'))
     + box('life', 'Rent and debt', act('room', v.home ? 'Give up the room' : 'Give me the back room') + (v.home ? act('due', 'Make rent due now') + act('lock', v.home.locked ? 'Let me back in' : 'Lock me out') : '') + act('loan', v.loan ? 'Clear my debt to Crane' : 'Owe Crane $120, already late') + act('clinic', 'Collapse and wake at the clinic'))
+    + box('crime', 'Crime and police', slide('heat', 'Police attention here', heatIn(areaNow())) + slide('rep', 'Street name', rep()) + act('stop', 'Get stopped by the police') + act('arrest', 'Get arrested') + act('jail', 'Go to jail for 3 days') + act('house', 'Start a break-in here') + act('loot', 'Give me one of each stolen thing') + act('wipe', 'Clear my record and all heat'))
     + box('skin', 'Tattoos and writing', choose('dp', PARTS, 'Where') + `<label for="dt">Words</label><input id="dt" maxlength="60" autocomplete="off">` + choose('dd', Object.fromEntries(Object.entries(DESIGNS).map(([k, d]) => [k, d[0]])), 'Tattoo design') + act('ink', 'Add the tattoo') + act('write', 'Write the words') + act('clean', 'Clear all skin'));
 }
 const note = t => { $('dnote').textContent = t; };
@@ -41,6 +42,7 @@ const DEV = {
   room: v => { if (v.home) delete v.home; else v.home = firstRent(v); }, due: v => { v.home.dueAt = v.minutes; lifeTick(0); }, lock: v => { v.home.locked = !v.home.locked; if (!v.home.locked) { v.home.owed = 0; v.home.lateSince = 0; v.home.dueAt = v.minutes + LIFE.week; } else v.home.owed = v.home.owed || v.home.rent; },
   date: v => { const id = $('dn').value; setNpc(id, { dating: !npc(id).dating, seen: v.minutes }); if (npc(id).dating && liking(id) < 50) v.likes = { ...v.likes, [id]: 50 }; }, newday: v => { for (const id in v.npc || {}) setNpc(id, { chat: 0, gift: 0, flirt: 0, date: 0, night: 0, favor: -1 }); },
   loan: v => { if (v.loan) delete v.loan; else v.loan = { owed: 120, cap: 250, dueAt: v.minutes - 2880 }; },
+  loot: () => { for (const id in all.items) if (all.items[id].hot) giveItem(id, 1); }, wipe: v => { v.heat = {}; v.record = 0; delete v.lastStop; },
   ink: () => addMark($('dp').value, 'tattoo', $('dt').value || 'words', $('dd').value), write: () => addMark($('dp').value, 'writing', $('dt').value || 'hello'), clean: v => { v.skin = []; }
 };
 /* These leave dev mode and drop you straight into the scene. */
@@ -54,6 +56,8 @@ const DEV_GO = {
   moment: () => { const m = $('dm').value; if (!playMoment(m, place)) setup.say(m === 'alone' ? 'You lock the door and take your time. (Nothing written for this moment yet.)' : 'You leave together. (Nothing written for this moment yet.)'); },
   talk: v => { const id = $('dn').value; v.talkBack = place; if (!met(id)) { v.likes = { ...v.likes, [id]: liking(id) }; v.justMet = id; } place = 'with:' + id; },
   me: v => { v.meBack = place; delete v.me; meDraft = null; place = 'Create'; },
+  stop: () => caught('patrol', 1), arrest: () => arrest(2), jail: v => { v.jail = { left: 3, full: 3 }; place = 'Jail'; },
+  house: v => { v.job = { area: areaNow(), name: 'A dark house', rich: 1, noise: 0, limit: 100, rooms: Object.keys(CRIME.rooms).slice(0, 4).map(k => ({ k, left: 2 })), inside: false, took: 0 }; place = 'House'; },
   clinic: v => { v.collapsed = 'exhaustion'; place = 'Collapse'; }
 };
 $('dev').addEventListener('click', e => {
@@ -67,6 +71,7 @@ $('dev').addEventListener('change', e => {
   const k = e.target.dataset.dev, n = Number(e.target.value) || 0; if (!k) return;
   devDo(v => {
     if (k === 'money') v.money = Math.max(0, Math.round(n * 100) / 100);
+    else if (k === 'heat') v.heat = { ...v.heat, [areaNow()]: n };
     else if (k === 'cans') v.canHours = n;
     else if (k.startsWith('skill-')) v.skills = { ...v.skills, [k.slice(6)]: n };
     else if (k.startsWith('like-')) v.likes = { ...v.likes, [k.slice(5)]: n };

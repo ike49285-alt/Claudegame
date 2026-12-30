@@ -108,11 +108,13 @@ let place = 'Start', saved, links = [], sure = false, testing = null;
 
 /*PEOPLE*/
 
+/*CRIME*/
+
 /*DEV*/
 
 const SHOPS = {
   Market: ['24 hr market', '#d98b4a'], Laundromat: ['Laundromat', '#7fa9b5'], 'Soup Kitchen': ['Soup kitchen', '#c9a05c'],
-  'Labor Hall': ['Labor hall', '#a8a29a'], Hostel: ['Hostel', '#b56b6b'], Room: ['Varga Building', '#b3a08d'], Landlord: ['Building office', '#a8a29a'], Lender: ['The Lantern', '#b56b6b'], Parlor: ['Ink', '#8fae82'], Collapse: ['Clinic', '#9db8ac']
+  'Labor Hall': ['Labor hall', '#a8a29a'], Hostel: ['Hostel', '#b56b6b'], Room: ['Varga Building', '#b3a08d'], Landlord: ['Building office', '#a8a29a'], Lender: ['The Lantern', '#b56b6b'], Parlor: ['Ink', '#8fae82'], Station: ['Police', '#7f93b5'], Jail: ['City jail', '#8d8a90'], House: ['', '#3b3547'], Collapse: ['Clinic', '#9db8ac']
 };
 function drawScene() {
   const shop = signFor(place === 'Event' ? State.variables.ev.back : place === 'Story' ? State.variables.tale?.back : place), h = setup.hourOfDay(), day = h >= 7 && h < 18, edge = (h >= 5 && h < 7) || (h >= 18 && h < 20);
@@ -192,7 +194,7 @@ $('story').addEventListener('click', e => {
   if (testing && place === 'TestDone') return endTest();
   const onMap = place === 'Map', since = State.variables.minutes, was = place;
   run();
-  if (was === 'Create') { /* the creator decides */ }
+  if (['Create', 'Crime', 'Lift', 'House', 'Caught', 'Station', 'Jail'].includes(was) && !testing) { /* the creator decides */ }
   else if (was === 'Fight') place = State.variables.fight ? 'Fight' : place;            // fights and stories decide where they go
   else if (was === 'Story') { /* already set */ }
   else place = testing ? 'TestDone' : dest;
@@ -200,13 +202,15 @@ $('story').addEventListener('click', e => {
   if (was === 'Collapse') State.variables.area = 'home';          // the clinic is in The Grates
   if (place === 'Street') place = streetOf(areaNow());
   if (!testing && onStreet(place)) getDressed();            // "Street" means the street of this district
+  if (was === 'Fight' && !State.variables.fight) chase();
   const foe = all.foes[State.variables.pend]; delete State.variables.pend;
   const tale = all.stories[State.variables.pendStory]; delete State.variables.pendStory;
   const moment = State.variables.pendMoment; delete State.variables.pendMoment;
   if (foe && place !== 'Collapse') startFight(foe, place);
   else if (tale && !['Collapse', 'Story', 'Fight'].includes(place) && canBegin(tale)) startStory(tale, place);
   else if (moment && !testing && !['Collapse', 'Story', 'Fight'].includes(place) && playMoment(moment, place)) { /* the player's own scene */ }
-  else if (!testing && !['Event', 'Story', 'Fight', 'Collapse', 'Create', 'Start'].includes(was) && State.variables.minutes !== since) {   // events only when time has passed
+  else if (!testing && !['Event', 'Story', 'Fight', 'Collapse', 'Create', 'Start', 'Caught', 'Station', 'House'].includes(was) && !['Caught', 'Station', 'House'].includes(place) && State.variables.minutes !== since) {   // events only when time has passed
+    if (patrol(place)) { render(); return $('clock').scrollIntoView({ block: 'nearest' }); }
     const tell = storyFor(place), hit = tell ? null : pickEvent(place);
     if (tell) tell();
     else if (hit) { State.variables.ev = { event: hit, back: place }; place = 'Event'; }

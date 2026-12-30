@@ -32,6 +32,8 @@ function holds(c) {
     case 'bond': return all.people[c.a] ? side(liking(c.a)) : false;
     case 'item': return !!carrying(c.a);
     case 'noitem': return !carrying(c.a);
+    case 'record': return record() > 0;
+    case 'norecord': return !record();
     case 'dating': return !!npc(c.a).dating;
     case 'nodating': return !npc(c.a).dating;
     case 'withwho': return v.withWho === c.a;

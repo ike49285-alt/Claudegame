@@ -13,6 +13,8 @@ function statOf(k) {
   if (k === 'looks') return looks();
   if (k === 'allure') return allure();
   if (k === 'phys') return Math.round(phys());
+  if (k === 'heat') return heatIn(areaNow());
+  if (k === 'rep') return rep();
   if (k === 'stress') return stress();
   if (k === 'desire') return desire();
   return own(SKILLS, k) ? Math.floor(skill(k)) : k === 'money' ? State.variables.money : Math.round(State.variables[k]);
@@ -98,7 +100,7 @@ function endFight(how, text) {
     v.hurt = limit(wound * (spar ? .25 : how === 'lose' ? .6 : .7));
     learn('brawl', how === 'win' ? 4 : how === 'lose' ? 2.5 : 1); train(.5);
   }
-  lifeAfterFight(how, foe);
+  lifeAfterFight(how, foe); crimeAfterFight(how, foe);
   const tale = v.afterFight, slot = foe['on' + how[0].toUpperCase() + how.slice(1)]; delete v.afterFight;
   const next = tale ? null : all.events[slot], begins = tale || testing ? null : all.stories[slot];
   if (how === 'win') { if (foe.cash) { setup.earn(foe.cash); setup.say(`You pick up ${setup.cash(foe.cash)}.`); } }

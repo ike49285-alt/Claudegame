@@ -149,4 +149,4 @@ PASSAGES.Lender = () => {
 };
 const EXTRA_DOORS = { flats1: () => [['Landlord', 'Building office'], ...(State.variables.home && !State.variables.home.locked ? [['Room', 'Your room']] : [])], lantern1: () => [['Lender', 'Crane\'s table'], ['Parlor', 'Tattoo parlor']] };
 const extraDoors = id => (EXTRA_DOORS[id]?.() || []).map(([p, n]) => link(n, p, () => setup.walk()) + '\n').join('');
-function lifeLine() { const v = State.variables, h = v.home; return [h && (h.locked ? 'Locked out' : h.owed ? `Rent owed ${cashText(h.owed)}` : `Rent due ${days(h.dueAt - v.minutes)}`), v.loan && `You owe Crane ${cashText(v.loan.owed)}`]; }
+function lifeLine() { const v = State.variables, h = v.home; return [h && (h.locked ? 'Locked out' : h.owed ? `Rent owed ${cashText(h.owed)}` : `Rent due ${days(h.dueAt - v.minutes)}`), v.loan && `You owe Crane ${cashText(v.loan.owed)}`, crimeLine()]; }

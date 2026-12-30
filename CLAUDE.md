@@ -6,6 +6,7 @@ A text survival game that runs as one self-contained HTML page. No framework, no
 - `node build.js` builds `index.html` from `src/`. Always run it after a change. Never edit `index.html` by hand.
 - `node test/stories.js` checks every built-in story for dead ends, unreachable scenes and unnamed endings, and plays each one 6,000 times. Run it after touching a story.
 - `node test/life.js` plays eight weeks of rent. Run it after changing pay, prices or rent.
+- `node test/crime.js` plays a month of each crime at three skill levels. Run it after changing risks, loot or police.
 - `node test/run-balance.js` simulates fights, attack odds and physique over time. Run it after changing any numbers.
 
 ## Files
@@ -20,6 +21,7 @@ A text survival game that runs as one self-contained HTML page. No framework, no
 - `src/cast.js`: the main characters (schedules, voices, secrets, gifts) and their stories, plus the looks people can have. All original.
 - `src/people.js`: who is where, talking, gifts, dating and breakups.
 - `src/me.js`: the player's character, the creator, `{name}` and `{they}` in text, and the figure drawing.
+- `src/crime.js`: shoplifting, pickpocketing, cons, robbery, break-ins, police attention, arrest, jail, and Rook's fence. Numbers are in `CRIME`.
 - `src/template.html`: layout, styles, scenery drawings, and the click handler that moves the player around.
 
 - `android/`: the Android app, a WebView around `index.html`. `app-page.js` adds an updater that downloads `index.html` from `main`, so **anything pushed to `main` reaches the player's phone**: only push there when the tests pass. The app falls back to its built-in copy if an update doesn't start. A new APK is only needed when `android/` changes. `debug.keystore` is a public test key: don't use it for a store release, and don't replace it, or updates won't install over older builds.
@@ -36,6 +38,7 @@ A text survival game that runs as one self-contained HTML page. No framework, no
 - Collecting cans must not cover the cost of living at first. Better work has a barrier: gear, hygiene, skill or time.
 - Rent is flat: about $110 a week, and a few dollars more once a year at most. Pressure comes from bad luck, never from climbing rent. There is always a way out of debt.
 - Intimate scenes are between consenting adults and fade to black. The `alone` and `together` moments are blank slots that an event or story can fill.
+- Crime pays a beginner badly and an expert well, and it always carries a real risk. Every arrest has a way out that doesn't need money.
 - Everyone is 18 or older. The code enforces it for the player and for anyone made in the maker: keep it that way.
 - Every character, name, story and drawing is original to this game. Don't bring in anyone else's.
 - Brawling and the other skills never go down. Physique does.
