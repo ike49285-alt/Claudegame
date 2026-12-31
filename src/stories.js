@@ -43,6 +43,8 @@ function holds(c) {
     case 'played': return v.lastPlay?.kink === c.a;
     case 'student': return student() && uniDay() + 1 >= (c.n || 0);
     case 'holiday': return c.a ? holiday() === c.a : !!holiday();
+    case 'skipping': return skipping();
+    case 'delinquent': return delin() >= (c.n || 1);
     case 'indebted': return loanTotal() > 0;
     case 'credits': return !!uni() && credits() >= (c.n || 0);
     case 'field': return uni()?.major === c.a;
@@ -171,7 +173,7 @@ function condRow(p, title) {
   const from = { mark: allMarks(), nomark: allMarks(), seen, noseen: seen, stat: NEEDS, bond: names('people'), item: names('items'), noitem: names('items'), wears: names('items'), nowears: names('items'), shows: PARTS, noshows: PARTS, dating: names('people'), nodating: names('people'), holdskey: names('people'), withwho: names('people'), from: FROM, trait: TRAITLIST, body: BODIES, pro: PRONOUNS, sky: SKIES, holiday: Object.fromEntries(Object.keys(HOLIDAYS).map(k => [k, HOLIDAYS[k].name])), field: Object.fromEntries(Object.keys(MAJORS).map(k => [k, MAJORS[k].name])), ...Object.fromEntries(['into', 'notinto', 'shares', 'played'].map(k => [k, Object.fromEntries(Object.keys(KINKS).map(x => [x, KINKS[x][0]]))])) }[c.k];
   let o = pick(p + '.k', title, COND);
   if (from) { const list = { '': 'Pick one', ...from }; delete list['No rule']; if (c.a && !(c.a in list)) list[c.a] = c.a; list[''] = 'Pick one'; o += pick(p + '.a', 'Which one?', list); }
-  if (c.k === 'credits') o += step(p + '.n', 'Credits'); if (c.k === 'student') o += step(p + '.n', 'Days'); if (c.k === 'stat' || c.k === 'bond') o += `<div class="two"><div>${pick(p + '.dir', 'is', { above: 'at least', below: 'below' })}</div>${step(p + '.n', 'This number')}</div>`;
+  if (c.k === 'delinquent') o += step(p + '.n', 'Delinquency'); if (c.k === 'credits') o += step(p + '.n', 'Credits'); if (c.k === 'student') o += step(p + '.n', 'Days'); if (c.k === 'stat' || c.k === 'bond') o += `<div class="two"><div>${pick(p + '.dir', 'is', { above: 'at least', below: 'below' })}</div>${step(p + '.n', 'This number')}</div>`;
   if ((c.k === 'mark' || c.k === 'nomark') && !Object.keys(allMarks()).length) o += '<p class="soft">Nothing to remember yet. Fill in "Remember this" on a choice first.</p>';
   return o;
 }

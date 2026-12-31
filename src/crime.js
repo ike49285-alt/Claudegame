@@ -135,7 +135,7 @@ function arrest(sev) {
   const v = State.variables; delete v.caught; delete v.job;
   if (god()) { place = 'Street'; return; }
   for (const id of hotGoods()) giveItem(id, -carrying(id));
-  v.arrest = { sev, fine: CRIME.fine * sev + CRIME.perArrest * record(), days: Math.min(10, sev + record()) }; v.record = record() + 1; addStress(12); addHeat(-40); place = 'Station';
+  v.arrest = { sev, fine: CRIME.fine * sev + CRIME.perArrest * record(), days: Math.min(10, sev + record()) }; v.record = record() + 1; delinq(DELIN.arrest); addStress(12); addHeat(-40); place = 'Station';
   for (const p of partners()) like(p.id, -4);
 }
 PASSAGES.Station = () => {

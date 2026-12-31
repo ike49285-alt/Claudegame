@@ -45,6 +45,7 @@ A text survival game that runs as one self-contained HTML page. No framework, no
 - `src/uni.js`: terms, the timetable, registration, studying, exams, grades, the degree, and halls. A room in halls is `v.home` with `dorm: true`.
 - `src/tuition.js`: what it costs: the bill, textbooks, the student loan and paying it back. Numbers are in `BILL`.
 - `src/squeeze.js`: the jobs board: plasma, sleep studies, drug trials, Zipp, the warehouse, essays, the internship, Moonwater; and the receipt at the end (`v.toll` keeps count). Numbers are in `SQUEEZE`.
+- `src/lecture.js`: sitting in class in 20-minute steps, things that happen in class (`CLASS_TURNS`), absences, delinquency, the dean of students, and being seen where you shouldn't be. Numbers are in `DELIN`.
 - `src/strike.js`: the tuition strike story.
 - `src/template.html`: layout, styles, scenery drawings, and the click handler that moves the player around.
 
@@ -75,9 +76,10 @@ A text survival game that runs as one self-contained HTML page. No framework, no
 - Everyone is 18 or older. The code enforces it for the player and for anyone made in the maker: keep it that way.
 - Paper dolls are never bare: with nothing on they wear an outfit of leaves that covers what underwear would, the pose stays neutral, and only coats, hats, glasses and shoes come off in scenes.
 - A degree is 120 credits and takes about four years, like a real one. Don't shorten it.
-- Daily survival is the name of the game. Every day is lived: never add a way to skip days or weeks, or anything that feeds, waters or rests the player for free along the way. Shortcuts inside one day ("Go to all of today's classes") are fine, and they stop when a need runs low.
+- Daily survival is the name of the game. Every day is lived: never add a way to skip days or weeks, or anything that feeds, waters or rests the player for free along the way. That goes for classes too: the player walks to each one, it starts at its time, and it goes by in 20-minute steps (focus, socialize, daydream).
 - Tuition is predatory on purpose, about 80 hours a week of labor hall pay for a term's bill, and the joke is always on the lenders and never on the people who owe. Loans are capped (`BILL.cap`), so every term leaves a gap, and the gap is what pushes the player toward bad deals. Halls are the cheapest bed in the city, and only while enrolled: that's the bait. The income plan, and folding what's left into the loan, are the ways out that don't need money. Student debt never leads to violence: that's Crane.
 - Exploitation is the theme, and it's economic: jobs, lenders, landlords, apps. Sex work and dancing are never on the jobs board as an answer to a debt, are never the only way to make the gap, and nobody ever offers to trade grades, rent, a job or a debt for sex.
+- Skipping has to be tempting and has to cost. Delinquency goes noticed, warned, on report, hearing, suspended; it costs grades, scholarships and loans, and it never costs anybody their safety. Every step has a way back down that doesn't need money, and a suspension can be undone at the bursar's. It's about paperwork, money and lenders, for grown adults: no detention, nothing schoolish.
 - The university is a place for grown adults who came to it late, with jobs and histories. Never write it as a school, never write a student as young, and nobody who grades the player can be romanced.
 - Weather makes choices matter and never kills a beginner: starting clothes are safe in autumn, there's always a free warm place on a freezing night, and nothing flashes when it's drawn (no lightning).
 - Learn from other games' systems if it helps, but all code and text here is our own.
