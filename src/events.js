@@ -9,21 +9,21 @@
    A choice can also have min: { stat, n }, has: an item id, and sleep. fx can hold item + count.
    One person: { id, name, about, start }       feelings run from -100 to 100
    ===================================================================== */
-const PLACES = { any: 'Anywhere', linked: 'Only when something else leads to it', outside: 'On any street', Street: 'The Grates, on the street', Market: 'Corner market', Laundromat: 'Laundromat', 'Soup Kitchen': 'Soup kitchen', 'Labor Hall': 'Labor hall', Hostel: 'Hostel', Room: 'Your room', Landlord: 'Building office', Lender: 'Crane\'s table', Parlor: 'Tattoo parlor', Jail: 'In jail', alone: 'Private moment: time alone', together: 'Private moment: going home with someone' };
+const PLACES = { any: 'Anywhere', linked: 'Only when something else leads to it', outside: 'On any street', Street: 'The Grates, on the street', Market: 'Corner market', Laundromat: 'Laundromat', 'Soup Kitchen': 'Soup kitchen', 'Labor Hall': 'Labor hall', Hostel: 'Hostel', Room: 'Your room', Landlord: 'Building office', Lender: 'Crane\'s table', Parlor: 'Tattoo parlor', Jail: 'In jail', Club: 'Marigold House', Clinic: 'Walk-in clinic', client: 'Private moment: with a client', stage: 'Private moment: after a set on stage', locked: 'Private moment: giving somebody your key', unlocked: 'Private moment: being unlocked', askkey: 'Private moment: asking for the key', alone: 'Private moment: time alone', together: 'Private moment: going home with someone' };
 const WHENS = { any: ['Any time', 0, 24], morning: ['Morning, 5 AM to noon', 5, 12], afternoon: ['Afternoon, noon to 6 PM', 12, 18], evening: ['Evening, 6 to 10 PM', 18, 22], night: ['Night, 10 PM to 5 AM', 22, 29], day: ['Daytime, 8 AM to 6 PM', 8, 18], late: ['After dark, 6 PM to 5 AM', 18, 29] };
 const CHANCES = { 5: 'Rarely (5%)', 15: 'Sometimes (15%)', 35: 'Often (35%)', 100: 'Every time (100%)' };
 const FX = { money: ['Cash', 500], thirst: ['Thirst', 100], hunger: ['Hunger', 100], energy: ['Energy', 100], hygiene: ['Hygiene', 100], hours: ['Hours', 12], phys: ['Physique', 20], stress: ['Stress', 100], desire: ['Arousal', 100], heat: ['Police attention', 100], rep: ['Street name', 100] };
-const SKILLS = { brawl: 'Brawling', charm: 'Charm', smarts: 'Street smarts', stealth: 'Stealth', handy: 'Handiwork' };
+const SKILLS = { brawl: 'Brawling', charm: 'Charm', smarts: 'Street smarts', stealth: 'Stealth', handy: 'Handiwork', dance: 'Dancing' };
 const TRAITS = { '': 'Nothing, just luck', looks: 'Attractiveness', allure: 'Allure', phys: 'Physique', ...SKILLS };
 const SLOTS = { '': 'Not clothing', hat: 'Hat', glasses: 'Glasses', outer: 'Outer', upper: 'Upper', lower: 'Lower', underupper: 'Under, upper', underlower: 'Under, lower', legs: 'Legs', shoes: 'Shoes', genitals: 'Genitals' };
 const OLD_SLOTS = { top: 'upper', bottom: 'lower', feet: 'shoes' };
 const WANTS = { money: 'Your money', hurt: 'To hurt you', spar: 'A friendly spar' };
-const NEEDS = { '': 'No rule', money: 'Cash', thirst: 'Thirst', hunger: 'Hunger', energy: 'Energy', hygiene: 'Hygiene', looks: 'Attractiveness', allure: 'Allure', phys: 'Physique', brawl: 'Brawling', charm: 'Charm', smarts: 'Street smarts', stealth: 'Stealth', handy: 'Handiwork', stress: 'Stress', desire: 'Arousal', heat: 'Police attention', rep: 'Street name', day: 'Day number' };
+const NEEDS = { '': 'No rule', money: 'Cash', thirst: 'Thirst', hunger: 'Hunger', energy: 'Energy', hygiene: 'Hygiene', looks: 'Attractiveness', allure: 'Allure', phys: 'Physique', brawl: 'Brawling', charm: 'Charm', smarts: 'Street smarts', stealth: 'Stealth', handy: 'Handiwork', dance: 'Dancing', stress: 'Stress', desire: 'Arousal', heat: 'Police attention', rep: 'Street name', day: 'Day number' };
 const PERKS = { '': 'Nothing special', sleep: 'Sleeping rough', safe: 'Not getting robbed', cans: 'Collecting cans', walk: 'Walking faster', fight: 'Hitting harder in fights' };
 const SCENES = { city: 'Old city street', downtown: 'Glass towers', towers: 'Apartment towers', rich: 'Nice houses', neon: 'Nightlife', factory: 'Factories', rails: 'Railyard', water: 'Harbor', beach: 'Beach', park: 'Park', woods: 'Woods' };
 const REST = 8 * 60;                      // minutes before a repeating event can come back
 
-const COND = { '': 'Always', mark: 'If the game remembers', nomark: 'Unless the game remembers', seen: 'If they went through this scene', noseen: 'Unless they went through this scene', stat: 'If the player\'s stat is', bond: 'If a person\'s feeling is', item: 'If they\'re carrying', noitem: 'Unless they\'re carrying', wears: 'If they\'re wearing', nowears: 'Unless they\'re wearing', shows: 'If a tattoo or writing shows on', noshows: 'Unless a tattoo or writing shows on', dating: 'If they\'re seeing', nodating: 'Unless they\'re seeing', withwho: 'If they just went home with', from: 'If their past is', trait: 'If they have the trait', body: 'If their anatomy is', pro: 'If their pronouns are', record: 'If they\'ve been arrested', norecord: 'Unless they\'ve been arrested' };
+const COND = { '': 'Always', mark: 'If the game remembers', nomark: 'Unless the game remembers', seen: 'If they went through this scene', noseen: 'Unless they went through this scene', stat: 'If the player\'s stat is', bond: 'If a person\'s feeling is', item: 'If they\'re carrying', noitem: 'Unless they\'re carrying', wears: 'If they\'re wearing', nowears: 'Unless they\'re wearing', shows: 'If a tattoo or writing shows on', noshows: 'Unless a tattoo or writing shows on', dating: 'If they\'re seeing', nodating: 'Unless they\'re seeing', withwho: 'If they just went home with', from: 'If their past is', trait: 'If they have the trait', body: 'If their anatomy is', pro: 'If their pronouns are', record: 'If they\'ve been arrested', norecord: 'Unless they\'ve been arrested', islocked: 'If they\'re locked', holdskey: 'If the key is held by', worker: 'If they\'ve done sex work', dancer: 'If they\'ve danced on stage' };
 const PARTS = { face: 'Face', neck: 'Neck', chest: 'Chest', back: 'Back', arms: 'Arms', hands: 'Hands', belly: 'Belly', hips: 'Hips', butt: 'Backside', groin: 'Groin', thighs: 'Thighs', calves: 'Lower legs', feet: 'Feet' };
 const COLORS = { orange: ['Orange', '#d98b4a'], teal: ['Teal', '#7fa9b5'], gold: ['Gold', '#c9a05c'], red: ['Red', '#b56b6b'], green: ['Green', '#8fae82'], violet: ['Violet', '#a08cba'], grey: ['Grey', '#a8a29a'] };
 const FEELINGS = [[75, 'Devoted to you'], [45, 'Trusts you'], [15, 'Likes you'], [-14, 'Neutral'], [-44, 'Dislikes you'], [-100, 'Hates you']];
@@ -52,7 +52,7 @@ function cleanFx(f) {
   if (ID.test(f?.item)) { const n = Math.round(num(f.count ?? 1, -20, 20)); if (n) { o.item = f.item; o.count = n; } }
   if (ID.test(f?.foe)) o.foe = f.foe;
   if (ID.test(f?.story)) o.story = f.story;
-  if (f?.moment === 'alone' || f?.moment === 'together') o.moment = f.moment;
+  if (['alone', 'together', 'client', 'stage', 'locked', 'unlocked', 'askkey'].includes(f?.moment)) o.moment = f.moment;
   if (own(PARTS, f?.ink?.part) && str(f.ink.text, 60)) o.ink = { part: f.ink.part, kind: f.ink.kind === 'tattoo' ? 'tattoo' : 'writing', text: str(f.ink.text, 60) };
   return o;
 }
@@ -99,7 +99,7 @@ const CLEAN = {
   },
   items(p) {
     p = p && typeof p === 'object' ? p : {};
-    return { id: idOf(p.id), name: str(p.name, 40), text: str(p.text, 600), value: num(p.value, 0, 500), use: p.use === true, hot: p.hot === true, fx: cleanFx(p.fx), perk: own(PERKS, p.perk) ? p.perk : '',
+    return { id: idOf(p.id), name: str(p.name, 40), text: str(p.text, 600), value: num(p.value, 0, 500), use: p.use === true, hot: p.hot === true, locks: p.locks === true, fx: cleanFx(p.fx), perk: own(PERKS, p.perk) ? p.perk : '',
       slot: own(OLD_SLOTS, p.slot) ? OLD_SLOTS[p.slot] : own(SLOTS, p.slot) ? p.slot : '', short: p.short === true, full: p.full === true, looks: num(p.looks, -40, 40), allure: num(p.allure, -40, 40), guard: num(p.guard, 0, 20) };
   },
   foes(p) {
@@ -199,7 +199,7 @@ PASSAGES.Map = () => {
   const tiles = list.map(a => { const [x, y] = at[a.id]; return link(a.name + (a.id === cur ? ' (you)' : ''), 'Map', () => { v.mapSel = a.id; }, `t-${a.scene}${a.id === cur ? ' cur' : ''}${a.id === sel ? ' sel' : ''}`, `left:${x / cols * 100}%;top:${(y - top) / rows * 100}%;width:${100 / cols}%;height:${100 / rows}%`); }).join('');
   let o = `<div class="map${cols > 3 ? ' small' : ""}" style="--rows:${rows}"><svg viewBox="0 0 ${cols * 100} ${rows * 100}" preserveAspectRatio="none" aria-hidden="true">${roads}</svg>${tiles}</div><div class="sea" aria-hidden="true">The sea</div>\n`;
   const a = all.areas[sel], known = byName('places').filter(p => p.on && p.area === sel).map(p => p.name);
-  if (sel === 'flats1') known.push('Building office (rooms to rent)'); if (sel === 'lantern1') known.push('Crane\'s table', 'Tattoo parlor');
+  if (sel === 'flats1') known.push('Building office (rooms to rent)'); if (sel === 'lantern1') known.push('Crane\'s table', 'Tattoo parlor', 'Marigold House'); if (sel === 'old1') known.push('Walk-in clinic');
   if (sel === 'home') known.unshift('Corner market', 'Laundromat', 'Soup kitchen', 'Labor hall', 'Hostel');
   o += `<h2>${esc(a.name)}</h2>\n${esc(a.text)}\n`;
   if (known.length) o += `Here: ${esc(known.join(', '))}.\n`;
@@ -216,7 +216,7 @@ PASSAGES.Map = () => {
   }
   return o + link('Put the map away', 'Street', () => { v.mapSel = ''; });
 };
-const trouble = () => link('Look for trouble', 'Crime', () => {}) + '\n';
+const trouble = () => (areaNow() === 'lantern1' && tradeOn() && (isTime('late') || god()) ? link('Work the row', 'Row', () => {}) + '\n' : '') + link('Look for trouble', 'Crime', () => {}) + '\n';
 const mapLink = () => link('Open the city map', 'Map', () => { State.variables.mapSel = ''; }, 'main') + '\n';
 const doors = id => byName('places').filter(p => p.on && p.area === id).map(p => link(p.name, 'place:' + p.id, () => setup.walk()) + '\n').join('') + extraDoors(id);
 function showArea(a) {
@@ -242,7 +242,7 @@ function canFire(e, dest) {
   if (!e.on || !e.text || !happensAt(e.place, dest)) return false;
   if (e.has && !carrying(e.has) && !wearing(e.has)) return false;
   if (!isTime(e.when)) return false;
-  if (e.id in log && (!e.repeat || v.minutes < log[e.id] + REST)) return false;
+  if (e.id in log && (!e.repeat || (v.minutes < log[e.id] + REST && !own(MOMENTS, e.place)))) return false;
   if (e.after && !(e.after in log)) return false;
   if (e.need.stat) { const x = statOf(e.need.stat); if (e.need.dir === 'above' ? x <= e.need.n : x >= e.need.n) return false; }
   if (e.bond.who) { if (!all.people[e.bond.who]) return false; const x = liking(e.bond.who); if (e.bond.dir === 'above' ? x <= e.bond.n : x >= e.bond.n) return false; }
@@ -519,7 +519,7 @@ function drawList() {
   <button data-play class="main">Back to the game</button>`;
   $('paste').value = pasted;
 }
-const peoplePlaces = () => { const o = { ...PLACES, ...Object.fromEntries(byName('areas').filter(a => a.id !== 'home').map(a => [a.id, a.name + ', on the street'])), ...names('places') }; for (const k of ['any', 'linked', 'outside', 'alone', 'together', 'Room', 'Jail']) delete o[k]; return o; };
+const peoplePlaces = () => { const o = { ...PLACES, ...Object.fromEntries(byName('areas').filter(a => a.id !== 'home').map(a => [a.id, a.name + ', on the street'])), ...names('places') }; for (const k of ['any', 'linked', 'outside', 'alone', 'together', 'client', 'stage', 'locked', 'unlocked', 'askkey', 'Room', 'Jail']) delete o[k]; return o; };
 const FORMS = {
   events() {
     const afters = { '': 'No, it can happen any time' };
@@ -566,7 +566,7 @@ const FORMS = {
     ${pick('perk', 'Carrying it helps with', PERKS)}
     ${tick('hot', 'It\'s stolen goods: only Rook buys it, and the police take it')}${tick('use', 'The player can use it up')}
     ${pick('slot', 'Can it be worn?', SLOTS)}
-    <div id="slotbox"${draft.slot ? '' : ' hidden'}>${step('looks', 'Attractiveness')}${step('allure', 'Allure')}${step('guard', 'Protection in fights')}${tick('short', 'Short: leaves the belly or legs bare')}${tick('full', 'Upper only: covers the lower body too, like a dress')}</div>
+    <div id="slotbox"${draft.slot ? '' : ' hidden'}>${step('looks', 'Attractiveness')}${step('allure', 'Allure')}${step('guard', 'Protection in fights')}${tick('short', 'Short: leaves the belly or legs bare')}${tick('locks', 'Genitals only: it locks, and has a key')}${tick('full', 'Upper only: covers the lower body too, like a dress')}</div>
     <div id="usebox"${draft.use ? '' : ' hidden'}><h2>What using it does</h2>${steps('fx')}</div>`,
   foes: () => { const after = { '': 'The usual' }; for (const e of byName('events')) after[e.id] = `Play "${e.name}"`; for (const e of byName('stories')) after[e.id] = `Start the story "${e.name}"`;
     return `${line('name', 'Name (starts a sentence, like "The mugger")', 'The mugger')}${area('text', 'What the player reads when it starts', 'He steps out from between two parked cars.')}
@@ -655,6 +655,7 @@ Rules:
 - trait: what lowers risk for that choice, and the skill it trains: ${Object.keys(TRAITS).filter(k => k).join(', ')}. need.stat and min.stat can use these too. Skills run 0 to 100 and start at 0. looks usually sits around 50.
 - fx.stress and fx.desire (arousal) change those, -30 to 30. High stress or arousal makes risky choices fail more. Characters are consenting adults, and intimate scenes fade out.
 - fx.heat is police attention in that district (5 to 30 for a crime) and fx.rep is street name. Items with hot: true are stolen goods. Conditions record and norecord check whether the player has been arrested. An event with the place Jail happens behind bars.
+- More conditions: islocked, worker and dancer need no a, and holdskey takes a person's id. Clothing in the genitals slot with locks: true is a chastity device. fx.moment can be alone, together, client, stage, locked, unlocked or askkey.
 - fx.phys changes physique. Exercise is 1 to 3, junk food is -1.
 - Clothing is an item with slot: ${Object.keys(SLOTS).filter(k => k).join(', ')}, plus looks and allure (-20 to 20) and guard (0 to 10). short: true leaves the belly or legs bare. full: true on an upper item covers the lower body too. Under layers only count when nothing covers them.
 - fx.ink: { part, kind, text } puts writing or a tattoo on the player. part: ${Object.keys(PARTS).join(', ')}. kind: writing or tattoo. Writing washes off.

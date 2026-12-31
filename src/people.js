@@ -38,11 +38,11 @@ function showPerson(p) {
   if (n.dating) {
     if (!done('date')) o += v.money >= 8 || god() ? go('Spend the evening together ($8, 2 hr)', () => { setup.earn(-8); setNpc(p.id, { date: day }); if (!setup.pass(2)) return; like(p.id, 5); addStress(-16); addDesire(8); setNpc(p.id, { seen: v.minutes }); setup.say(`You walk, and eat something hot out of paper, and neither of you wants to be the one to say it's late.`); }) : 'An evening out would cost $8.\n';
     if (!done('night') && (setup.hourOfDay() >= 18 || setup.hourOfDay() < 5 || god())) o += go(`Go home together (until morning)`, () => {
-      setNpc(p.id, { night: day }); v.withWho = p.id; if (!setup.pass(8, true)) return; setup.add('energy', 90); v.hygiene = Math.max(v.hygiene, 80); like(p.id, 6); addStress(-20); addDesire(-90); setNpc(p.id, { seen: v.minutes });
-      setup.say(`${v.home && !v.home.locked ? 'Your door closes behind you both' : `${They} ${p.pro === 'they' ? 'have' : 'has'} a key and a narrow bed`}, and the rest belongs to the two of you. In the morning there's a second cup already poured.`); v.pendMoment = 'together'; v.talkBack = v.home && !v.home.locked ? 'Room' : 'Street'; if (v.talkBack === 'Room') v.area = 'flats1'; });
+      setNpc(p.id, { night: day }); v.withWho = p.id; if (!setup.pass(8, true)) return; setup.add('energy', 90); v.hygiene = Math.max(v.hygiene, 80); like(p.id, 6); addStress(-20); const free = holder()?.id === p.id || (lockItem() && v.lock.key === 'me'), kept = free && holder(); if (free) v.freed = 1; addDesire(-90); delete v.freed; setNpc(p.id, { seen: v.minutes });
+      setup.say(`${v.home && !v.home.locked ? 'Your door closes behind you both' : `${They} ${p.pro === 'they' ? 'have' : 'has'} a key and a narrow bed`}, and the rest belongs to the two of you. In the morning there's a second cup already poured.`); if (kept) setup.say(`The key comes off its chain for the night, and goes back on it in the morning.`); v.pendMoment = kept ? 'unlocked' : 'together'; v.talkBack = v.home && !v.home.locked ? 'Room' : 'Street'; if (v.talkBack === 'Room') v.area = 'flats1'; });
     o += v.ending === p.id ? go('Yes, end it', () => { delete v.ending; setNpc(p.id, { dating: false }); like(p.id, -25); addStress(12); setup.say(`${They} ${p.pro === 'they' ? 'nod' : 'nods'} for a while. "All right," ${they} ${p.pro === 'they' ? 'say' : 'says'}.`); }) : link('End things', here, () => { v.ending = p.id; }) + '\n';
   }
-  o += rookDeals(p, go);
+  o += rookDeals(p, go) + keyTalk(p, go) + workTalk(p, go);
   if (feel >= 30 && n.favor !== Math.floor(day / 7) && v.hunger < 60) o += go(`Ask for a meal`, () => { setNpc(p.id, { favor: Math.floor(day / 7) }); setup.add('hunger', 45); setup.add('thirst', 15); like(p.id, -2); setup.say(`${They} ${p.pro === 'they' ? 'don\'t' : 'doesn\'t'} make you ask twice.`); });
   return o + link('Leave', back, () => { delete v.justMet; delete v.ending; v.giving = false; });
 }

@@ -10,12 +10,12 @@ const LIFE = {
   loans: [50, 100, 200], interest: 1.2, late: 1.15, cap: 2.5, errand: 40
 };
 const UPGRADES = { bed: ['A better mattress', 40, 'You sleep deeper.'], plate: ['A hot plate', 25, 'You can cook for yourself.'], radio: ['A radio', 20, 'Something to come home to.'] };
-const MOMENTS = { alone: 'Time alone', together: 'Going home with someone' };
+const MOMENTS = { alone: 'Time alone', together: 'Going home with someone', client: 'With a client', stage: 'After a set on stage', locked: 'Giving somebody your key', unlocked: 'Being unlocked', askkey: 'Asking for the key' };
 const stress = () => Math.round(State.variables.stress ?? 15), desire = () => State.variables.noDesire ? 0 : Math.round(State.variables.desire ?? 10);
 let addStress = n => { const v = State.variables; if (!(god() && n > 0)) v.stress = limit((v.stress ?? 15) + n); };
-const addDesire = n => { const v = State.variables; if (!v.noDesire && !(god() && n > 0)) v.desire = limit((v.desire ?? 10) + n); };
+let addDesire = n => { const v = State.variables; if (!v.noDesire && !(god() && n > 0)) v.desire = limit((v.desire ?? 10) + n); };
 /* Being stressed or distracted makes risky choices go wrong more often. */
-const strain = () => 1 + Math.max(0, stress() - 40) / 150 + Math.max(0, desire() - 60) / 200;
+const strain = () => 1 + Math.max(0, stress() - 40) / 150 + Math.max(0, desire() - 60) / (lockItem() ? 400 : 200);
 const crimeBossGone = () => { const m = State.variables.marks || {}; return !!(m['brought down Crane'] || m['burned the debts']); };
 const days = m => { const d = Math.ceil(m / 1440); return d <= 0 ? 'today' : d === 1 ? 'tomorrow' : `in ${d} days`; };
 const cashText = n => setup.cash(n).replace('.00', '');
@@ -117,8 +117,10 @@ PASSAGES.Room = () => {
   for (const n of [4, 8]) o += go(`Sleep ${n} hours`, () => { if (!setup.pass(n, true)) return; setup.add('energy', rest * n); addStress(-n * (h.up.bed ? 2.4 : 1.8)); setup.say(random(0, 1) ? 'Nobody wakes you.' : 'You sleep with your shoes off.'); });
   o += go(h.tier ? 'Take a hot shower' : 'Wash at the sink', () => { if (!setup.pass(.5)) return; setup.add('hygiene', h.tier ? 80 : 40); addDesire(h.tier ? -8 : 0); addStress(h.tier ? -6 : -1); });
   if (h.up.plate) o += v.money >= 3 ? go('Cook something ($3)', () => { setup.earn(-3); setup.add('hunger', 45); setup.add('thirst', 10); train(.5); addStress(-3); setup.pass(.5); setup.say('Rice, an egg, too much pepper. You made it.'); }) : '';
+  o += v.practiced === setup.day() ? '' : go('Practice dancing (1 hr)', () => { v.practiced = setup.day(); setup.add('energy', -7); if (!setup.pass(1)) return; learn('dance', 2); train(.6); addStress(-3); setup.say('There\'s just enough floor. The neighbor below bangs on the ceiling, in time.'); });
   if (h.up.radio) o += go('Listen to the radio (1 hr)', () => { setup.pass(1); addStress(-9); setup.say('A late show, two people arguing about birds.'); });
-  if (canAlone()) o += go('Take some time for yourself (30 min)', () => { if (!setup.pass(.5)) return; addDesire(-75); addStress(-6); setup.say('You lock the door and take your time. It\'s nobody\'s business but yours.'); v.pendMoment = 'alone'; });
+  if (canAlone() && lockItem()) o += 'You\'re locked. Time alone wouldn\'t get you very far.\n';
+  else if (canAlone()) o += go('Take some time for yourself (30 min)', () => { if (!setup.pass(.5)) return; addDesire(-75); addStress(-6); setup.say('You lock the door and take your time. It\'s nobody\'s business but yours.'); v.pendMoment = 'alone'; });
   o += '<h2>Keep things here</h2>\n' + `Cash box: ${cashText(h.cash)}. Nobody can rob you of what you leave here.\n`;
   if (v.money >= 1) o += go('Put all your cash away', () => { const n = v.money; setup.earn(-n); if (!god()) h.cash = Math.round((h.cash + n) * 100) / 100; });
   if (v.money > 20) o += go('Put away all but $20', () => { const n = Math.round((v.money - 20) * 100) / 100; setup.earn(-n); if (!god()) h.cash = Math.round((h.cash + n) * 100) / 100; });
@@ -147,6 +149,6 @@ PASSAGES.Lender = () => {
   }
   return o + back();
 };
-const EXTRA_DOORS = { flats1: () => [['Landlord', 'Building office'], ...(State.variables.home && !State.variables.home.locked ? [['Room', 'Your room']] : [])], lantern1: () => [['Lender', 'Crane\'s table'], ['Parlor', 'Tattoo parlor']] };
+const EXTRA_DOORS = { flats1: () => [['Landlord', 'Building office'], ...(State.variables.home && !State.variables.home.locked ? [['Room', 'Your room']] : [])], old1: () => [['Clinic', 'Walk-in clinic']], lantern1: () => [['Club', 'Marigold House'], ['Lender', 'Crane\'s table'], ['Parlor', 'Tattoo parlor']] };
 const extraDoors = id => (EXTRA_DOORS[id]?.() || []).map(([p, n]) => link(n, p, () => setup.walk()) + '\n').join('');
-function lifeLine() { const v = State.variables, h = v.home; return [h && (h.locked ? 'Locked out' : h.owed ? `Rent owed ${cashText(h.owed)}` : `Rent due ${days(h.dueAt - v.minutes)}`), v.loan && `You owe Crane ${cashText(v.loan.owed)}`, crimeLine()]; }
+function lifeLine() { const v = State.variables, h = v.home; return [h && (h.locked ? 'Locked out' : h.owed ? `Rent owed ${cashText(h.owed)}` : `Rent due ${days(h.dueAt - v.minutes)}`), v.loan && `You owe Crane ${cashText(v.loan.owed)}`, crimeLine(), nightLine()]; }

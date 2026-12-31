@@ -1153,6 +1153,49 @@ WORLD.stories.push({ id: 'thelist1', name: 'The List', place: 'rook1', when: 'an
     { label: `Join the queue with Rook`, text: `It takes four hours to get to the front. When they ask his name, he gives the real one.`, fx: { hours: 2, stress: -20, rep: 6, who: 'rook1', like: 20 }, mark: 'Rook used his real name', next: '' }] },
   { id: 'crossed', name: 'The rubber band', ending: `The last name`, text: `He burns the notebook in a bin behind the laundromat. It takes ages, because it's a good notebook. "What do I do now, then?" he asks the fire. He looks so honestly puzzled that you both start to laugh.`, choices: [] }] });
 
+/* ---------- Marigold House ---------- */
+WORLD.items.push(
+  { id: 'belt2', name: 'Steel belt', text: `Polished, padded, and made to be locked. It comes with one key.`, value: 40, slot: 'genitals', locks: true, guard: 2 },
+  { id: 'condom1', name: 'Condoms', text: `From the bowl at the clinic. Good sense, in foil.`, value: 1 },
+  { id: 'heels1', name: 'Stage heels', text: `Eight inches of confidence.`, value: 22, slot: 'shoes', looks: 6, allure: 13 }, { id: 'boa1', name: 'Feathered wrap', text: `Sheds a little. It's part of the act.`, value: 18, slot: 'outer', looks: 4, allure: 16 },
+  { id: 'tophat1', name: 'Collapsible top hat', text: `It makes a very good noise.`, value: 12, slot: 'hat', looks: 4, allure: 6 }, { id: 'stock1', name: 'Seamed stockings', text: `The seam's straight, if you are.`, value: 9, slot: 'legs', looks: 4, allure: 11 });
+WORLD.places.find(p => p.id === 'velv1').actions.splice(0, 0, ...[['Buy stage heels', `You take two steps and hold on to the clerk.`, 22, 'heels1'], ['Buy a feathered wrap', `You leave a small trail of it out of the door.`, 18, 'boa1'], ['Buy a steel belt with a lock', `The clerk wraps it in plain paper and doesn't blink. "One key," they say. "Don't be a hero. Keep it somewhere sensible."`, 40, 'belt2']].map(([label, text, m, item]) => ({ label, text, fx: { money: -m, item, count: 1 } })));
+WORLD.places.find(p => p.id === 'thrift1').actions.push({ label: 'Buy a collapsible top hat', text: `The cat's offended by the noise.`, fx: { money: -12, item: 'tophat1', count: 1 } }, { label: 'Buy seamed stockings', text: `New, in the packet, from a shop that closed forty years ago.`, fx: { money: -9, item: 'stock1', count: 1 } });
+WORLD.places.find(p => p.id === 'bar1').actions.push({ label: 'Dance until they turn the lights on', trait: 'dance', risk: 30, text: `For three songs, nobody in the room owes anybody anything.`, fx: { hours: 2, energy: -10, stress: -16, phys: .5, desire: 4 }, badText: `You step on somebody. They step on you back, and it's a sort of dance.`, badFx: { hours: 1, energy: -6, stress: -4 }, daily: true });
+WORLD.people.push({ id: 'odette1', name: 'Odette Vance', age: 54, pro: 'she', start: 2, look: { skin: 's5', hair: 'white', style: 'short', build: 'slight', coat: 'wine' },
+  about: `Runs Marigold House. Danced there for twenty years, then bought it, so nobody could ever tell her to smile again.`,
+  hello: { cold: `"We're full," she says, in front of an empty room.`, neutral: `"Feet," she says. "Stand on both of them."`, warm: `She fixes your collar without asking, and then remembers to ask.`, close: `She saves you the chair by the piano, the one with the view of the door.` },
+  chat: [`She can tell you what every person in the room does for a living from their shoes. She's never wrong about bankers.`, `She shows you how to fall off a stage. It's the first thing she teaches anyone.`, `She tells you about the night the piano caught fire, and how the player finished the song.`],
+  facts: [{ n: 16, text: `The rule about saying no is on the wall because once, a long time ago, it wasn't.` }, { n: 38, text: `Half the house belongs to the bank. She's never told the dancers. She thinks they'd worry, and she's right.` }],
+  loves: ['tea1', 'boa1'], hates: ['pistach1'], week: [{ when: 'late', days: 'all', place: 'Club' }, { when: 'morning', days: 'all', place: 'tide1' }] });
+WORLD.stories.push({ id: 'closing1', name: 'Closing Time', place: 'odette1', when: 'any', chance: 100, cond: { k: 'bond', a: 'odette1', dir: 'above', n: 18 }, scenes: [
+  { id: 'letter', name: 'The letter', text: `There's a letter on the piano, face down, with a glass on it to stop it from getting ideas. "The bank's selling its half," says Odette. "Sixty days. There's one buyer." She turns the glass a quarter turn. "He wants to take down the sign."`, extras: [{ if: memory('mark', 'brought down Crane'), text: `"I thought when Crane went, that'd be the end of men like that," she says. "It turns out there was a queue."` }], choices: [
+    { label: `Ask which sign`, text: `She points at the stairs. Everyone here can say no.`, next: 'who' }, { label: `Ask what the dancers think`, text: `"They don't know," she says. "You don't know either."`, mark: `kept Odette's secret`, next: 'who' }, { label: `Tell her the dancers have a right to know`, text: `She looks at you like you've stepped on her foot, and been correct.`, mark: 'pushed Odette to tell them', next: 'meeting' }] },
+  { id: 'who', name: 'The buyer', place: 'Club', when: 'late', wait: 1, clue: `The buyer's coming to look at Marigold House, after dark.`, text: `He's young, and he has a tape measure. He measures the stage. He measures the bar. He looks at the sign for a while, and laughs, not even meanly. "Charming," he says. "That'll go."`, choices: [
+    { label: `Charm him into talking`, trait: 'charm', risk: 40, text: `He's proud of it, so he tells you. No cut for the dancers. A fee, instead. They'd pay him to work.`, mark: 'knows the plan for the house', next: 'meeting', badText: `He gives you his card, and a wink you could file a complaint about.`, badNext: 'meeting' },
+    { label: `Lift his folder`, trait: 'stealth', risk: 45, text: `It's all in there, in columns. There's even a column for how long he expects each dancer to last.`, mark: 'has the folder', next: 'meeting', badText: `He takes it back from you with two fingers. "Finders," he says.`, badNext: 'warned' },
+    { label: `Put on the best show of your life`, trait: 'dance', risk: 45, text: `He stops measuring. When you've finished he's quiet, and then he says, "What if it stayed as it is, and I just owned it?" He thinks that's a present.`, mark: 'impressed the buyer', next: 'meeting', badText: `He checks his watch in the good part.`, badNext: 'meeting' }] },
+  { id: 'warned', name: 'Fifty days', text: `He's moved the date up. There's a new letter by morning. Odette puts the same glass on it. "Thirty days," she says. "Well. I always did work best with a deadline."`, choices: [{ label: `Say it's time to tell the others`, next: 'meeting' }, { label: `Say you'll find the money`, mark: 'promised to find the money', next: 'money' }] },
+  { id: 'meeting', name: 'Everybody on the stage', text: `Eleven dancers, the pianist, the man from the door, the woman who does the lights. They sit on the edge of the stage with their feet hanging off. Odette reads the letter out loud, and when she gets to the number, nobody breathes in.`, extras: [
+    { if: memory('mark', 'has the folder'), text: `You pass the folder along the line. It gets quieter as it goes.` }, { if: memory('mark', 'knows the plan for the house'), text: `You tell them about the fee. Somebody laughs, and then sees that you're serious.` }], choices: [
+    { label: `Suggest they buy it together`, text: `It's the pianist who says it first. "I've got four hundred," he says. "It's for a boat."`, mark: 'suggested buying it together', next: 'money' },
+    { label: `Suggest one enormous night`, text: `The woman with the grey plait stands up and cracks her knuckles.`, next: 'gala' },
+    { label: `Suggest they all leave, and start again somewhere`, text: `Odette looks at the piano. You can see her working out if it'd go through the door.`, next: 'leave' }] },
+  { id: 'money', name: 'Short', place: 'Club', when: 'late', wait: 3, clue: `They're counting the money at Marigold House. Go in three days.`, text: `It's laid out on the bar in rows: savings, tips, a wedding ring, the boat. It's a hundred and twenty short.`, choices: [
+    { label: `Put in the last hundred and twenty`, text: `Odette writes your name on the list with the others. She doesn't write it any bigger.`, fx: { money: -120, who: 'odette1', like: 20 }, mark: 'owns a piece of the house', next: 'signing' },
+    { label: `Go and ask the bank for a week`, trait: 'charm', risk: 50, text: `The man at the bank takes his glasses off. "My mother danced there," he says. "Don't tell anybody. Ten days."`, next: 'gala', badText: `The man at the bank has a poster behind him of a sunrise. He's very sorry.`, badNext: 'too_late' },
+    { label: `Ask Crane for it`, show: { k: 'nomark', a: 'brought down Crane' }, text: `He has it in his pocket. Of course he does. "I've always liked that piano," he says.`, fx: { who: 'odette1', like: -10 }, mark: 'brought Crane into the house', next: 'crane_house' }] },
+  { id: 'gala', name: 'The enormous night', place: 'Club', when: 'late', wait: 2, clue: `The big night at Marigold House is in two days, after dark.`, text: `They've hung every lamp they own. There's a queue down to the seawall. Backstage somebody's crying, somebody's laughing, and Odette is walking up and down in a dress older than you are. "Last act's yours," she tells you, "if you want it."`, choices: [
+    { label: `Take the last act`, trait: 'dance', risk: 45, text: `You don't remember most of it. You remember the end, and the second of silence before the noise.`, fx: { stress: -15, rep: 10 }, mark: 'closed the enormous night', next: 'signing', badText: `You fall. You fall exactly the way she taught you, and roll, and come up with your arms out, and the roof comes off.`, badFx: { stress: -8, rep: 6 }, badNext: 'signing' },
+    { label: `Give it to Odette`, text: `She says no four times. Then the pianist plays eight bars of something, and she stops saying anything.`, fx: { who: 'odette1', like: 25 }, mark: 'gave Odette the last act', next: 'last_act' }] },
+  { id: 'last_act', name: 'The last act', text: `She's fifty-four, and she hasn't danced in front of anyone in eleven years. She keeps every single thing on. It's four minutes long. The man from the bank is in the third row, with his glasses off.`, choices: [{ label: `Watch from the wings`, fx: { stress: -20 }, next: 'signing' }] },
+  { id: 'signing', name: 'Fourteen names', place: 'Club', when: 'late', wait: 1, clue: `They sign the papers at Marigold House tomorrow, after dark.`, ending: `Fourteen names`, text: `There isn't room on the form for everybody. They have to staple on a second page. When it's done, Odette takes the sign down from the stairs, and everyone shouts, and she says, "I'm cleaning it," and she does, and she puts it back up straighter.`, extras: [
+    { if: memory('mark', 'owns a piece of the house'), text: `One of the names is yours. It's a very small piece of a very old building. You go and stand on it.` }, { if: memory('mark', 'impressed the buyer'), text: `The buyer has sent flowers. The card says, Worth a try. Nobody throws them away. They're good flowers.` }], choices: [
+    { label: `Stay for the party`, text: `The pianist gets his boat after all. It's eleven feet long, and it lives in the yard.`, fx: { stress: -30, who: 'odette1', like: 15 }, mark: 'saved Marigold House', next: '' }] },
+  { id: 'leave', name: 'Through the door', place: 'tide1', when: 'morning', wait: 2, clue: `They're moving the piano. Meet them at Tidewall, in the morning.`, ending: `Somewhere else`, text: `The piano didn't go through the door. They took out the window. Now it's standing on the seawall in the wind with a sheet over it, and eleven dancers are carrying lamps into an old bathing hall with half a roof. "It leaks," says Odette. She sounds delighted. The first thing up on the wall is the sign.`, choices: [] },
+  { id: 'too_late', name: 'New management', ending: `New management`, text: `The lamps are white now. There's a card reader on the stage. You walk past sometimes. A girl you don't know is smoking outside in a robe with a logo on it. She nods at you, because she's kind, and you give her the address of a bathing hall on the seawall, where there's a woman who'll teach her how to fall.`, choices: [] },
+  { id: 'crane_house', name: `Crane's piano`, ending: `Crane's piano`, text: `The sign stays. He's a man of his word, in his way. He comes on Thursdays and sits at the front with his paper bag. The dancers keep seventy cents of the dollar. But they've stopped singing on the stairs, and Odette's always standing now, whenever he's in the room.`, choices: [] }] });
+
 
 /* =====================================================================
    EVENTS made in the event maker.
@@ -1165,21 +1208,21 @@ WORLD.stories.push({ id: 'thelist1', name: 'The List', place: 'rook1', when: 'an
    A choice can also have min: { stat, n }, has: an item id, and sleep. fx can hold item + count.
    One person: { id, name, about, start }       feelings run from -100 to 100
    ===================================================================== */
-const PLACES = { any: 'Anywhere', linked: 'Only when something else leads to it', outside: 'On any street', Street: 'The Grates, on the street', Market: 'Corner market', Laundromat: 'Laundromat', 'Soup Kitchen': 'Soup kitchen', 'Labor Hall': 'Labor hall', Hostel: 'Hostel', Room: 'Your room', Landlord: 'Building office', Lender: 'Crane\'s table', Parlor: 'Tattoo parlor', Jail: 'In jail', alone: 'Private moment: time alone', together: 'Private moment: going home with someone' };
+const PLACES = { any: 'Anywhere', linked: 'Only when something else leads to it', outside: 'On any street', Street: 'The Grates, on the street', Market: 'Corner market', Laundromat: 'Laundromat', 'Soup Kitchen': 'Soup kitchen', 'Labor Hall': 'Labor hall', Hostel: 'Hostel', Room: 'Your room', Landlord: 'Building office', Lender: 'Crane\'s table', Parlor: 'Tattoo parlor', Jail: 'In jail', Club: 'Marigold House', Clinic: 'Walk-in clinic', client: 'Private moment: with a client', stage: 'Private moment: after a set on stage', locked: 'Private moment: giving somebody your key', unlocked: 'Private moment: being unlocked', askkey: 'Private moment: asking for the key', alone: 'Private moment: time alone', together: 'Private moment: going home with someone' };
 const WHENS = { any: ['Any time', 0, 24], morning: ['Morning, 5 AM to noon', 5, 12], afternoon: ['Afternoon, noon to 6 PM', 12, 18], evening: ['Evening, 6 to 10 PM', 18, 22], night: ['Night, 10 PM to 5 AM', 22, 29], day: ['Daytime, 8 AM to 6 PM', 8, 18], late: ['After dark, 6 PM to 5 AM', 18, 29] };
 const CHANCES = { 5: 'Rarely (5%)', 15: 'Sometimes (15%)', 35: 'Often (35%)', 100: 'Every time (100%)' };
 const FX = { money: ['Cash', 500], thirst: ['Thirst', 100], hunger: ['Hunger', 100], energy: ['Energy', 100], hygiene: ['Hygiene', 100], hours: ['Hours', 12], phys: ['Physique', 20], stress: ['Stress', 100], desire: ['Arousal', 100], heat: ['Police attention', 100], rep: ['Street name', 100] };
-const SKILLS = { brawl: 'Brawling', charm: 'Charm', smarts: 'Street smarts', stealth: 'Stealth', handy: 'Handiwork' };
+const SKILLS = { brawl: 'Brawling', charm: 'Charm', smarts: 'Street smarts', stealth: 'Stealth', handy: 'Handiwork', dance: 'Dancing' };
 const TRAITS = { '': 'Nothing, just luck', looks: 'Attractiveness', allure: 'Allure', phys: 'Physique', ...SKILLS };
 const SLOTS = { '': 'Not clothing', hat: 'Hat', glasses: 'Glasses', outer: 'Outer', upper: 'Upper', lower: 'Lower', underupper: 'Under, upper', underlower: 'Under, lower', legs: 'Legs', shoes: 'Shoes', genitals: 'Genitals' };
 const OLD_SLOTS = { top: 'upper', bottom: 'lower', feet: 'shoes' };
 const WANTS = { money: 'Your money', hurt: 'To hurt you', spar: 'A friendly spar' };
-const NEEDS = { '': 'No rule', money: 'Cash', thirst: 'Thirst', hunger: 'Hunger', energy: 'Energy', hygiene: 'Hygiene', looks: 'Attractiveness', allure: 'Allure', phys: 'Physique', brawl: 'Brawling', charm: 'Charm', smarts: 'Street smarts', stealth: 'Stealth', handy: 'Handiwork', stress: 'Stress', desire: 'Arousal', heat: 'Police attention', rep: 'Street name', day: 'Day number' };
+const NEEDS = { '': 'No rule', money: 'Cash', thirst: 'Thirst', hunger: 'Hunger', energy: 'Energy', hygiene: 'Hygiene', looks: 'Attractiveness', allure: 'Allure', phys: 'Physique', brawl: 'Brawling', charm: 'Charm', smarts: 'Street smarts', stealth: 'Stealth', handy: 'Handiwork', dance: 'Dancing', stress: 'Stress', desire: 'Arousal', heat: 'Police attention', rep: 'Street name', day: 'Day number' };
 const PERKS = { '': 'Nothing special', sleep: 'Sleeping rough', safe: 'Not getting robbed', cans: 'Collecting cans', walk: 'Walking faster', fight: 'Hitting harder in fights' };
 const SCENES = { city: 'Old city street', downtown: 'Glass towers', towers: 'Apartment towers', rich: 'Nice houses', neon: 'Nightlife', factory: 'Factories', rails: 'Railyard', water: 'Harbor', beach: 'Beach', park: 'Park', woods: 'Woods' };
 const REST = 8 * 60;                      // minutes before a repeating event can come back
 
-const COND = { '': 'Always', mark: 'If the game remembers', nomark: 'Unless the game remembers', seen: 'If they went through this scene', noseen: 'Unless they went through this scene', stat: 'If the player\'s stat is', bond: 'If a person\'s feeling is', item: 'If they\'re carrying', noitem: 'Unless they\'re carrying', wears: 'If they\'re wearing', nowears: 'Unless they\'re wearing', shows: 'If a tattoo or writing shows on', noshows: 'Unless a tattoo or writing shows on', dating: 'If they\'re seeing', nodating: 'Unless they\'re seeing', withwho: 'If they just went home with', from: 'If their past is', trait: 'If they have the trait', body: 'If their anatomy is', pro: 'If their pronouns are', record: 'If they\'ve been arrested', norecord: 'Unless they\'ve been arrested' };
+const COND = { '': 'Always', mark: 'If the game remembers', nomark: 'Unless the game remembers', seen: 'If they went through this scene', noseen: 'Unless they went through this scene', stat: 'If the player\'s stat is', bond: 'If a person\'s feeling is', item: 'If they\'re carrying', noitem: 'Unless they\'re carrying', wears: 'If they\'re wearing', nowears: 'Unless they\'re wearing', shows: 'If a tattoo or writing shows on', noshows: 'Unless a tattoo or writing shows on', dating: 'If they\'re seeing', nodating: 'Unless they\'re seeing', withwho: 'If they just went home with', from: 'If their past is', trait: 'If they have the trait', body: 'If their anatomy is', pro: 'If their pronouns are', record: 'If they\'ve been arrested', norecord: 'Unless they\'ve been arrested', islocked: 'If they\'re locked', holdskey: 'If the key is held by', worker: 'If they\'ve done sex work', dancer: 'If they\'ve danced on stage' };
 const PARTS = { face: 'Face', neck: 'Neck', chest: 'Chest', back: 'Back', arms: 'Arms', hands: 'Hands', belly: 'Belly', hips: 'Hips', butt: 'Backside', groin: 'Groin', thighs: 'Thighs', calves: 'Lower legs', feet: 'Feet' };
 const COLORS = { orange: ['Orange', '#d98b4a'], teal: ['Teal', '#7fa9b5'], gold: ['Gold', '#c9a05c'], red: ['Red', '#b56b6b'], green: ['Green', '#8fae82'], violet: ['Violet', '#a08cba'], grey: ['Grey', '#a8a29a'] };
 const FEELINGS = [[75, 'Devoted to you'], [45, 'Trusts you'], [15, 'Likes you'], [-14, 'Neutral'], [-44, 'Dislikes you'], [-100, 'Hates you']];
@@ -1208,7 +1251,7 @@ function cleanFx(f) {
   if (ID.test(f?.item)) { const n = Math.round(num(f.count ?? 1, -20, 20)); if (n) { o.item = f.item; o.count = n; } }
   if (ID.test(f?.foe)) o.foe = f.foe;
   if (ID.test(f?.story)) o.story = f.story;
-  if (f?.moment === 'alone' || f?.moment === 'together') o.moment = f.moment;
+  if (['alone', 'together', 'client', 'stage', 'locked', 'unlocked', 'askkey'].includes(f?.moment)) o.moment = f.moment;
   if (own(PARTS, f?.ink?.part) && str(f.ink.text, 60)) o.ink = { part: f.ink.part, kind: f.ink.kind === 'tattoo' ? 'tattoo' : 'writing', text: str(f.ink.text, 60) };
   return o;
 }
@@ -1255,7 +1298,7 @@ const CLEAN = {
   },
   items(p) {
     p = p && typeof p === 'object' ? p : {};
-    return { id: idOf(p.id), name: str(p.name, 40), text: str(p.text, 600), value: num(p.value, 0, 500), use: p.use === true, hot: p.hot === true, fx: cleanFx(p.fx), perk: own(PERKS, p.perk) ? p.perk : '',
+    return { id: idOf(p.id), name: str(p.name, 40), text: str(p.text, 600), value: num(p.value, 0, 500), use: p.use === true, hot: p.hot === true, locks: p.locks === true, fx: cleanFx(p.fx), perk: own(PERKS, p.perk) ? p.perk : '',
       slot: own(OLD_SLOTS, p.slot) ? OLD_SLOTS[p.slot] : own(SLOTS, p.slot) ? p.slot : '', short: p.short === true, full: p.full === true, looks: num(p.looks, -40, 40), allure: num(p.allure, -40, 40), guard: num(p.guard, 0, 20) };
   },
   foes(p) {
@@ -1355,7 +1398,7 @@ PASSAGES.Map = () => {
   const tiles = list.map(a => { const [x, y] = at[a.id]; return link(a.name + (a.id === cur ? ' (you)' : ''), 'Map', () => { v.mapSel = a.id; }, `t-${a.scene}${a.id === cur ? ' cur' : ''}${a.id === sel ? ' sel' : ''}`, `left:${x / cols * 100}%;top:${(y - top) / rows * 100}%;width:${100 / cols}%;height:${100 / rows}%`); }).join('');
   let o = `<div class="map${cols > 3 ? ' small' : ""}" style="--rows:${rows}"><svg viewBox="0 0 ${cols * 100} ${rows * 100}" preserveAspectRatio="none" aria-hidden="true">${roads}</svg>${tiles}</div><div class="sea" aria-hidden="true">The sea</div>\n`;
   const a = all.areas[sel], known = byName('places').filter(p => p.on && p.area === sel).map(p => p.name);
-  if (sel === 'flats1') known.push('Building office (rooms to rent)'); if (sel === 'lantern1') known.push('Crane\'s table', 'Tattoo parlor');
+  if (sel === 'flats1') known.push('Building office (rooms to rent)'); if (sel === 'lantern1') known.push('Crane\'s table', 'Tattoo parlor', 'Marigold House'); if (sel === 'old1') known.push('Walk-in clinic');
   if (sel === 'home') known.unshift('Corner market', 'Laundromat', 'Soup kitchen', 'Labor hall', 'Hostel');
   o += `<h2>${esc(a.name)}</h2>\n${esc(a.text)}\n`;
   if (known.length) o += `Here: ${esc(known.join(', '))}.\n`;
@@ -1372,7 +1415,7 @@ PASSAGES.Map = () => {
   }
   return o + link('Put the map away', 'Street', () => { v.mapSel = ''; });
 };
-const trouble = () => link('Look for trouble', 'Crime', () => {}) + '\n';
+const trouble = () => (areaNow() === 'lantern1' && tradeOn() && (isTime('late') || god()) ? link('Work the row', 'Row', () => {}) + '\n' : '') + link('Look for trouble', 'Crime', () => {}) + '\n';
 const mapLink = () => link('Open the city map', 'Map', () => { State.variables.mapSel = ''; }, 'main') + '\n';
 const doors = id => byName('places').filter(p => p.on && p.area === id).map(p => link(p.name, 'place:' + p.id, () => setup.walk()) + '\n').join('') + extraDoors(id);
 function showArea(a) {
@@ -1398,7 +1441,7 @@ function canFire(e, dest) {
   if (!e.on || !e.text || !happensAt(e.place, dest)) return false;
   if (e.has && !carrying(e.has) && !wearing(e.has)) return false;
   if (!isTime(e.when)) return false;
-  if (e.id in log && (!e.repeat || v.minutes < log[e.id] + REST)) return false;
+  if (e.id in log && (!e.repeat || (v.minutes < log[e.id] + REST && !own(MOMENTS, e.place)))) return false;
   if (e.after && !(e.after in log)) return false;
   if (e.need.stat) { const x = statOf(e.need.stat); if (e.need.dir === 'above' ? x <= e.need.n : x >= e.need.n) return false; }
   if (e.bond.who) { if (!all.people[e.bond.who]) return false; const x = liking(e.bond.who); if (e.bond.dir === 'above' ? x <= e.bond.n : x >= e.bond.n) return false; }
@@ -1675,7 +1718,7 @@ function drawList() {
   <button data-play class="main">Back to the game</button>`;
   $('paste').value = pasted;
 }
-const peoplePlaces = () => { const o = { ...PLACES, ...Object.fromEntries(byName('areas').filter(a => a.id !== 'home').map(a => [a.id, a.name + ', on the street'])), ...names('places') }; for (const k of ['any', 'linked', 'outside', 'alone', 'together', 'Room', 'Jail']) delete o[k]; return o; };
+const peoplePlaces = () => { const o = { ...PLACES, ...Object.fromEntries(byName('areas').filter(a => a.id !== 'home').map(a => [a.id, a.name + ', on the street'])), ...names('places') }; for (const k of ['any', 'linked', 'outside', 'alone', 'together', 'client', 'stage', 'locked', 'unlocked', 'askkey', 'Room', 'Jail']) delete o[k]; return o; };
 const FORMS = {
   events() {
     const afters = { '': 'No, it can happen any time' };
@@ -1722,7 +1765,7 @@ const FORMS = {
     ${pick('perk', 'Carrying it helps with', PERKS)}
     ${tick('hot', 'It\'s stolen goods: only Rook buys it, and the police take it')}${tick('use', 'The player can use it up')}
     ${pick('slot', 'Can it be worn?', SLOTS)}
-    <div id="slotbox"${draft.slot ? '' : ' hidden'}>${step('looks', 'Attractiveness')}${step('allure', 'Allure')}${step('guard', 'Protection in fights')}${tick('short', 'Short: leaves the belly or legs bare')}${tick('full', 'Upper only: covers the lower body too, like a dress')}</div>
+    <div id="slotbox"${draft.slot ? '' : ' hidden'}>${step('looks', 'Attractiveness')}${step('allure', 'Allure')}${step('guard', 'Protection in fights')}${tick('short', 'Short: leaves the belly or legs bare')}${tick('locks', 'Genitals only: it locks, and has a key')}${tick('full', 'Upper only: covers the lower body too, like a dress')}</div>
     <div id="usebox"${draft.use ? '' : ' hidden'}><h2>What using it does</h2>${steps('fx')}</div>`,
   foes: () => { const after = { '': 'The usual' }; for (const e of byName('events')) after[e.id] = `Play "${e.name}"`; for (const e of byName('stories')) after[e.id] = `Start the story "${e.name}"`;
     return `${line('name', 'Name (starts a sentence, like "The mugger")', 'The mugger')}${area('text', 'What the player reads when it starts', 'He steps out from between two parked cars.')}
@@ -1811,6 +1854,7 @@ Rules:
 - trait: what lowers risk for that choice, and the skill it trains: ${Object.keys(TRAITS).filter(k => k).join(', ')}. need.stat and min.stat can use these too. Skills run 0 to 100 and start at 0. looks usually sits around 50.
 - fx.stress and fx.desire (arousal) change those, -30 to 30. High stress or arousal makes risky choices fail more. Characters are consenting adults, and intimate scenes fade out.
 - fx.heat is police attention in that district (5 to 30 for a crime) and fx.rep is street name. Items with hot: true are stolen goods. Conditions record and norecord check whether the player has been arrested. An event with the place Jail happens behind bars.
+- More conditions: islocked, worker and dancer need no a, and holdskey takes a person's id. Clothing in the genitals slot with locks: true is a chastity device. fx.moment can be alone, together, client, stage, locked, unlocked or askkey.
 - fx.phys changes physique. Exercise is 1 to 3, junk food is -1.
 - Clothing is an item with slot: ${Object.keys(SLOTS).filter(k => k).join(', ')}, plus looks and allure (-20 to 20) and guard (0 to 10). short: true leaves the belly or legs bare. full: true on an upper item covers the lower body too. Under layers only count when nothing covers them.
 - fx.ink: { part, kind, text } puts writing or a tattoo on the player. part: ${Object.keys(PARTS).join(', ')}. kind: writing or tattoo. Writing washes off.
@@ -1955,9 +1999,10 @@ function drawYou() {
   $('ylist').innerHTML = `<div class="bars wide">${bar('Attractiveness', looks(), 'Helps you get what you want. Comes from being clean, rested, fed, fit and well dressed.')}${bar('Allure', allure(), 'Gets you noticed. Better tips, more trouble.')}${bar('Physique', phys(), 'Grows with hard work and real food. Drops with hunger, junk food, exhaustion and sitting around.')}</div>
   <button data-editme>${State.variables.me ? `${esc(me().name || 'Your character')}: change how you look` : 'Create your character'}</button>
   <button data-desire>Arousal: ${State.variables.noDesire ? 'off' : 'on'}</button>
+  <button data-trade>Sex work: ${tradeOn() ? 'on' : 'off'}</button><button data-lockon>Chastity: ${lockOn() ? 'on' : 'off'}</button>
   <h2>Skills</h2><div class="bars">${Object.keys(SKILLS).map(k => bar(SKILLS[k], skill(k))).join('')}</div>
   <h2>Wearing</h2>${Object.keys(SLOTS).filter(k => k && worn(k)).map(k => { const x = worn(k); return `<div class="ev"><strong>${SLOTS[k]}: ${esc(x.name)}</strong><span class="soft">${[clothesNote(x), slotShows(k) ? '' : 'covered'].filter(Boolean).join(', ')}</span>${canTakeOff(k) && place !== 'Fight' && place !== 'Collapse' && !testing ? `<button data-off="${k}">Take it off</button>` : ''}</div>`; }).join('')}<p class="soft">Nothing on: ${Object.keys(SLOTS).filter(k => k && !worn(k)).map(k => SLOTS[k].toLowerCase()).join(', ') || 'you\'re wearing something everywhere'}.</p>
-  ${drawSkin()}`;
+  ${lockNote()}${drawSkin()}`;
 }
 
 /* ---------- fights ---------- */
@@ -2111,6 +2156,10 @@ function holds(c) {
     case 'noitem': return !carrying(c.a);
     case 'record': return record() > 0;
     case 'norecord': return !record();
+    case 'islocked': return !!lockItem();
+    case 'holdskey': return holder()?.id === c.a;
+    case 'worker': return !!v.trade?.ever;
+    case 'dancer': return !!v.danced;
     case 'dating': return !!npc(c.a).dating;
     case 'nodating': return !npc(c.a).dating;
     case 'withwho': return v.withWho === c.a;
@@ -2221,7 +2270,7 @@ const sceneOpts = none => ({ ...(none === undefined ? {} : { '': none }), ...Obj
 function condRow(p, title) {
   const c = get(p) || blankCond(); if (!get(p)) put(p, c);
   const seen = {}; for (const s of [draft, ...byName('stories').filter(s => s.id !== draft.id)]) for (const x of s.scenes) seen[`${s.id}:${x.id}`] = (s === draft ? '' : s.name + ': ') + sceneName(s, x);
-  const from = { mark: allMarks(), nomark: allMarks(), seen, noseen: seen, stat: NEEDS, bond: names('people'), item: names('items'), noitem: names('items'), wears: names('items'), nowears: names('items'), shows: PARTS, noshows: PARTS, dating: names('people'), nodating: names('people'), withwho: names('people'), from: FROM, trait: TRAITLIST, body: BODIES, pro: PRONOUNS }[c.k];
+  const from = { mark: allMarks(), nomark: allMarks(), seen, noseen: seen, stat: NEEDS, bond: names('people'), item: names('items'), noitem: names('items'), wears: names('items'), nowears: names('items'), shows: PARTS, noshows: PARTS, dating: names('people'), nodating: names('people'), holdskey: names('people'), withwho: names('people'), from: FROM, trait: TRAITLIST, body: BODIES, pro: PRONOUNS }[c.k];
   let o = pick(p + '.k', title, COND);
   if (from) { const list = { '': 'Pick one', ...from }; delete list['No rule']; if (c.a && !(c.a in list)) list[c.a] = c.a; list[''] = 'Pick one'; o += pick(p + '.a', 'Which one?', list); }
   if (c.k === 'stat' || c.k === 'bond') o += `<div class="two"><div>${pick(p + '.dir', 'is', { above: 'at least', below: 'below' })}</div>${step(p + '.n', 'This number')}</div>`;
@@ -2319,12 +2368,12 @@ const LIFE = {
   loans: [50, 100, 200], interest: 1.2, late: 1.15, cap: 2.5, errand: 40
 };
 const UPGRADES = { bed: ['A better mattress', 40, 'You sleep deeper.'], plate: ['A hot plate', 25, 'You can cook for yourself.'], radio: ['A radio', 20, 'Something to come home to.'] };
-const MOMENTS = { alone: 'Time alone', together: 'Going home with someone' };
+const MOMENTS = { alone: 'Time alone', together: 'Going home with someone', client: 'With a client', stage: 'After a set on stage', locked: 'Giving somebody your key', unlocked: 'Being unlocked', askkey: 'Asking for the key' };
 const stress = () => Math.round(State.variables.stress ?? 15), desire = () => State.variables.noDesire ? 0 : Math.round(State.variables.desire ?? 10);
 let addStress = n => { const v = State.variables; if (!(god() && n > 0)) v.stress = limit((v.stress ?? 15) + n); };
-const addDesire = n => { const v = State.variables; if (!v.noDesire && !(god() && n > 0)) v.desire = limit((v.desire ?? 10) + n); };
+let addDesire = n => { const v = State.variables; if (!v.noDesire && !(god() && n > 0)) v.desire = limit((v.desire ?? 10) + n); };
 /* Being stressed or distracted makes risky choices go wrong more often. */
-const strain = () => 1 + Math.max(0, stress() - 40) / 150 + Math.max(0, desire() - 60) / 200;
+const strain = () => 1 + Math.max(0, stress() - 40) / 150 + Math.max(0, desire() - 60) / (lockItem() ? 400 : 200);
 const crimeBossGone = () => { const m = State.variables.marks || {}; return !!(m['brought down Crane'] || m['burned the debts']); };
 const days = m => { const d = Math.ceil(m / 1440); return d <= 0 ? 'today' : d === 1 ? 'tomorrow' : `in ${d} days`; };
 const cashText = n => setup.cash(n).replace('.00', '');
@@ -2426,8 +2475,10 @@ PASSAGES.Room = () => {
   for (const n of [4, 8]) o += go(`Sleep ${n} hours`, () => { if (!setup.pass(n, true)) return; setup.add('energy', rest * n); addStress(-n * (h.up.bed ? 2.4 : 1.8)); setup.say(random(0, 1) ? 'Nobody wakes you.' : 'You sleep with your shoes off.'); });
   o += go(h.tier ? 'Take a hot shower' : 'Wash at the sink', () => { if (!setup.pass(.5)) return; setup.add('hygiene', h.tier ? 80 : 40); addDesire(h.tier ? -8 : 0); addStress(h.tier ? -6 : -1); });
   if (h.up.plate) o += v.money >= 3 ? go('Cook something ($3)', () => { setup.earn(-3); setup.add('hunger', 45); setup.add('thirst', 10); train(.5); addStress(-3); setup.pass(.5); setup.say('Rice, an egg, too much pepper. You made it.'); }) : '';
+  o += v.practiced === setup.day() ? '' : go('Practice dancing (1 hr)', () => { v.practiced = setup.day(); setup.add('energy', -7); if (!setup.pass(1)) return; learn('dance', 2); train(.6); addStress(-3); setup.say('There\'s just enough floor. The neighbor below bangs on the ceiling, in time.'); });
   if (h.up.radio) o += go('Listen to the radio (1 hr)', () => { setup.pass(1); addStress(-9); setup.say('A late show, two people arguing about birds.'); });
-  if (canAlone()) o += go('Take some time for yourself (30 min)', () => { if (!setup.pass(.5)) return; addDesire(-75); addStress(-6); setup.say('You lock the door and take your time. It\'s nobody\'s business but yours.'); v.pendMoment = 'alone'; });
+  if (canAlone() && lockItem()) o += 'You\'re locked. Time alone wouldn\'t get you very far.\n';
+  else if (canAlone()) o += go('Take some time for yourself (30 min)', () => { if (!setup.pass(.5)) return; addDesire(-75); addStress(-6); setup.say('You lock the door and take your time. It\'s nobody\'s business but yours.'); v.pendMoment = 'alone'; });
   o += '<h2>Keep things here</h2>\n' + `Cash box: ${cashText(h.cash)}. Nobody can rob you of what you leave here.\n`;
   if (v.money >= 1) o += go('Put all your cash away', () => { const n = v.money; setup.earn(-n); if (!god()) h.cash = Math.round((h.cash + n) * 100) / 100; });
   if (v.money > 20) o += go('Put away all but $20', () => { const n = Math.round((v.money - 20) * 100) / 100; setup.earn(-n); if (!god()) h.cash = Math.round((h.cash + n) * 100) / 100; });
@@ -2456,9 +2507,9 @@ PASSAGES.Lender = () => {
   }
   return o + back();
 };
-const EXTRA_DOORS = { flats1: () => [['Landlord', 'Building office'], ...(State.variables.home && !State.variables.home.locked ? [['Room', 'Your room']] : [])], lantern1: () => [['Lender', 'Crane\'s table'], ['Parlor', 'Tattoo parlor']] };
+const EXTRA_DOORS = { flats1: () => [['Landlord', 'Building office'], ...(State.variables.home && !State.variables.home.locked ? [['Room', 'Your room']] : [])], old1: () => [['Clinic', 'Walk-in clinic']], lantern1: () => [['Club', 'Marigold House'], ['Lender', 'Crane\'s table'], ['Parlor', 'Tattoo parlor']] };
 const extraDoors = id => (EXTRA_DOORS[id]?.() || []).map(([p, n]) => link(n, p, () => setup.walk()) + '\n').join('');
-function lifeLine() { const v = State.variables, h = v.home; return [h && (h.locked ? 'Locked out' : h.owed ? `Rent owed ${cashText(h.owed)}` : `Rent due ${days(h.dueAt - v.minutes)}`), v.loan && `You owe Crane ${cashText(v.loan.owed)}`, crimeLine()]; }
+function lifeLine() { const v = State.variables, h = v.home; return [h && (h.locked ? 'Locked out' : h.owed ? `Rent owed ${cashText(h.owed)}` : `Rent due ${days(h.dueAt - v.minutes)}`), v.loan && `You owe Crane ${cashText(v.loan.owed)}`, crimeLine(), nightLine()]; }
 
 
 /* =====================================================================
@@ -2528,14 +2579,14 @@ function skinScore(k) {
 }
 
 /* ---------- getting dressed ---------- */
-function wearItem(id) {
+let wearItem = id => {
   const v = State.variables, x = all.items[id]; if (!x?.slot || !carrying(id)) return;
   const on = { ...wear() }, off = s => { if (on[s] && all.items[on[s]]) giveItem(on[s], 1); delete on[s]; };
   giveItem(id, -1); off(x.slot); if (x.slot === 'upper' && x.full) off('lower'); if (x.slot === 'lower' && all.items[on.upper]?.full) off('upper');
   on[x.slot] = id; v.wear = on;
-}
-const canTakeOff = slot => place === 'Room' || ['hat', 'glasses', 'outer', 'legs', 'shoes'].includes(slot);
-function takeOff(slot) { if (!canTakeOff(slot)) return; const v = State.variables, on = { ...wear() }; if (all.items[on[slot]]) giveItem(on[slot], 1); delete on[slot]; v.wear = on; }
+};
+const canTakeOff = slot => !(slot === 'genitals' && holder()) && (place === 'Room' || (slot === 'genitals' && lockItem()) || ['hat', 'glasses', 'outer', 'legs', 'shoes'].includes(slot));
+let takeOff = slot => { if (!canTakeOff(slot)) return; const v = State.variables, on = { ...wear() }; if (all.items[on[slot]]) giveItem(on[slot], 1); delete on[slot]; v.wear = on; };
 /* Nobody walks out undressed: put on whatever is at hand before going outside. */
 function getDressed() {
   const v = State.variables;
@@ -2682,11 +2733,11 @@ function showPerson(p) {
   if (n.dating) {
     if (!done('date')) o += v.money >= 8 || god() ? go('Spend the evening together ($8, 2 hr)', () => { setup.earn(-8); setNpc(p.id, { date: day }); if (!setup.pass(2)) return; like(p.id, 5); addStress(-16); addDesire(8); setNpc(p.id, { seen: v.minutes }); setup.say(`You walk, and eat something hot out of paper, and neither of you wants to be the one to say it's late.`); }) : 'An evening out would cost $8.\n';
     if (!done('night') && (setup.hourOfDay() >= 18 || setup.hourOfDay() < 5 || god())) o += go(`Go home together (until morning)`, () => {
-      setNpc(p.id, { night: day }); v.withWho = p.id; if (!setup.pass(8, true)) return; setup.add('energy', 90); v.hygiene = Math.max(v.hygiene, 80); like(p.id, 6); addStress(-20); addDesire(-90); setNpc(p.id, { seen: v.minutes });
-      setup.say(`${v.home && !v.home.locked ? 'Your door closes behind you both' : `${They} ${p.pro === 'they' ? 'have' : 'has'} a key and a narrow bed`}, and the rest belongs to the two of you. In the morning there's a second cup already poured.`); v.pendMoment = 'together'; v.talkBack = v.home && !v.home.locked ? 'Room' : 'Street'; if (v.talkBack === 'Room') v.area = 'flats1'; });
+      setNpc(p.id, { night: day }); v.withWho = p.id; if (!setup.pass(8, true)) return; setup.add('energy', 90); v.hygiene = Math.max(v.hygiene, 80); like(p.id, 6); addStress(-20); const free = holder()?.id === p.id || (lockItem() && v.lock.key === 'me'), kept = free && holder(); if (free) v.freed = 1; addDesire(-90); delete v.freed; setNpc(p.id, { seen: v.minutes });
+      setup.say(`${v.home && !v.home.locked ? 'Your door closes behind you both' : `${They} ${p.pro === 'they' ? 'have' : 'has'} a key and a narrow bed`}, and the rest belongs to the two of you. In the morning there's a second cup already poured.`); if (kept) setup.say(`The key comes off its chain for the night, and goes back on it in the morning.`); v.pendMoment = kept ? 'unlocked' : 'together'; v.talkBack = v.home && !v.home.locked ? 'Room' : 'Street'; if (v.talkBack === 'Room') v.area = 'flats1'; });
     o += v.ending === p.id ? go('Yes, end it', () => { delete v.ending; setNpc(p.id, { dating: false }); like(p.id, -25); addStress(12); setup.say(`${They} ${p.pro === 'they' ? 'nod' : 'nods'} for a while. "All right," ${they} ${p.pro === 'they' ? 'say' : 'says'}.`); }) : link('End things', here, () => { v.ending = p.id; }) + '\n';
   }
-  o += rookDeals(p, go);
+  o += rookDeals(p, go) + keyTalk(p, go) + workTalk(p, go);
   if (feel >= 30 && n.favor !== Math.floor(day / 7) && v.hunger < 60) o += go(`Ask for a meal`, () => { setNpc(p.id, { favor: Math.floor(day / 7) }); setup.add('hunger', 45); setup.add('thirst', 15); like(p.id, -2); setup.say(`${They} ${p.pro === 'they' ? 'don\'t' : 'doesn\'t'} make you ask twice.`); });
   return o + link('Leave', back, () => { delete v.justMet; delete v.ending; v.giving = false; });
 }
@@ -2888,6 +2939,153 @@ const crimeLine = () => { const h = heatIn(areaNow()); return h >= 15 ? `Police:
 
 
 /* =====================================================================
+   MARIGOLD HOUSE: dancing, stripping, sex work, chastity, and the clinic.
+   Everyone is a consenting adult, the player can always say no or stop, and nothing here is explicit: scenes fade out, or play what the player wrote for that moment.
+   v.show = a set on stage   v.client = the person asking   v.trade = { price, tonight, day, regular }   v.lock = { key: 'me' or a person's id, since, until }
+   v.noTrade / v.noLock turn sex work or chastity off for this run.
+   ===================================================================== */
+const NIGHT = { clubCut: .3, houseCut: .35, base: 17, perNight: 3, rounds: 6, prices: { low: ['Low', .75, 1], fair: ['Fair', 1, .78], high: ['High', 1.45, .5] }, ill: .05, checkup: 20 };
+const tradeOn = () => !State.variables.noTrade, lockOn = () => !State.variables.noLock;
+const trade = () => { const v = State.variables, t = v.trade || {}; return t.day === setup.day() || (t.day === setup.day() - 1 && setup.hourOfDay() < 6) ? t : { ...t, tonight: 0, day: setup.day() }; };
+const setTrade = o => { State.variables.trade = { ...trade(), ...o }; };
+
+/* ---------- chastity ---------- */
+const lockItem = () => { const x = worn('genitals'); return x?.locks && State.variables.lock ? x : null; };
+const holder = () => { const k = lockItem() && State.variables.lock.key; return k && k !== 'me' ? all.people[k] : null; };
+const unlock = () => { const v = State.variables; delete v.lock; const on = { ...wear() }; if (all.items[on.genitals]?.locks) { giveItem(on.genitals, 1); delete on.genitals; v.wear = on; } };
+{
+  const wearBase = wearItem, offBase = takeOff, desireBase = addDesire, learnBase = learn, pass = setup.pass;
+  wearItem = id => { const v = State.variables, x = all.items[id]; if (x?.slot === 'genitals' && lockItem() && holder()) return; if (x?.locks && !lockOn()) return; wearBase(id); if (x?.slot !== 'genitals') return; if (x.locks && wearing(id)) { v.lock = { key: 'me', since: v.minutes, until: 0 }; setup.say('It closes with a small, definite click. The key is warm in your hand.'); } else delete v.lock; };
+  takeOff = slot => { if (slot === 'genitals' && holder()) return; offBase(slot); if (slot === 'genitals' && !worn('genitals')) delete State.variables.lock; };
+  addDesire = n => desireBase(lockItem() ? (n > 0 ? n * 1.7 : State.variables.freed ? n : n * .2) : n);
+  learn = (k, n) => learnBase(k, lockItem() && desire() > 25 ? n * 1.2 : n);                  // nothing to do with it but concentrate
+  setup.pass = (h, asleep) => {
+    const v = State.variables, day = setup.day(), ok = pass(h, asleep), p = holder();
+    if (p && setup.day() > day) { if (npc(p.id).dating) like(p.id, 1); }
+    if (v.lock && v.lock.key !== 'me' && (!p || !npc(p.id).dating)) { v.lock.key = 'me'; if (lockItem()) setup.say('An envelope finds you, with a small key in it and no note.'); }
+    if (v.ill && !god()) { setup.add('energy', -h * .8); }
+    return ok;
+  };
+}
+/* What a partner can do about the key. They always hand it back if asked. */
+function keyTalk(p, go) {
+  const v = State.variables; if (!lockOn() || !lockItem()) return ''; const [, they, , their] = called(p), They = they[0].toUpperCase() + they.slice(1), s = p.pro === 'they' ? '' : 's';
+  if (v.lock.key === 'me') return npc(p.id).dating ? [[0, 'until you ask for it back'], [3, 'for three days'], [7, 'for a week']].map(([d, t]) => go(`Give ${PRONOUNS[p.pro][2]} the key ${t}`, () => { v.lock = { ...v.lock, key: p.id, until: d ? v.minutes + d * 1440 : 0 }; like(p.id, 8); addDesire(8); setup.say(`${They} look${s} at the key, and then at you. "You're sure?" You are. It goes on the chain around ${their} neck.`); v.pendMoment = 'locked'; })).join('') : '';
+  if (v.lock.key !== p.id) return '';
+  const left = v.lock.until - v.minutes, early = left > 0;
+  if (v.askKey === p.id) return go('Say you mean it', () => { delete v.askKey; v.lock.key = 'me'; v.lock.until = 0; setup.say(`"Of course," ${they} say${s} at once, and the key's in your palm. "Always. You only ever have to ask."`); v.pendMoment = 'askkey'; }) + go('Say you can wait', () => { delete v.askKey; like(p.id, 4); addDesire(6); setup.say(`${They} smile${s}, and tuck${s} the key back under ${their} collar.`); });
+  return (early ? `${They} ha${p.pro === 'they' ? 've' : 's'} your key. The date you picked is ${days(left)}.\n` : `${They} ha${p.pro === 'they' ? 've' : 's'} your key.\n`)
+    + go('Ask for the key', () => { if (early) { v.askKey = p.id; setup.say(`"There's still time on this one," ${they} say${s}, turning it over between two fingers. "Do you want it now? Really? It's yours if you do."`); } else { v.lock.key = 'me'; v.lock.until = 0; setup.say(`${They} hold${s} it out by the chain, and make${s} you reach a little.`); v.pendMoment = 'askkey'; } })
+    + (npc(p.id).tease === setup.day() ? '' : go('Let them tease you about it', () => { setNpc(p.id, { tease: setup.day() }); like(p.id, 4); addDesire(14); addStress(-4); setup.say(`${They} jingle${s} it, once, in the middle of a sentence about something else entirely.`); }));
+}
+const lockNote = () => { const v = State.variables; if (!lockItem()) return ''; const p = holder(); return `<div class="ev"><strong>Locked</strong><span class="soft">${p ? `${esc(p.name)} has the key.${v.lock.until > v.minutes ? ` Until ${days(v.lock.until - v.minutes)}.` : ''} Ask for it any time.` : 'You have the key.'} Arousal builds faster, and skills grow faster.</span>${p && carrying('picks1') && place !== 'Fight' ? '<button data-picklock>Pick the lock</button>' : ''}</div>`; };
+function pickLock() { const v = State.variables, p = holder(); if (!p || !carrying('picks1')) return; if (random(1, 100) <= helped({ risk: 55, trait: 'handy' })) setup.say('The pick slips. You take a moment.'); else { like(p.id, -5); v.lock.key = 'me'; setup.say('It gives. You\'ll have to explain that.'); } learn('handy', 1); }
+
+/* ---------- dancing on stage ---------- */
+const SHOW_ORDER = ['hat', 'glasses', 'outer', 'shoes', 'legs', 'upper', 'lower', 'underupper', 'underlower'], LIMITS = { under: ['Stop at underwear', 7], top: ['Stop at the last layer', 8], all: ['No limit', 9] };
+const nextOff = () => { const v = State.variables, last = LIMITS[v.showLimit || 'under'][1]; return SHOW_ORDER.slice(0, last).find(s => worn(s) && !v.show.off.includes(s)); };
+function beat(text, crowd, energy) {
+  const v = State.variables, s = v.show; s.crowd = Math.round(limit(s.crowd + crowd)); setup.add('energy', energy); s.round++; setup.say(text);
+  if (s.round < NIGHT.rounds) return;
+  const busy = weekday() > 3 && weekday() < 6 ? 1.25 : 1, tips = Math.round(s.crowd * (.1 + skill('dance') / 260 + (looks() + allure()) / 420) * busy), cut = Math.round(tips * NIGHT.clubCut);
+  delete v.show; v.danced = setup.day(); if (!setup.pass(1)) { place = 'Club'; return; } setup.earn(tips - cut); learn('dance', 2 + s.crowd / 40); train(.5); addStress(s.crowd > 60 ? -6 : 3); addRep(1);
+  setup.say(`${s.crowd > 75 ? 'They\'re on their feet.' : s.crowd > 45 ? 'It\'s a good, warm sort of clapping.' : 'Somebody claps. Somebody else joins in, to be kind.'} ${cashText(tips)} on the boards, ${cashText(cut)} to the house.`);
+  for (const p of partners()) hearsay(p, 5); v.pendMoment = 'stage'; place = 'Club';
+}
+PASSAGES.Stage = () => {
+  const v = State.variables, s = v.show; if (!s) return link('Go on', 'Club', () => { place = 'Club'; });
+  const go = (label, f) => link(label, 'Stage', f) + '\n', ok = r => god() || random(1, 100) > helped({ risk: r, trait: 'dance' }), d = skill('dance') / 100, off = nextOff();
+  let o = `<div class="bars wide duel"><section><div><span>The room</span><span>${s.crowd < 25 ? 'Talking over you' : s.crowd < 50 ? 'Starting to look up' : s.crowd < 75 ? 'Yours' : 'Holding its breath'}</span></div><i><b style="width:${s.crowd}%"></b></i></section></div>\n<div class="intent">${['The lights come down to one.', 'The drummer finds you.', 'Halfway. You can feel the floor through your feet.', 'Somebody at the back stops talking.', 'One more chorus.', 'Last bars.'][s.round]}</div>\n`;
+  o += go('Take it slow', () => { const again = s.last === 'slow'; s.last = 'slow'; beat(again ? 'You\'ve done this bit. They\'ve noticed.' : 'You let them wait for it.', again ? 3 : 6 + d * 9, -2); });
+  o += go('Spin on the pole (dancing helps)', () => { s.last = 'spin'; ok(52) ? beat('The whole room goes round, and you\'re the only thing holding still.', 15 + d * 10, -5) : beat('Your grip goes. You make it look like a choice, almost.', -8, -6); });
+  if (!s.eyes || s.eyes < 2) o += go('Pick one face and dance for them (charm helps)', () => { s.last = 'eyes'; s.eyes = (s.eyes || 0) + 1; beat('They forget they\'re holding a drink.', (s.eyes > 1 ? 5 : 11) + skill('charm') * .08, -2); });
+  if (off) o += go(`Lose a layer: ${worn(off).name.toLowerCase()}`, () => { s.off.push(off); s.last = 'off'; const x = all.items[wear()[off]]; beat(`${x.name}: you take your time about it, and it lands somewhere past the lights.`, 4 + Math.max(0, x.allure || 0) * .4 + s.off.length + d * 9, -2); });
+  else o += 'That\'s as far as you said you\'d go tonight.\n';
+  o += go('Catch your breath', () => { s.last = 'rest'; beat('You lean, and let the music do some of it.', -3, 5); });
+  return o + link('Walk off', 'Club', () => { delete v.show; v.danced = setup.day(); setup.say('You take a bow you haven\'t earned, and go. Nobody minds. It\'s your set.'); place = 'Club'; });
+};
+
+/* ---------- clients ---------- */
+const CLIENTS = [
+  ['A tired man in a good coat, who asks if you\'re cold before he asks anything else.', .15, 1], ['A woman with paint on her hands and exact change.', .1, 1], ['A sailor with one night ashore, grinning at everything.', .25, 1.1], ['Somebody in a wedding suit, without a wedding.', .3, 1.2],
+  ['A broad woman from the docks, who says she mostly wants the company.', .08, .9], ['A man who looks over his shoulder before he looks at you.', .5, 1.3], ['Two rings, no wallet in sight, and a very smooth voice.', .55, 1.4], ['A quiet person with a book under one arm, who can\'t quite meet your eye.', .08, 1],
+  ['A loud one, with three friends watching from across the street.', .45, 1.15], ['An older man with a cane, who calls you by the wrong name and then apologizes.', .06, 1]
+];
+const canWork = () => tradeOn() && !lockItem() && !State.variables.ill;
+function newClient(house) {
+  const v = State.variables, t = trade(), [text, risk, rich] = CLIENTS[random(0, CLIENTS.length - 1)], price = NIGHT.prices[t.price || 'fair'], back = !!(t.regular && random(1, 100) <= 25);
+  const trouble = !back && random(1, 1000) <= risk * (house ? 350 : 620), kind = !trouble ? 'fine' : house ? 'rude' : random(1, 100) <= 25 + heatIn('lantern1') * .4 ? 'police' : random(0, 1) ? 'thief' : 'unpaid';
+  v.client = { text: back ? 'It\'s the one who asked for you by name last time. They\'ve brought you a coffee.' : text, house, kind, back, pay: Math.max(8, Math.round(NIGHT.base * (.6 + looks() / 150 + allure() / 200 + skill('charm') / 220) * price[1] * rich * (back ? 1.25 : 1))), hunch: trouble && random(1, 100) <= 30 + skill('smarts') * .65 };
+  place = 'Client';
+}
+/* Being seen, or not telling somebody who'd want to know. */
+function hearsay(p, chance) { if (npc(p.id).knows_ || random(1, 100) > chance) return; if (p.jealous) { like(p.id, -14); setup.say(`${p.name} has heard where you've been working. From somebody else.`); } else like(p.id, -3); setNpc(p.id, { heard: 1 }); }
+PASSAGES.Client = () => {
+  const v = State.variables, c = v.client, home = c?.house ? 'Club' : 'Row'; if (!c) return link('Go on', 'Street', () => { place = 'Street'; });
+  const go = (label, f) => link(label, 'Client', f) + '\n', done = text => { delete v.client; if (text) setup.say(text); place = home; };
+  if (c.stage === 'unpaid') return 'Afterwards, they pat their pockets and make a face. "I\'ll get you next time."\n'
+    + go('Hold your ground (charm helps)', () => { if (random(1, 100) > helped({ risk: 60, trait: 'charm' })) { setup.earn(c.pay); learn('charm', 1.5); done(`You don't raise your voice. You just don't move. ${cashText(c.pay)} turns up after all.`); } else { addStress(8); done('They\'re gone before you\'ve finished the sentence.'); } }) + go('Make it a fight', () => { delete v.client; v.pend = 'drunk1'; place = 'Street'; }) + go('Let it go', () => { addStress(6); done('You write down what they looked like, for the others.'); });
+  let o = `${esc(c.text)}\n"${cashText(c.pay)}?"\n` + (c.hunch ? 'Something about this one is wrong. You couldn\'t say what.\n' : '');
+  o += go(`Say yes (1 hr, ${cashText(c.pay)}${c.house ? `, ${cashText(Math.round(c.pay * NIGHT.houseCut))} to the house` : ''})`, () => {
+    const safe = carrying('condom1'); setTrade({ tonight: (trade().tonight || 0) + 1, ever: 1 });
+    if (c.kind === 'police') { delete v.client; setup.say('A badge, held low. "Sorry," they say, and might mean it.'); return caught('patrol', 2); }
+    if (c.kind === 'thief') { delete v.client; setup.say('Around the corner, the voice changes. It was never about that.'); v.pend = 'mugger1'; place = 'Street'; return; }
+    if (c.kind === 'rude') { addStress(5); setTrade({ tonight: trade().tonight - 1 }); return done('One wrong word, and there\'s a very large man in the doorway, being polite. The client leaves. You don\'t have to say a thing.'); }
+    if (!setup.pass(1)) return; if (safe) giveItem('condom1', -1); setup.add('energy', -6); setup.add('hygiene', -14); addStress(Math.max(2, 9 - skill('charm') / 20 - (c.back ? 4 : 0))); addDesire(-12); learn('charm', 1); if (!c.house) addHeat(5);
+    if (!safe && !god() && random(1, 1000) <= NIGHT.ill * 1000 * (c.house ? .4 : 1)) v.illAt = v.minutes + 2880;
+    for (const p of partners()) hearsay(p, 8);
+    if (c.kind === 'unpaid') { c.stage = 'unpaid'; return; }
+    setup.earn(c.pay - (c.house ? Math.round(c.pay * NIGHT.houseCut) : 0)); if (!c.back && random(1, 100) <= 14 + skill('charm') * .2) { setTrade({ regular: 1 }); setup.say('At the door, they ask your name, and when you\'ll be around.'); }
+    done('The door closes, and an hour goes by that belongs to nobody but the two of you. You count the money twice, out of habit.'); v.pendMoment = 'client';
+  });
+  if (!c.back) o += go('Ask for the money first (street smarts helps)', () => { learn('smarts', 1); if (c.kind === 'unpaid' || c.kind === 'thief') return done('The smile goes. So do they. That tells you what you needed to know.'); if (random(1, 100) <= helped({ risk: 35, trait: 'smarts' })) return done('They don\'t like being asked, and wander off to somebody who won\'t.'); c.pay = Math.round(c.pay * 1.1); c.kind = c.kind === 'fine' ? 'fine' : c.kind; setup.say(`They count it into your hand, and round it up to ${cashText(c.pay)}.`); });
+  return o + go('Say no', () => { learn('smarts', c.kind === 'fine' ? .2 : 1.2); done(c.kind === 'fine' ? '"No problem," they say, and tip their hat.' : 'You say no, and watch the face that was underneath the smile.'); });
+};
+const priceRow = dest => 'Your price: ' + NIGHT.prices[trade().price || 'fair'][0].toLowerCase() + '.\n' + '<div class="moves">' + Object.keys(NIGHT.prices).map(k => link(NIGHT.prices[k][0], dest, () => setTrade({ price: k }), k === (trade().price || 'fair') ? 'main' : '')).join('') + '</div>\n';
+const whyNot = () => { const v = State.variables; return v.ill ? 'You don\'t feel right. The clinic in Old Town is open in the daytime.' : lockItem() ? 'Not while you\'re locked.' : ''; };
+/* Waits for somebody. A higher price means a longer wait. */
+function wait4(house) { const v = State.variables; if (!setup.pass(house ? .25 : .4)) return; if (random(1, 100) <= 100 * NIGHT.prices[trade().price || 'fair'][2] || god()) newClient(house); else { place = house ? 'Club' : 'Row'; setup.say(house ? 'You finish a drink and half a conversation.' : 'Headlights, footsteps, nobody.'); } }
+PASSAGES.Row = () => {
+  const v = State.variables, t = trade(), go = (label, f) => link(label, 'Row', f) + '\n', leave = link('Go back to the street', 'Street', () => { place = 'Street'; });
+  if (!isTime('late') && !god()) return 'The row is asleep. It\'s just a street in the daytime.\n' + leave;
+  let o = `Under the lanterns, everyone has their own few feet of wall. A woman in a green coat nods you toward an empty stretch. "Stay in the light, love."\nThe police here are ${heatWord(heatIn('lantern1'))}.\n`; const no = whyNot();
+  if (no) return o + no + '\n' + leave; if (t.tonight >= NIGHT.perNight && !god()) return o + 'That\'s enough for one night.\n' + leave;
+  return o + priceRow('Row') + go('Wait for somebody', () => wait4(false)) + leave;
+};
+PASSAGES.Club = () => {
+  const v = State.variables, c = v.club || {}, out = link('Back to the street', 'Street', () => setup.walk()), go = (label, dest, f) => link(label, dest, f) + '\n';
+  if (!isTime('late') && !god()) return 'Marigold House is shut, with one window open upstairs and somebody singing scales. It opens at 6 PM.\n' + out;
+  let o = 'Marigold House has yellow lamps, a small stage, a good piano, and a sign by the stairs: Everyone here can say no. Adults only, and the door checks.\n';
+  o += v.money >= 5 || god() ? go('Buy a drink and watch the show ($5, 1 hr)', 'Club', () => { setup.earn(-5); if (!setup.pass(1)) return; addStress(-8); addDesire(8); setup.add('thirst', 12); learn('dance', .5); setup.say('The dancer on stage makes a very difficult thing look like a passing thought. You watch her feet.'); }) : '';
+  if (!c.in) return o + (v.hygiene >= 50 || god() ? go('Ask about work', 'Club', () => { v.club = { in: 1 }; like('odette1', 2); setup.say('Odette walks once around you, like a tailor. "Dancers keep seventy cents of the dollar. Upstairs, sixty-five, if you want upstairs, and nobody here will ever ask you twice. You set your own rules. If you change your mind halfway through a sentence, that\'s the end of the sentence."'); }) : 'You\'d want to be cleaner before you asked about work here.\n') + out;
+  o += '<h2>The stage</h2>\n' + ({ under: 'Tonight you\'ll stop at your underwear.\n', top: 'Tonight you\'ll keep one last layer on.\n', all: 'Tonight you haven\'t set a limit. You can still walk off any time.\n' })[v.showLimit || 'under'] + '<div class="moves">' + Object.keys(LIMITS).map(k => link(LIMITS[k][0], 'Club', () => { v.showLimit = k; }, k === (v.showLimit || 'under') ? 'main' : '')).join('') + '</div>\n';
+  o += v.danced === setup.day() && !god() ? 'You\'ve done your set tonight.\n' : v.energy < 25 && !god() ? 'You\'re too tired to dance.\n' : go('Do a set (1 hr)', 'Stage', () => { v.show = { round: 0, crowd: Math.round(limit(4 + looks() * .12 + allure() * .1 + skill('dance') * .1, 0, 40)), off: [] }; setup.say('"Next up," says Odette into the microphone, and then something kind about you that isn\'t quite true.'); });
+  o += v.rehearsed === setup.day() && !god() ? '' : go('Rehearse with the others (1 hr)', 'Club', () => { v.rehearsed = setup.day(); setup.add('energy', -8); if (!setup.pass(1)) return; learn('dance', 3); train(.7); addStress(-3); setup.say('"Again," says the woman with the grey plait. "From the hip. No, that\'s your knee."'); });
+  if (tradeOn()) { const no = whyNot(); o += '<h2>Upstairs</h2>\n' + (no ? no + '\n' : trade().tonight >= NIGHT.perNight && !god() ? 'Odette shakes her head. "Three\'s plenty. Go home."\n' : priceRow('Club') + go('Sit at the bar and see who asks', 'Club', () => { wait4(true); v.goTo = place; })); }
+  return o + out;
+};
+
+/* ---------- the clinic ---------- */
+PASSAGES.Clinic = () => {
+  const v = State.variables, go = (label, f) => link(label, 'Clinic', f) + '\n', out = link('Back to the street', 'Street', () => setup.walk()), free = weekday() === 0;
+  if (!isTime('day') && !god()) return 'The walk-in clinic is shut. It\'s open 8 AM to 6 PM.\n' + out;
+  let o = `Plastic chairs, a fish tank, a nurse called Imre who has seen everything and says so.${free ? ' Mondays are free.' : ''}\n`; const cost = free ? 0 : NIGHT.checkup;
+  if (v.money >= cost) o += go(`Get a checkup (${cost ? '$' + cost : 'free'}, 1 hr)`, () => { setup.earn(-cost); if (!setup.pass(1)) return; const was = v.ill || v.illAt; delete v.ill; delete v.illAt; addStress(-5); setup.say(was ? '"Common, boring, and curable," says Imre, writing it down. "You came in. That\'s the whole trick. Take all of these, even once you feel fine."' : '"All clear," says Imre. "See you in a month. I mean that."'); });
+  if (hurt() >= 5) o += v.money >= 15 || free ? go(`Get patched up (${free ? 'free' : '$15'})`, () => { setup.earn(free ? 0 : -15); v.hurt = Math.max(0, hurt() - 40); setup.pass(.5); setup.say('Six stitches and a lecture.'); }) : 'Getting patched up costs $15, or nothing on Mondays.\n';
+  if (!carrying('condom1')) o += go('Take a handful from the bowl', () => { giveItem('condom1', 5); setup.say('"That\'s what the bowl\'s for," says Imre.'); });
+  if (lockItem()) o += go('Ask them to cut a lock off', () => { unlock(); setup.pass(.25); setup.say('Imre goes and gets the small bolt cutters without being told which size. "Tuesday," he says. "It\'s always a Tuesday."'); });
+  return o + out;
+};
+{ const pass = setup.pass; setup.pass = (h, asleep) => { const ok = pass(h, asleep), v = State.variables; if (v.illAt && v.minutes > v.illAt) { delete v.illAt; v.ill = 1; setup.say('You don\'t feel right. It might be worth seeing the clinic in Old Town.'); } return ok; }; }
+/* Things to say to a partner about all this. */
+function workTalk(p, go) {
+  const v = State.variables, n = npc(p.id); if (!n.dating || n.knows_ || !(v.trade?.ever || v.danced)) return ''; const [, they] = called(p), s = p.pro === 'they' ? '' : 's';
+  return go('Tell them how you\'ve been making money', () => { const ok = !p.jealous || random(1, 100) <= 45 + skill('charm') * .4 + liking(p.id) * .2; setNpc(p.id, { knows_: 1 }); if (ok) { like(p.id, n.heard ? 3 : 7); addStress(-8); setup.say(`${they[0].toUpperCase() + they.slice(1)} listen${s} all the way to the end. "Are you safe?" ${they} ask${s}. It's the only question.`); } else { like(p.id, -12); addStress(4); setup.say(`It's quiet for a bit. "Thank you for telling me," ${they} say${s}. "I need a day or two with it."`); } });
+}
+const nightLine = () => State.variables.ill ? 'Not feeling right' : '';
+
+
+/* =====================================================================
    DEV MODE: change anything and force any encounter. It edits the real run.
    ===================================================================== */
 let devOpen = {};
@@ -2895,7 +3093,7 @@ let devOpen = {};
 function devDo(f, leave) {
   State.variables = JSON.parse(JSON.stringify(saved.vars)); place = saved.place;
   const v = State.variables; v.msg = '';
-  if (leave || place === 'Collapse' || place === 'Start') { for (const k of ['fight', 'tale', 'pend', 'pendStory', 'pendMoment', 'afterFight', 'caught', 'arrest', 'jail', 'job']) delete v[k]; v.collapsed = ''; if (!placeOk(place) || ['Collapse', 'Start', 'Fight', 'Event', 'Story', 'Map', 'Create', 'Crime', 'Lift', 'House', 'Caught', 'Station', 'Jail'].includes(place) || personAt(place)) place = streetOf(areaNow()); }
+  if (leave || place === 'Collapse' || place === 'Start') { for (const k of ['fight', 'tale', 'pend', 'pendStory', 'pendMoment', 'afterFight', 'caught', 'arrest', 'jail', 'job', 'show', 'client', 'goTo']) delete v[k]; v.collapsed = ''; if (!placeOk(place) || ['Collapse', 'Start', 'Fight', 'Event', 'Story', 'Map', 'Create', 'Crime', 'Lift', 'House', 'Caught', 'Station', 'Jail', 'Stage', 'Row', 'Client'].includes(place) || personAt(place)) place = streetOf(areaNow()); }
   f(v); render();
 }
 const devGo = f => { devDo(f, true); show('game'); };
@@ -2904,7 +3102,7 @@ function drawDev() {
   const v = State.variables, box = (id, title, body) => `<details data-box="${id}"${devOpen[id] ? ' open' : ''}><summary>${title}</summary>${body}</details>`;
   const slide = (key, name, n, lo = 0, hi = 100) => `<label for="d-${key}">${esc(name)}: <output id="do-${key}">${Math.round(n)}</output></label><input type="range" id="d-${key}" data-dev="${key}" min="${lo}" max="${hi}" value="${Math.round(n)}">`;
   const choose = (id, list, label) => `<label for="${id}">${label}</label><select id="${id}">${opts(list, $(id)?.value)}</select>`, act = (k, t) => `<button data-act="${k}">${t}</button>`;
-  const where = { ...Object.fromEntries(areasOn().map(a => [streetOf(a.id), a.name + ', on the street'])), ...Object.fromEntries(byName('places').map(p => ['place:' + p.id, p.name])), Market: 'Corner market', Laundromat: 'Laundromat', 'Soup Kitchen': 'Soup kitchen', 'Labor Hall': 'Labor hall', Hostel: 'Hostel', Landlord: 'Building office', Lender: 'Crane\'s table', Parlor: 'Tattoo parlor', ...(v.home && !v.home.locked ? { Room: 'Your room' } : {}) };
+  const where = { ...Object.fromEntries(areasOn().map(a => [streetOf(a.id), a.name + ', on the street'])), ...Object.fromEntries(byName('places').map(p => ['place:' + p.id, p.name])), Market: 'Corner market', Laundromat: 'Laundromat', 'Soup Kitchen': 'Soup kitchen', 'Labor Hall': 'Labor hall', Hostel: 'Hostel', Landlord: 'Building office', Lender: 'Crane\'s table', Parlor: 'Tattoo parlor', Club: 'Marigold House', Clinic: 'Walk-in clinic', ...(v.home && !v.home.locked ? { Room: 'Your room' } : {}) };
   const scenes = Object.fromEntries(byName('stories').flatMap(s => s.scenes.map(x => [`${s.id}:${x.id}`, `${s.name}: ${x.name || x.id}`])));
   const memories = Object.fromEntries(Object.values(all.stories).flatMap(s => s.scenes.flatMap(x => x.choices.map(c => c.mark))).filter(Boolean).map(m => [m, (v.marks?.[m] ? 'On: ' : 'Off: ') + m]));
   $('dev').innerHTML = `<h1>Dev mode</h1><p class="soft">Changes your real run. Day ${setup.day()}, ${setup.clock()}, ${setup.cash()}.</p><button data-act="play" class="main">Back to the game</button><p id="dnote" role="status"></p>`
@@ -2917,6 +3115,7 @@ function drawDev() {
     + box('mem', 'Story memories', choose('dk', memories, 'Memory') + act('mark', 'Turn it on or off') + act('forget', 'Forget all stories and memories'))
     + box('life', 'Rent and debt', act('room', v.home ? 'Give up the room' : 'Give me the back room') + (v.home ? act('due', 'Make rent due now') + act('lock', v.home.locked ? 'Let me back in' : 'Lock me out') : '') + act('loan', v.loan ? 'Clear my debt to Crane' : 'Owe Crane $120, already late') + act('clinic', 'Collapse and wake at the clinic'))
     + box('crime', 'Crime and police', slide('heat', 'Police attention here', heatIn(areaNow())) + slide('rep', 'Street name', rep()) + act('stop', 'Get stopped by the police') + act('arrest', 'Get arrested') + act('jail', 'Go to jail for 3 days') + act('house', 'Start a break-in here') + act('loot', 'Give me one of each stolen thing') + act('wipe', 'Clear my record and all heat'))
+    + box('night', 'Marigold House and chastity', act('stage', 'Go on stage') + act('client', 'Meet a client on the street') + act('client2', 'Meet a client in the house') + act('lockme', lockItem() ? 'Unlock me' : 'Lock me') + choose('dl', names('people'), 'Who holds the key') + act('givekey', 'Give them the key') + act('ill', v.ill ? 'Cure me' : 'Make me ill') + act('again', 'Let me work and dance again tonight'))
     + box('skin', 'Tattoos and writing', choose('dp', PARTS, 'Where') + `<label for="dt">Words</label><input id="dt" maxlength="60" autocomplete="off">` + choose('dd', Object.fromEntries(Object.entries(DESIGNS).map(([k, d]) => [k, d[0]])), 'Tattoo design') + act('ink', 'Add the tattoo') + act('write', 'Write the words') + act('clean', 'Clear all skin'));
 }
 const note = t => { $('dnote').textContent = t; };
@@ -2932,11 +3131,12 @@ const DEV = {
   date: v => { const id = $('dn').value; setNpc(id, { dating: !npc(id).dating, seen: v.minutes }); if (npc(id).dating && liking(id) < 50) v.likes = { ...v.likes, [id]: 50 }; }, newday: v => { for (const id in v.npc || {}) setNpc(id, { chat: 0, gift: 0, flirt: 0, date: 0, night: 0, favor: -1 }); },
   loan: v => { if (v.loan) delete v.loan; else v.loan = { owed: 120, cap: 250, dueAt: v.minutes - 2880 }; },
   loot: () => { for (const id in all.items) if (all.items[id].hot) giveItem(id, 1); }, wipe: v => { v.heat = {}; v.record = 0; delete v.lastStop; },
+  lockme: v => { if (lockItem()) unlock(); else { v.noLock = false; giveItem('belt2', 1); wearItem('belt2'); } }, givekey: v => { if (!lockItem()) { v.noLock = false; giveItem('belt2', 1); wearItem('belt2'); } const id = $('dl').value; setNpc(id, { dating: true, seen: v.minutes }); v.likes = { ...v.likes, [id]: Math.max(60, liking(id)) }; v.lock.key = id; }, ill: v => { v.ill = v.ill ? 0 : 1; }, again: v => { delete v.danced; delete v.rehearsed; setTrade({ tonight: 0 }); },
   ink: () => addMark($('dp').value, 'tattoo', $('dt').value || 'words', $('dd').value), write: () => addMark($('dp').value, 'writing', $('dt').value || 'hello'), clean: v => { v.skin = []; }
 };
 /* These leave dev mode and drop you straight into the scene. */
 const DEV_GO = {
-  go: v => { const w = $('dw').value, a = customArea(w), p = customPlace(w); v.area = a ? a.id : p ? p.area : { Landlord: 'flats1', Room: 'flats1', Lender: 'lantern1', Parlor: 'lantern1' }[w] || 'home'; place = w; },
+  go: v => { const w = $('dw').value, a = customArea(w), p = customPlace(w); v.area = a ? a.id : p ? p.area : { Landlord: 'flats1', Room: 'flats1', Lender: 'lantern1', Parlor: 'lantern1', Club: 'lantern1', Clinic: 'old1' }[w] || 'home'; place = w; },
   event: v => { const e = all.events[$('de').value]; v.ev = { event: e, back: place }; place = 'Event'; },
   scene: v => { const [id, x] = $('ds').value.split(':'), s = all.stories[id]; if (!v.tales?.[id] || v.tales[id].done) setTale(id, { seen: {} }); enterScene(s, sceneOf(s, x), place); },
   fight: () => startFight(all.foes[$('df').value], place),
@@ -2947,6 +3147,7 @@ const DEV_GO = {
   me: v => { v.meBack = place; delete v.me; meDraft = null; place = 'Create'; },
   stop: () => caught('patrol', 1), arrest: () => arrest(2), jail: v => { v.jail = { left: 3, full: 3 }; place = 'Jail'; },
   house: v => { v.job = { area: areaNow(), name: 'A dark house', rich: 1, noise: 0, limit: 100, rooms: Object.keys(CRIME.rooms).slice(0, 4).map(k => ({ k, left: 2 })), inside: false, took: 0 }; place = 'House'; },
+  stage: v => { v.area = 'lantern1'; v.club = { in: 1 }; v.show = { round: 0, crowd: 25, off: [] }; place = 'Stage'; }, client: v => { v.area = 'lantern1'; newClient(false); }, client2: v => { v.area = 'lantern1'; v.club = { in: 1 }; newClient(true); },
   clinic: v => { v.collapsed = 'exhaustion'; place = 'Collapse'; }
 };
 $('dev').addEventListener('click', e => {
@@ -2973,7 +3174,7 @@ $('devbtn').addEventListener('click', () => { if (testing) return; show('dev'); 
 
 const SHOPS = {
   Market: ['24 hr market', '#d98b4a'], Laundromat: ['Laundromat', '#7fa9b5'], 'Soup Kitchen': ['Soup kitchen', '#c9a05c'],
-  'Labor Hall': ['Labor hall', '#a8a29a'], Hostel: ['Hostel', '#b56b6b'], Room: ['Varga Building', '#b3a08d'], Landlord: ['Building office', '#a8a29a'], Lender: ['The Lantern', '#b56b6b'], Parlor: ['Ink', '#8fae82'], Station: ['Police', '#7f93b5'], Jail: ['City jail', '#8d8a90'], House: ['', '#3b3547'], Collapse: ['Clinic', '#9db8ac']
+  'Labor Hall': ['Labor hall', '#a8a29a'], Hostel: ['Hostel', '#b56b6b'], Room: ['Varga Building', '#b3a08d'], Landlord: ['Building office', '#a8a29a'], Lender: ['The Lantern', '#b56b6b'], Parlor: ['Ink', '#8fae82'], Station: ['Police', '#7f93b5'], Jail: ['City jail', '#8d8a90'], House: ['', '#3b3547'], Club: ['Marigold House', '#c9a05c'], Stage: ['Marigold House', '#c9a05c'], Client: ['', '#6a4a52'], Clinic: ['Clinic', '#9db8ac'], Collapse: ['Clinic', '#9db8ac']
 };
 function drawScene() {
   const shop = signFor(place === 'Event' ? State.variables.ev.back : place === 'Story' ? State.variables.tale?.back : place), h = setup.hourOfDay(), day = h >= 7 && h < 18, edge = (h >= 5 && h < 7) || (h >= 18 && h < 20);
@@ -3053,10 +3254,11 @@ $('story').addEventListener('click', e => {
   if (testing && place === 'TestDone') return endTest();
   const onMap = place === 'Map', since = State.variables.minutes, was = place;
   run();
-  if (['Create', 'Crime', 'Lift', 'House', 'Caught', 'Station', 'Jail'].includes(was) && !testing) { /* the creator decides */ }
+  if (['Create', 'Crime', 'Lift', 'House', 'Caught', 'Station', 'Jail', 'Stage', 'Row', 'Client'].includes(was) && !testing) { /* the creator decides */ }
   else if (was === 'Fight') place = State.variables.fight ? 'Fight' : place;            // fights and stories decide where they go
   else if (was === 'Story') { /* already set */ }
   else place = testing ? 'TestDone' : dest;
+  if (State.variables.goTo) { if (!testing) place = State.variables.goTo; delete State.variables.goTo; }
   if (!testing) place = Config.navigation.override(place) || place;
   if (was === 'Collapse') State.variables.area = 'home';          // the clinic is in The Grates
   if (place === 'Street') place = streetOf(areaNow());
@@ -3068,7 +3270,7 @@ $('story').addEventListener('click', e => {
   if (foe && place !== 'Collapse') startFight(foe, place);
   else if (tale && !['Collapse', 'Story', 'Fight'].includes(place) && canBegin(tale)) startStory(tale, place);
   else if (moment && !testing && !['Collapse', 'Story', 'Fight'].includes(place) && playMoment(moment, place)) { /* the player's own scene */ }
-  else if (!testing && !['Event', 'Story', 'Fight', 'Collapse', 'Create', 'Start', 'Caught', 'Station', 'House'].includes(was) && !['Caught', 'Station', 'House'].includes(place) && State.variables.minutes !== since) {   // events only when time has passed
+  else if (!testing && !['Event', 'Story', 'Fight', 'Collapse', 'Create', 'Start', 'Caught', 'Station', 'House', 'Stage', 'Row', 'Client', 'Club'].includes(was) && !['Caught', 'Station', 'House', 'Stage', 'Row', 'Client', 'Club'].includes(place) && State.variables.minutes !== since) {   // events only when time has passed
     if (patrol(place)) { render(); return $('clock').scrollIntoView({ block: 'nearest' }); }
     const tell = storyFor(place), hit = tell ? null : pickEvent(place);
     if (tell) tell();
@@ -3077,7 +3279,7 @@ $('story').addEventListener('click', e => {
   }
   render(); if (!onMap || place !== 'Map') $('clock').scrollIntoView({ block: 'nearest' });
 });
-$('ylist').addEventListener('click', e => { if (e.target.closest('[data-editme]')) { State.variables.meBack = place; meDraft = null; place = 'Create'; return render(); } if (e.target.closest('[data-desire]')) { const v = State.variables; v.noDesire = !v.noDesire; render(); } const off = e.target.closest('[data-off]'); if (off) { takeOff(off.dataset.off); render(); } else if (e.target.closest('[data-write]')) { const t = str($('wtext').value, 60); if (t) { addMark($('wpart').value, 'writing', t); render(); } } });
+$('ylist').addEventListener('click', e => { if (e.target.closest('[data-editme]')) { State.variables.meBack = place; meDraft = null; place = 'Create'; return render(); } if (e.target.closest('[data-trade]')) { State.variables.noTrade = !State.variables.noTrade; return render(); } if (e.target.closest('[data-lockon]')) { const v = State.variables; v.noLock = !v.noLock; if (v.noLock) unlock(); return render(); } if (e.target.closest('[data-picklock]')) { pickLock(); return render(); } if (e.target.closest('[data-desire]')) { const v = State.variables; v.noDesire = !v.noDesire; render(); } const off = e.target.closest('[data-off]'); if (off) { takeOff(off.dataset.off); render(); } else if (e.target.closest('[data-write]')) { const t = str($('wtext').value, 60); if (t) { addMark($('wpart').value, 'writing', t); render(); } } });
 $('blist').addEventListener('click', e => {
   const w = e.target.closest('[data-wear]'); if (w) { wearItem(w.dataset.wear); return render(); }
   const b = e.target.closest('[data-use]'); if (!b) return;

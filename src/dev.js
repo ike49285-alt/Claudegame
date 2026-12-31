@@ -6,7 +6,7 @@ let devOpen = {};
 function devDo(f, leave) {
   State.variables = JSON.parse(JSON.stringify(saved.vars)); place = saved.place;
   const v = State.variables; v.msg = '';
-  if (leave || place === 'Collapse' || place === 'Start') { for (const k of ['fight', 'tale', 'pend', 'pendStory', 'pendMoment', 'afterFight', 'caught', 'arrest', 'jail', 'job']) delete v[k]; v.collapsed = ''; if (!placeOk(place) || ['Collapse', 'Start', 'Fight', 'Event', 'Story', 'Map', 'Create', 'Crime', 'Lift', 'House', 'Caught', 'Station', 'Jail'].includes(place) || personAt(place)) place = streetOf(areaNow()); }
+  if (leave || place === 'Collapse' || place === 'Start') { for (const k of ['fight', 'tale', 'pend', 'pendStory', 'pendMoment', 'afterFight', 'caught', 'arrest', 'jail', 'job', 'show', 'client', 'goTo']) delete v[k]; v.collapsed = ''; if (!placeOk(place) || ['Collapse', 'Start', 'Fight', 'Event', 'Story', 'Map', 'Create', 'Crime', 'Lift', 'House', 'Caught', 'Station', 'Jail', 'Stage', 'Row', 'Client'].includes(place) || personAt(place)) place = streetOf(areaNow()); }
   f(v); render();
 }
 const devGo = f => { devDo(f, true); show('game'); };
@@ -15,7 +15,7 @@ function drawDev() {
   const v = State.variables, box = (id, title, body) => `<details data-box="${id}"${devOpen[id] ? ' open' : ''}><summary>${title}</summary>${body}</details>`;
   const slide = (key, name, n, lo = 0, hi = 100) => `<label for="d-${key}">${esc(name)}: <output id="do-${key}">${Math.round(n)}</output></label><input type="range" id="d-${key}" data-dev="${key}" min="${lo}" max="${hi}" value="${Math.round(n)}">`;
   const choose = (id, list, label) => `<label for="${id}">${label}</label><select id="${id}">${opts(list, $(id)?.value)}</select>`, act = (k, t) => `<button data-act="${k}">${t}</button>`;
-  const where = { ...Object.fromEntries(areasOn().map(a => [streetOf(a.id), a.name + ', on the street'])), ...Object.fromEntries(byName('places').map(p => ['place:' + p.id, p.name])), Market: 'Corner market', Laundromat: 'Laundromat', 'Soup Kitchen': 'Soup kitchen', 'Labor Hall': 'Labor hall', Hostel: 'Hostel', Landlord: 'Building office', Lender: 'Crane\'s table', Parlor: 'Tattoo parlor', ...(v.home && !v.home.locked ? { Room: 'Your room' } : {}) };
+  const where = { ...Object.fromEntries(areasOn().map(a => [streetOf(a.id), a.name + ', on the street'])), ...Object.fromEntries(byName('places').map(p => ['place:' + p.id, p.name])), Market: 'Corner market', Laundromat: 'Laundromat', 'Soup Kitchen': 'Soup kitchen', 'Labor Hall': 'Labor hall', Hostel: 'Hostel', Landlord: 'Building office', Lender: 'Crane\'s table', Parlor: 'Tattoo parlor', Club: 'Marigold House', Clinic: 'Walk-in clinic', ...(v.home && !v.home.locked ? { Room: 'Your room' } : {}) };
   const scenes = Object.fromEntries(byName('stories').flatMap(s => s.scenes.map(x => [`${s.id}:${x.id}`, `${s.name}: ${x.name || x.id}`])));
   const memories = Object.fromEntries(Object.values(all.stories).flatMap(s => s.scenes.flatMap(x => x.choices.map(c => c.mark))).filter(Boolean).map(m => [m, (v.marks?.[m] ? 'On: ' : 'Off: ') + m]));
   $('dev').innerHTML = `<h1>Dev mode</h1><p class="soft">Changes your real run. Day ${setup.day()}, ${setup.clock()}, ${setup.cash()}.</p><button data-act="play" class="main">Back to the game</button><p id="dnote" role="status"></p>`
@@ -28,6 +28,7 @@ function drawDev() {
     + box('mem', 'Story memories', choose('dk', memories, 'Memory') + act('mark', 'Turn it on or off') + act('forget', 'Forget all stories and memories'))
     + box('life', 'Rent and debt', act('room', v.home ? 'Give up the room' : 'Give me the back room') + (v.home ? act('due', 'Make rent due now') + act('lock', v.home.locked ? 'Let me back in' : 'Lock me out') : '') + act('loan', v.loan ? 'Clear my debt to Crane' : 'Owe Crane $120, already late') + act('clinic', 'Collapse and wake at the clinic'))
     + box('crime', 'Crime and police', slide('heat', 'Police attention here', heatIn(areaNow())) + slide('rep', 'Street name', rep()) + act('stop', 'Get stopped by the police') + act('arrest', 'Get arrested') + act('jail', 'Go to jail for 3 days') + act('house', 'Start a break-in here') + act('loot', 'Give me one of each stolen thing') + act('wipe', 'Clear my record and all heat'))
+    + box('night', 'Marigold House and chastity', act('stage', 'Go on stage') + act('client', 'Meet a client on the street') + act('client2', 'Meet a client in the house') + act('lockme', lockItem() ? 'Unlock me' : 'Lock me') + choose('dl', names('people'), 'Who holds the key') + act('givekey', 'Give them the key') + act('ill', v.ill ? 'Cure me' : 'Make me ill') + act('again', 'Let me work and dance again tonight'))
     + box('skin', 'Tattoos and writing', choose('dp', PARTS, 'Where') + `<label for="dt">Words</label><input id="dt" maxlength="60" autocomplete="off">` + choose('dd', Object.fromEntries(Object.entries(DESIGNS).map(([k, d]) => [k, d[0]])), 'Tattoo design') + act('ink', 'Add the tattoo') + act('write', 'Write the words') + act('clean', 'Clear all skin'));
 }
 const note = t => { $('dnote').textContent = t; };
@@ -43,11 +44,12 @@ const DEV = {
   date: v => { const id = $('dn').value; setNpc(id, { dating: !npc(id).dating, seen: v.minutes }); if (npc(id).dating && liking(id) < 50) v.likes = { ...v.likes, [id]: 50 }; }, newday: v => { for (const id in v.npc || {}) setNpc(id, { chat: 0, gift: 0, flirt: 0, date: 0, night: 0, favor: -1 }); },
   loan: v => { if (v.loan) delete v.loan; else v.loan = { owed: 120, cap: 250, dueAt: v.minutes - 2880 }; },
   loot: () => { for (const id in all.items) if (all.items[id].hot) giveItem(id, 1); }, wipe: v => { v.heat = {}; v.record = 0; delete v.lastStop; },
+  lockme: v => { if (lockItem()) unlock(); else { v.noLock = false; giveItem('belt2', 1); wearItem('belt2'); } }, givekey: v => { if (!lockItem()) { v.noLock = false; giveItem('belt2', 1); wearItem('belt2'); } const id = $('dl').value; setNpc(id, { dating: true, seen: v.minutes }); v.likes = { ...v.likes, [id]: Math.max(60, liking(id)) }; v.lock.key = id; }, ill: v => { v.ill = v.ill ? 0 : 1; }, again: v => { delete v.danced; delete v.rehearsed; setTrade({ tonight: 0 }); },
   ink: () => addMark($('dp').value, 'tattoo', $('dt').value || 'words', $('dd').value), write: () => addMark($('dp').value, 'writing', $('dt').value || 'hello'), clean: v => { v.skin = []; }
 };
 /* These leave dev mode and drop you straight into the scene. */
 const DEV_GO = {
-  go: v => { const w = $('dw').value, a = customArea(w), p = customPlace(w); v.area = a ? a.id : p ? p.area : { Landlord: 'flats1', Room: 'flats1', Lender: 'lantern1', Parlor: 'lantern1' }[w] || 'home'; place = w; },
+  go: v => { const w = $('dw').value, a = customArea(w), p = customPlace(w); v.area = a ? a.id : p ? p.area : { Landlord: 'flats1', Room: 'flats1', Lender: 'lantern1', Parlor: 'lantern1', Club: 'lantern1', Clinic: 'old1' }[w] || 'home'; place = w; },
   event: v => { const e = all.events[$('de').value]; v.ev = { event: e, back: place }; place = 'Event'; },
   scene: v => { const [id, x] = $('ds').value.split(':'), s = all.stories[id]; if (!v.tales?.[id] || v.tales[id].done) setTale(id, { seen: {} }); enterScene(s, sceneOf(s, x), place); },
   fight: () => startFight(all.foes[$('df').value], place),
@@ -58,6 +60,7 @@ const DEV_GO = {
   me: v => { v.meBack = place; delete v.me; meDraft = null; place = 'Create'; },
   stop: () => caught('patrol', 1), arrest: () => arrest(2), jail: v => { v.jail = { left: 3, full: 3 }; place = 'Jail'; },
   house: v => { v.job = { area: areaNow(), name: 'A dark house', rich: 1, noise: 0, limit: 100, rooms: Object.keys(CRIME.rooms).slice(0, 4).map(k => ({ k, left: 2 })), inside: false, took: 0 }; place = 'House'; },
+  stage: v => { v.area = 'lantern1'; v.club = { in: 1 }; v.show = { round: 0, crowd: 25, off: [] }; place = 'Stage'; }, client: v => { v.area = 'lantern1'; newClient(false); }, client2: v => { v.area = 'lantern1'; v.club = { in: 1 }; newClient(true); },
   clinic: v => { v.collapsed = 'exhaustion'; place = 'Collapse'; }
 };
 $('dev').addEventListener('click', e => {

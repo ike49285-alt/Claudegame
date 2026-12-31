@@ -34,6 +34,10 @@ function holds(c) {
     case 'noitem': return !carrying(c.a);
     case 'record': return record() > 0;
     case 'norecord': return !record();
+    case 'islocked': return !!lockItem();
+    case 'holdskey': return holder()?.id === c.a;
+    case 'worker': return !!v.trade?.ever;
+    case 'dancer': return !!v.danced;
     case 'dating': return !!npc(c.a).dating;
     case 'nodating': return !npc(c.a).dating;
     case 'withwho': return v.withWho === c.a;
@@ -144,7 +148,7 @@ const sceneOpts = none => ({ ...(none === undefined ? {} : { '': none }), ...Obj
 function condRow(p, title) {
   const c = get(p) || blankCond(); if (!get(p)) put(p, c);
   const seen = {}; for (const s of [draft, ...byName('stories').filter(s => s.id !== draft.id)]) for (const x of s.scenes) seen[`${s.id}:${x.id}`] = (s === draft ? '' : s.name + ': ') + sceneName(s, x);
-  const from = { mark: allMarks(), nomark: allMarks(), seen, noseen: seen, stat: NEEDS, bond: names('people'), item: names('items'), noitem: names('items'), wears: names('items'), nowears: names('items'), shows: PARTS, noshows: PARTS, dating: names('people'), nodating: names('people'), withwho: names('people'), from: FROM, trait: TRAITLIST, body: BODIES, pro: PRONOUNS }[c.k];
+  const from = { mark: allMarks(), nomark: allMarks(), seen, noseen: seen, stat: NEEDS, bond: names('people'), item: names('items'), noitem: names('items'), wears: names('items'), nowears: names('items'), shows: PARTS, noshows: PARTS, dating: names('people'), nodating: names('people'), holdskey: names('people'), withwho: names('people'), from: FROM, trait: TRAITLIST, body: BODIES, pro: PRONOUNS }[c.k];
   let o = pick(p + '.k', title, COND);
   if (from) { const list = { '': 'Pick one', ...from }; delete list['No rule']; if (c.a && !(c.a in list)) list[c.a] = c.a; list[''] = 'Pick one'; o += pick(p + '.a', 'Which one?', list); }
   if (c.k === 'stat' || c.k === 'bond') o += `<div class="two"><div>${pick(p + '.dir', 'is', { above: 'at least', below: 'below' })}</div>${step(p + '.n', 'This number')}</div>`;

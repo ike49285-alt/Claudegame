@@ -65,14 +65,14 @@ function skinScore(k) {
 }
 
 /* ---------- getting dressed ---------- */
-function wearItem(id) {
+let wearItem = id => {
   const v = State.variables, x = all.items[id]; if (!x?.slot || !carrying(id)) return;
   const on = { ...wear() }, off = s => { if (on[s] && all.items[on[s]]) giveItem(on[s], 1); delete on[s]; };
   giveItem(id, -1); off(x.slot); if (x.slot === 'upper' && x.full) off('lower'); if (x.slot === 'lower' && all.items[on.upper]?.full) off('upper');
   on[x.slot] = id; v.wear = on;
-}
-const canTakeOff = slot => place === 'Room' || ['hat', 'glasses', 'outer', 'legs', 'shoes'].includes(slot);
-function takeOff(slot) { if (!canTakeOff(slot)) return; const v = State.variables, on = { ...wear() }; if (all.items[on[slot]]) giveItem(on[slot], 1); delete on[slot]; v.wear = on; }
+};
+const canTakeOff = slot => !(slot === 'genitals' && holder()) && (place === 'Room' || (slot === 'genitals' && lockItem()) || ['hat', 'glasses', 'outer', 'legs', 'shoes'].includes(slot));
+let takeOff = slot => { if (!canTakeOff(slot)) return; const v = State.variables, on = { ...wear() }; if (all.items[on[slot]]) giveItem(on[slot], 1); delete on[slot]; v.wear = on; };
 /* Nobody walks out undressed: put on whatever is at hand before going outside. */
 function getDressed() {
   const v = State.variables;
