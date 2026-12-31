@@ -22,12 +22,13 @@ h1,h2,.sign,#clock,#cash{font-family:"Barlow Condensed",Impact,sans-serif;font-w
 #needs b,.bars b{display:block;height:100%;background:var(--soft)}#needs .low b,.bars .low b{background:var(--low)}#needs .low span{color:#f09a90}
 #ylist .bars{border:0;padding:8px 0}.bars.wide{grid-template-columns:1fr}#ylist h2{font-size:20px;margin:12px 0 4px}#ylist .soft{display:block;font-size:14px}
 .duel{border:0!important;margin-top:14px}.duel i{height:12px!important}.intent{background:#141219;border-left:0;padding:12px 14px;border-radius:8px;font-weight:600;margin-top:4px}.moves{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.moves button{text-align:center}
-#extra{color:var(--soft);font-size:15px;margin:10px 0 0}
+#bare{color:var(--soft);font-size:15px;margin:6px 0 0}#bare.loud{margin:10px 0 0;padding:10px 14px;border-radius:8px;background:#3a2328;color:#f5b3a8;font-size:17px;font-weight:600}#extra{color:var(--soft);font-size:15px;margin:10px 0 0}
 </style>
 <svg id="view" viewBox="0 0 700 300" preserveAspectRatio="xMidYMax slice" role="img" aria-label="A city street"></svg>
 <div class="wrap" id="game">
 <div class="top"><div id="clock"></div><div id="cash"></div></div>
 <div id="needs"></div><p id="extra"></p>
+<p id="bare" role="status" hidden></p>
 <details id="you"><summary id="ycount"></summary><div id="ylist"></div></details>
 <details id="journal" hidden><summary id="jcount"></summary><div id="jlist"></div></details>
 <details id="people" hidden><summary id="pcount"></summary><div id="plist"></div></details>

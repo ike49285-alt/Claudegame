@@ -55,7 +55,7 @@ A text survival game that runs as one self-contained HTML page. No framework, no
 - Dancing has no set length: every move takes one minute, tips land as it goes, and dry up (`stale`) when the player stays on too long. The player sets the limit. Refusing a request, a private dance or a touch never costs them, and nobody lays a hand on them.
 - Crime pays a beginner badly and an expert well, and it always carries a real risk. Every arrest has a way out that doesn't need money.
 - Everyone is 18 or older. The code enforces it for the player and for anyone made in the maker: keep it that way.
-- Paper dolls are never bare: plain underwear is always drawn, the pose stays neutral, and only coats, hats, glasses and shoes come off in scenes.
+- Paper dolls are never bare: with nothing on they wear an outfit of leaves that covers what underwear would, the pose stays neutral, and only coats, hats, glasses and shoes come off in scenes.
 - Every character, name, story and drawing is original to this game. Don't bring in anyone else's.
 - Brawling and the other skills never go down. Physique does.
 - It is played on a phone: check everything at 390px wide. Keep colors muted, and use no flashing or animation.

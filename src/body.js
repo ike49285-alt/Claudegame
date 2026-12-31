@@ -55,6 +55,7 @@ const clothesNote = x => [['looks', 'attractiveness'], ['allure', 'allure'], ['g
 function drawYou() {
   $('you').hidden = !!testing && place !== 'Fight';
   $('ycount').textContent = `You: attractiveness ${looks()}, allure ${allure()}, physique ${Math.round(phys())}${hurt() >= 1 ? `, hurt ${Math.round(hurt())}` : ''}`;
+  const [bare, loud] = bareLine(); $('bare').textContent = bare; $('bare').hidden = !bare || !!testing || place === 'Create' || place === 'Start'; $('bare').className = loud ? 'loud' : '';
   const bar = (name, n, note) => `<section><div><span>${name}</span><span>${Math.floor(n)}</span></div><i><b style="width:${n}%"></b></i>${note ? `<span class="soft">${note}</span>` : ''}</section>`;
   $('ylist').innerHTML = `<div class="who big">${dollPic(myDoll(), 'full', 'You, as you look now')}<div class="bars wide">${bar('Attractiveness', looks(), 'Helps you get what you want. Comes from being clean, rested, fed, fit and well dressed.')}${bar('Allure', allure(), 'Gets you noticed. Better tips, more trouble.')}${bar('Physique', phys(), 'Grows with hard work and real food. Drops with hunger, junk food, exhaustion and sitting around.')}</div></div>
   <button data-editme>${State.variables.me ? `${esc(me().name || 'Your character')}: change how you look` : 'Create your character'}</button>

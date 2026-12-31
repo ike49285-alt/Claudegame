@@ -73,6 +73,14 @@ let wearItem = id => {
 };
 const canTakeOff = slot => !(slot === 'genitals' && holder()) && (['Room', 'Dressing'].includes(place) || (slot === 'genitals' && lockItem()) || ['hat', 'glasses', 'outer', 'legs', 'shoes'].includes(slot));
 let takeOff = slot => { if (!canTakeOff(slot)) return; const v = State.variables, on = { ...wear() }; if (all.items[on[slot]]) giveItem(on[slot], 1); delete on[slot]; v.wear = on; };
+/* One plain line about what's missing, and whether it matters. Shown near the top of the screen. */
+function bareLine() {
+  const top = topOn(), low = bottomOn(), under = !!worn('underlower'), chest = !!worn('underupper'), room = ['Room', 'Dressing'].includes(place), out = room ? ' You\'ll put something on before you go out.' : '';
+  if (!top && !low) return [(under || chest ? under ? 'You\'re in your underwear.' : 'You\'ve got nothing on from the waist down.' : 'You\'re naked.') + out, 1];
+  if (!low) return [(under ? 'You\'ve got no trousers or skirt on, just underwear.' : 'You\'ve got nothing on from the waist down.') + out, 1];
+  if (!top) return [(chest ? 'You\'ve got no top on over your underlayer.' : 'You\'ve got no top on.') + out, 1];
+  const small = [!under && 'no underwear', !worn('shoes') && 'no shoes'].filter(Boolean); return small.length ? [`Dressed, but ${small.join(' and ')}.`, 0] : ['', 0];
+}
 /* Nobody walks out undressed: put on whatever is at hand before going outside. */
 function getDressed() {
   const v = State.variables;

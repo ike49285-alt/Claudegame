@@ -2,7 +2,7 @@
    PAPER DOLLS. One adult figure for everybody, 200 by 440, facing front, with each piece of clothing drawn from the body's own measurements so it fits every build.
    doll(L, D, o): L is a look { skin, hair, style, build, height, shape, beard, age }, D is what they're wearing { slot: 'item id' or 'item id:#hex' }.
    o: { mood, bruise, dirt, makeup, marks, tear: { item id: damage }, eyes }.
-   The doll is never bare: plain underwear is always drawn under everything. Keep it that way, and keep the pose neutral.
+   The doll is never bare: with nothing on, it wears an outfit of leaves (leafBriefs, leafTop) that covers what underwear would. Keep it that way, and keep the pose neutral.
    ===================================================================== */
 const TINTS = { black: '#23212a', white: '#c9c3ba', grey: '#6f6d75', brown: '#5f4636', red: '#7f3f40', orange: '#94603c', yellow: '#a78a4c', green: '#4c6350', teal: '#3f6a70', blue: '#3d4c6e', violet: '#5d4870', pink: '#96657a' };
 /* How each item is drawn. k: the kind of garment, c: its color. Items not listed here use `like`, or the plain one for their slot. */
@@ -96,6 +96,11 @@ function shoe(F, k, c) {
     heels: path(`M${f1(m - 6.5 + t * .4)} 396Q${f1(m + t)} 390 ${f1(m + 6.5 + t * .4)} 396L${f1(m + 6.5 + t)} 409Q${f1(m + t)} 414 ${f1(m - 6.5 + t)} 409Z`, c) + path(`M${f1(m - s * 5 - 1.5)} 392h3l-.6 21h-1.8z`, tone(c, .7)) + stroke(`M${f1(m - 6)} 385Q${f1(m)} 389 ${f1(m + 6)} 385`, c, 2) }[k]; }).join('');
 }
 
+/* What the doll wears when the player has nothing on: an outfit made of leaves, so it can't be missed. It covers what plain underwear would. */
+const LEAF = '#5f7d4a', leaf = (x, y, s, r, c) => `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${r}) scale(${s})">${path('M0 -2C4 -5 9 -3 8 3C13 3 15 9 10 12C13 17 8 21 4 19C3 23 1 26 0 29C-1 26 -3 23 -4 19C-8 21 -13 17 -10 12C-15 9 -13 3 -8 3C-9 -3 -4 -5 0 -2Z', c)}${stroke('M0 0V25M0 10L7 6M0 10L-7 6M0 17L6 15M0 17L-6 15', tone(c, .7), 1)}</g>`;
+const leafBriefs = F => { const w = torsoW(F, 190), n = Math.ceil(w / 9); let o = GARMENTS.briefs(F, tone(LEAF, .62), {}); for (let i = -n; i <= n; i++) if (i) o += leaf(100 + i * (w - 5) / n, 190, .62, -i * 4, tone(LEAF, i % 2 ? .85 : 1.05)); return o + stroke(`M${f1(100 - w)} 189Q100 195 ${f1(100 + w)} 189`, '#7a6a45', 2.2) + leaf(100, 192, 1.28, 0, tone(LEAF, 1.2)); };
+const leafTop = F => { const w = F.ch; return chestBand(F, tone(LEAF, .62), 110, 136) + [-1, 1].map(s => leaf(100 + s * (w - 5), 110, .85, s * -8, tone(LEAF, .85)) + leaf(100 + s * w * .47, 107, 1.12, s * 6, tone(LEAF, 1.1))).join('') + stroke(`M${f1(100 - w)} 113Q100 118 ${f1(100 + w)} 113`, '#7a6a45', 2); };
+
 /* ---------- head ---------- */
 const HAIRS = {
   short: c => path('M79 44Q75 14 100 13Q125 14 121 44Q119 33 113 28Q100 34 87 27Q81 33 79 44Z', c) + stroke('M88 20Q98 15 110 19', tone(c, 1.3), 1.5),
@@ -153,7 +158,7 @@ function doll(L, D = {}, o = {}) {
   x += path('M91 62V80Q91 86 84 88H116Q109 86 109 80V62Z', tone(S, .86)) + path(front(F, { neck: 'high', to: 216, ease: 0, hem: 6 }), S) + stroke('M88 95Q95 99 98 98M112 95Q105 99 102 98', sh, 1.2) + stroke('M100 224V236', sh, 1.2);
   if (o.marks) x += inkOn(F, o.marks, S);
   // underneath, always
-  x += put('underlower') || GARMENTS.briefs(F, sh, {}); if (!g.underupper && L.shape !== 'straight') x += chestBand(F, sh, 112, 134);
+  x += put('underlower') || leafBriefs(F); if (!g.underupper && !g.upper && L.shape !== 'straight') x += leafTop(F);
   x += put('genitals') && !g.underlower ? put('genitals') : ''; x += put('legs') + put('underupper');
   if (g.shoes) x += shoe(F, g.shoes.k, g.shoes.c);
   const long = g.upper && ['dress'].includes(g.upper.k), tuck = ['skirt'].includes(g.lower?.k) || ['blouse', 'shirt', 'waistcoat'].includes(g.upper?.k); x += long || tuck ? (long ? put('lower') + put('upper') : put('upper') + put('lower')) : put('lower') + put('upper');
