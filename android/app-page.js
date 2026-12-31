@@ -11,7 +11,7 @@ function starter(builtIn, stamp, source) {
   if (get('base') !== stamp) { set('page', null); set('trying', null); set('base', stamp); }         // a newer APK beats an older download
   if (get('trying')) { set('bad', get('trying')); set('trying', null); set('page', null); }           // the last update never started: go back
   let current = get('page') || builtIn, last = 0;
-  const looksRight = t => t.startsWith('<!DOCTYPE html>') && t.trimEnd().endsWith('</html>') && t.includes('<title>City Survival</title>') && t.length > 50000;
+  const looksRight = t => t.startsWith('<!DOCTYPE html>') && t.trimEnd().endsWith('</html>') && /<title>(Haven City Stories|City Survival)<\/title>/.test(t) && t.length > 50000;
   const show = t => {
     current = t; if (t !== builtIn) set('trying', mark(t));
     document.open(); document.write(t); document.close();

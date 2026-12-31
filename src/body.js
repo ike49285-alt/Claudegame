@@ -55,12 +55,12 @@ const clothesNote = x => [['looks', 'attractiveness'], ['allure', 'allure'], ['g
 function drawYou() {
   $('you').hidden = !!testing && place !== 'Fight';
   $('ycount').textContent = `You: attractiveness ${looks()}, allure ${allure()}, physique ${Math.round(phys())}${hurt() >= 1 ? `, hurt ${Math.round(hurt())}` : ''}`;
-  const [bare, loud] = bareLine(); $('bare').textContent = bare; $('bare').hidden = !bare || !!testing || place === 'Create' || place === 'Start'; $('bare').className = loud ? 'loud' : '';
+  const [bare, loud] = bareLine(); $('bare').textContent = bare; if (loud && onStreet(place) && !testing) $('bare').innerHTML = `${esc(bare)}<button data-cover>Cover up</button>`; $('bare').hidden = !bare || !!testing || place === 'Create' || place === 'Start'; $('bare').className = loud ? 'loud' : '';
   const bar = (name, n, note) => `<section><div><span>${name}</span><span>${Math.floor(n)}</span></div><i><b style="width:${n}%"></b></i>${note ? `<span class="soft">${note}</span>` : ''}</section>`;
   $('ylist').innerHTML = `<div class="who big">${dollPic(myDoll(), 'full', 'You, as you look now')}<div class="bars wide">${bar('Attractiveness', looks(), 'Helps you get what you want. Comes from being clean, rested, fed, fit and well dressed.')}${bar('Allure', allure(), 'Gets you noticed. Better tips, more trouble.')}${bar('Physique', phys(), 'Grows with hard work and real food. Drops with hunger, junk food, exhaustion and sitting around.')}</div></div>
   <button data-editme>${State.variables.me ? `${esc(me().name || 'Your character')}: change how you look` : 'Create your character'}</button>
   <button data-desire>Arousal: ${State.variables.noDesire ? 'off' : 'on'}</button>
-  <button data-kinks>What you're into: ${kinksOn().length || 'nothing set'}</button><button data-trade>Sex work: ${tradeOn() ? 'on' : 'off'}</button><button data-lockon>Chastity: ${lockOn() ? 'on' : 'off'}</button>
+  <button data-kinks>What you're into: ${kinksOn().length || 'nothing set'}</button><button data-boldok>Going out undressed: ${State.variables.boldOK ? 'on' : 'off'}</button><button data-trade>Sex work: ${tradeOn() ? 'on' : 'off'}</button><button data-lockon>Chastity: ${lockOn() ? 'on' : 'off'}</button>
   <h2>Skills</h2><div class="bars">${Object.keys(SKILLS).map(k => bar(SKILLS[k], skill(k))).join('')}</div>
   <h2>Wearing</h2>${Object.keys(SLOTS).filter(k => k && worn(k)).map(k => { const x = worn(k); return `<div class="ev"><strong>${SLOTS[k]}: ${esc(x.name)}</strong><span class="soft">${[tearWord(tearOf(x.id)), clothesNote(x), slotShows(k) ? '' : 'covered'].filter(Boolean).join(', ')}</span>${canTakeOff(k) && place !== 'Fight' && place !== 'Collapse' && !testing ? `<button data-off="${k}">Take it off</button>` : ''}</div>`; }).join('')}<p class="soft">Nothing on: ${Object.keys(SLOTS).filter(k => k && !worn(k)).map(k => SLOTS[k].toLowerCase()).join(', ') || 'you\'re wearing something everywhere'}.</p>
   ${lockNote()}${drawSkin()}`;

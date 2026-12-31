@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="game.citysurvival">
     <uses-permission android:name="android.permission.INTERNET" />
-    <application android:label="City Survival" android:icon="@mipmap/icon" android:theme="@style/App" android:allowBackup="true">
+    <application android:label="Haven City Stories" android:icon="@mipmap/icon" android:theme="@style/App" android:allowBackup="true">
         <activity android:name=".MainActivity" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|uiMode|density|smallestScreenSize" android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

@@ -1,4 +1,4 @@
-# City Survival
+# Haven City Stories
 
 A text survival game for the phone. Open `index.html` in a browser to play.
 

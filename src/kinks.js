@@ -51,7 +51,7 @@ $('story').addEventListener('change', e => {
   const id = e.target.id; render(); $(id)?.focus();
 });
 const KINK_NOTES = {
-  watched: 'A good crowd settles you. Works on any stage.', tease: 'Being locked, being refused your key, and being made to wait feel good.', charge: 'Setting the rules, and seeing them kept.', yield: 'Handing over the decisions to somebody you trust.',
+  watched: 'A good crowd settles you. Works on any stage, and outdoors if you\'ve switched on "Going out undressed".', tease: 'Being locked, being refused your key, and being made to wait feel good.', charge: 'Setting the rules, and seeing them kept.', yield: 'Handing over the decisions to somebody you trust.',
   tied: 'Only ever with somebody you\'re seeing. Never with a client.', praise: 'Being told you did well, by somebody who means it.', dress: 'Good clothes ease your stress while you\'re wearing them.', marks: 'Ink, writing, and having somebody\'s words on you.',
   cross: 'Eases your stress while you\'re wearing it. Hidden under your clothes, it\'s a secret. On show, it\'s a statement.', femme: 'Being made over, "against your will", by somebody you\'re seeing. It\'s a game you both agree to: they give orders, you put up a fight, and "not today" always works.'
 };

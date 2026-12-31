@@ -41,6 +41,8 @@ function holds(c) {
     case 'notinto': return !kinkLevel(c.a);
     case 'shares': return kinkLevel(c.a) > 0 && !!all.people[v.withWho]?.kinks[c.a];
     case 'played': return v.lastPlay?.kink === c.a;
+    case 'exposed': return exposure() > 0;
+    case 'dared': return Object.keys(v.dares || {}).length > 0;
     case 'crossed': return crossed();
     case 'madeup': return madeUp();
     case 'madeover': return !!v.makeover;

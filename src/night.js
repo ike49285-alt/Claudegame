@@ -138,7 +138,7 @@ PASSAGES.Club = () => {
 PASSAGES.Clinic = () => {
   const v = State.variables, go = (label, f) => link(label, 'Clinic', f) + '\n', out = link('Back to the street', 'Street', () => setup.walk()), free = weekday() === 0;
   if (!isTime('day') && !god()) return 'The walk-in clinic is shut. It\'s open 8 AM to 6 PM.\n' + out;
-  let o = `Plastic chairs, a fish tank, a nurse called Imre who has seen everything and says so.${free ? ' Mondays are free.' : ''}\n`; const cost = free ? 0 : NIGHT.checkup;
+  let o = `Plastic chairs, a fish tank, a nurse called Imre who has seen everything and says so. Hormones are down the hall, free, and that queue has better conversation.${free ? ' Mondays are free.' : ''}\n`; const cost = free ? 0 : NIGHT.checkup;
   if (v.money >= cost) o += go(`Get a checkup (${cost ? '$' + cost : 'free'}, 1 hr)`, () => { setup.earn(-cost); if (!setup.pass(1)) return; const was = v.ill || v.illAt; delete v.ill; delete v.illAt; addStress(-5); setup.say(was ? '"Common, boring, and curable," says Imre, writing it down. "You came in. That\'s the whole trick. Take all of these, even once you feel fine."' : '"All clear," says Imre. "See you in a month. I mean that."'); });
   if (hurt() >= 5) o += v.money >= 15 || free ? go(`Get patched up (${free ? 'free' : '$15'})`, () => { setup.earn(free ? 0 : -15); v.hurt = Math.max(0, hurt() - 40); setup.pass(.5); setup.say('Six stitches and a lecture.'); }) : 'Getting patched up costs $15, or nothing on Mondays.\n';
   if (!carrying('condom1')) o += go('Take a handful from the bowl', () => { giveItem('condom1', 5); setup.say('"That\'s what the bowl\'s for," says Imre.'); });

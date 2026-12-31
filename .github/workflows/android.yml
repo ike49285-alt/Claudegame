@@ -16,5 +16,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view android >/dev/null 2>&1 || gh release create android --title "City Survival for Android" --notes "The newest build. Download city-survival.apk and open it on your phone. Installing a newer one over it keeps your saves."
+          gh release view android >/dev/null 2>&1 || gh release create android --title "Haven City Stories for Android" --notes "The newest build. Download city-survival.apk and open it on your phone. Installing a newer one over it keeps your saves."
           gh release upload android android/out/city-survival.apk --clobber

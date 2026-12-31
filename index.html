@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>City Survival</title>
-<meta name="claude:search" content="City Survival, a playable text survival game set in a rough city district. The player collects cans, finds food and water, sleeps rough or in a hostel, and works toward day labor while managing thirst, hunger, energy and hygiene. A built-in game maker lets the player add events, places, jobs and shops, and people whose feelings toward the player change. Dark street scenes, a tappable city map of districts, a bag of items, and choice buttons. Interactive fiction, life sim, Twine-style game.">
+<title>Haven City Stories</title>
+<!-- Keep this line: the installed Android app only accepts an update that contains it. <title>City Survival</title> -->
+<meta name="claude:search" content="Haven City Stories, a playable text survival game set in a rough city district. The player collects cans, finds food and water, sleeps rough or in a hostel, and works toward day labor while managing thirst, hunger, energy and hygiene. A built-in game maker lets the player add events, places, jobs and shops, and people whose feelings toward the player change. Dark street scenes, a tappable city map of districts, a bag of items, and choice buttons. Interactive fiction, life sim, Twine-style game.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Barlow:wght@400;600&display=swap">
 <style>
 :root{--bg:#1d1a22;--panel:#2a2631;--ink:#e6dfd6;--soft:#b0a6ad;--line:#463f4d;--hot:#e08a5b;--low:#d9655b}
@@ -22,7 +23,7 @@ h1,h2,.sign,#clock,#cash{font-family:"Barlow Condensed",Impact,sans-serif;font-w
 #needs b,.bars b{display:block;height:100%;background:var(--soft)}#needs .low b,.bars .low b{background:var(--low)}#needs .low span{color:#f09a90}
 #ylist .bars{border:0;padding:8px 0}.bars.wide{grid-template-columns:1fr}#ylist h2{font-size:20px;margin:12px 0 4px}#ylist .soft{display:block;font-size:14px}
 .duel{border:0!important;margin-top:14px}.duel i{height:12px!important}.intent{background:#141219;border-left:0;padding:12px 14px;border-radius:8px;font-weight:600;margin-top:4px}.moves{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.moves button{text-align:center}
-#bare{color:var(--soft);font-size:15px;margin:6px 0 0}#bare.loud{margin:10px 0 0;padding:10px 14px;border-radius:8px;background:#3a2328;color:#f5b3a8;font-size:17px;font-weight:600}#extra{color:var(--soft);font-size:15px;margin:10px 0 0}
+#bare{color:var(--soft);font-size:15px;margin:6px 0 0}#bare button{margin:10px 0 0;min-height:44px}#bare.loud{margin:10px 0 0;padding:10px 14px;border-radius:8px;background:#3a2328;color:#f5b3a8;font-size:17px;font-weight:600}#extra{color:var(--soft);font-size:15px;margin:10px 0 0}
 </style>
 <svg id="view" viewBox="0 0 700 300" preserveAspectRatio="xMidYMax slice" role="img" aria-label="A city street"></svg>
 <div class="wrap" id="game">
@@ -385,7 +386,7 @@ const PASSAGES = {
   },
   "Start"() {
     let o = "";
-    o += "The bus pulls away and leaves you on the curb. You have a jacket, what's in your pockets, and nobody to call.\n\nAll your needs run from 0 to 100, and higher is better. If thirst, hunger or energy hits zero, you collapse.\n\n";
+    o += "The bus pulls away and leaves you on the curb. You have a jacket, what's in your pockets, and nobody to call.\n\nThis is Haven City. People come here grown, on buses like yours. Nobody here is under eighteen. The ones who stay are men and trans women, every last one, and nobody remembers who started it. It's just who the city is for.\n\nAll your needs run from 0 to 100, and higher is better. If thirst, hunger or energy hits zero, you collapse.\n\n";
     o += link("Look around", "Street", () => {});
     return o;
   },
@@ -889,7 +890,7 @@ WORLD.people = [
     about: `Owns half of Lantern Row and lends money to the rest of it.`,
     hello: { cold: `He looks at you the way you'd look at weather.`, neutral: `"Sit or don't," he says.`, warm: `He pushes the pistachios an inch toward you.`, close: `"There's my favorite," he says, and the room gets quieter.` },
     chat: [`He tells you a funny story about a man who couldn't pay. It takes you a minute to notice it isn't funny.`, `He asks what you need. He never asks what you want.`, `He folds a napkin into a small bird while he talks, and leaves it by your hand.`],
-    facts: [{ n: 20, text: `He grew up in the Grates, over the laundromat. He bought the building so he could board up the window.` }], loves: ['coin1'], hates: ['soap1'], week: [{ when: 'late', days: 'all', place: 'Lender' }] },
+    facts: [{ n: 20, text: `He started out in the Grates, over the laundromat. He bought the building so he could board up the window.` }], loves: ['coin1'], hates: ['soap1'], week: [{ when: 'late', days: 'all', place: 'Lender' }] },
   { id: 'bea1', name: 'Bea Lindqvist', age: 63, pro: 'she', start: 8, look: { skin: 's1', hair: 'white', style: 'tied', build: 'heavy', coat: 'rust', shape: 'curved' }, dress: { outer: 'none', upper: 'shirt1:#a96b52', lower: 'pleat1:#3f3a44', legs: 'tights1', shoes: 'mary1' },
     about: `Has run the soup kitchen for nineteen years on donations, stubbornness and onions.`,
     hello: { cold: `She fills your bowl and doesn't fill the silence.`, neutral: `"Eat first, talk second."`, warm: `She has saved you the end of the loaf, because you once said you liked it.`, close: `She hands you an apron. From Bea, that's a hug.` },
@@ -902,11 +903,11 @@ WORLD.people = [
     chat: [`He shows you how to stand so nobody can move you. It takes an hour, and you're still thinking about your left foot.`, `He tells you about the fight he lost on purpose. He tells it like it's about somebody else.`, `He cooks rice in a kettle and swears it's better this way. It isn't.`],
     facts: [{ n: 15, text: `He can't hear much on his left side. He'll never say so, but he always sits with his right ear toward you.` }, { n: 40, text: `He sends half his pay to the man he hurt in his last real fight. They've never spoken about it.` }],
     loves: ['sand1', 'glovewrap1'], hates: ['pistach1'], week: [{ when: 'day', days: 'all', place: 'gym1' }, { when: 'evening', days: 'end', place: 'bar1' }, { when: 'evening', days: 'week', place: 'park1' }] },
-  { id: 'cass1', name: 'Cass Whitlow', age: 29, pro: 'they', start: 0, romance: true, kinks: { marks: true, cross: true, femme: true, watched: true, tease: true }, keymood: 'into', look: { skin: 's2', hair: 'teal', style: 'curls', build: 'slight', coat: 'plum' }, dress: { outer: 'none', upper: 'crop1:#574461', lower: 'tight1', shoes: 'heavy1' },
+  { id: 'cass1', name: 'Cass Whitlow', age: 29, pro: 'she', start: 0, romance: true, kinks: { marks: true, cross: true, femme: true, watched: true, tease: true }, keymood: 'into', look: { skin: 's2', hair: 'teal', style: 'curls', build: 'slight', coat: 'plum' }, dress: { outer: 'none', upper: 'crop1:#574461', lower: 'tight1', shoes: 'heavy1' },
     about: `The artist at Ink. Draws all the time, including on receipts, tables and people.`,
-    hello: { cold: `They keep the needle running.`, neutral: `"Sit anywhere that isn't wet."`, warm: `They've drawn you on the back of an invoice. It's a good likeness, and a kind one.`, close: `They tuck a pencil behind your ear instead of their own.` },
-    chat: [`They guess the story behind every tattoo that walks past the window. They're right more than they should be.`, `They let you pick the music. This turns out to be a test.`, `They ask if they can draw your hands. It's harder than it sounds to hold still.`],
-    facts: [{ n: 15, text: `Their first tattoo was on their own knee, upside down. They won't fix it.` }, { n: 35, text: `They had a business partner once, and a book with nine years of drawings in it. Now they have neither.` }],
+    hello: { cold: `She keeps the needle running.`, neutral: `"Sit anywhere that isn't wet."`, warm: `She's drawn you on the back of an invoice. It's a good likeness, and a kind one.`, close: `She tucks a pencil behind your ear instead of her own.` },
+    chat: [`She guesses the story behind every tattoo that walks past the window. She's right more than she should be.`, `She lets you pick the music. This turns out to be a test.`, `She asks if she can draw your hands. It's harder than it sounds to hold still.`],
+    facts: [{ n: 15, text: `Her first tattoo was on her own knee, upside down. She won't fix it.` }, { n: 35, text: `She had a business partner once, and a book with nine years of drawings in it. Now she has neither.` }],
     loves: ['marker1', 'paper1'], hates: ['pipe1'], week: [{ when: 'afternoon', days: 'all', place: 'Parlor' }, { when: 'evening', days: 'all', place: 'Parlor' }, { when: 'morning', days: 'end', place: 'tide1' }] },
   { id: 'priya1', name: 'Priya Solane', age: 31, pro: 'she', start: 0, romance: true, kinks: { tease: true, yield: true, tied: true, dress: true }, jealous: true, look: { skin: 's4', hair: 'black', style: 'long', build: 'average', coat: 'slate', shape: 'curved' }, dress: { outer: 'suit1', upper: 'black1', lower: 'tight1:#4e5a66', shoes: 'mary1' },
     about: `Runs the line at the Grandview Grill. Swears in three languages and cooks in five.`,
@@ -1031,42 +1032,42 @@ WORLD.stories.push(
     { id: 'watch', name: 'Taking turns', ending: `The line holds`, text: `There's a list by the door now, with names and hours. Two people from the line sit by the counter every morning, in shifts, with their arms folded. It isn't justice. It's a rota. But the tin stays full.`, choices: [] }] },
 
   { id: 'flash1', name: 'Nine Years of Drawings', place: 'cass1', when: 'any', chance: 100, cond: { k: 'bond', a: 'cass1', dir: 'above', n: 20 }, scenes: [
-    { id: 'arm', name: 'The arm', text: `A customer rolls up their sleeve to show off a fresh tattoo. A moth, wings half open. Cass goes completely still. When the customer's gone they say, "I drew that. I drew it the night my dad died. It's in a book I haven't seen for two years."`, choices: [
-      { label: `Ask who has the book`, text: `"Wren," they say. "We shared this place. Then we didn't."`, next: 'wren' },
-      { label: `Ask what the moth means`, text: `They tell you. It takes a while. You don't say anything clever, and they notice that.`, fx: { who: 'cass1', like: 12 }, mark: 'asked about the moth', next: 'wren' }] },
-    { id: 'wren', name: 'The other shop', text: `Wren has a shop on Glass Row now, with a white floor and a waiting list. "They sell my drawings," says Cass, "and they don't even get the wings right."`, choices: [
+    { id: 'arm', name: 'The arm', text: `A customer rolls up their sleeve to show off a fresh tattoo. A moth, wings half open. Cass goes completely still. When the customer's gone she says, "I drew that. I drew it the night my dad died. It's in a book I haven't seen for two years."`, choices: [
+      { label: `Ask who has the book`, text: `"Wren," she says. "We shared this place. Then we didn't."`, next: 'wren' },
+      { label: `Ask what the moth means`, text: `She tells you. It takes a while. You don't say anything clever, and she notices that.`, fx: { who: 'cass1', like: 12 }, mark: 'asked about the moth', next: 'wren' }] },
+    { id: 'wren', name: 'The other shop', text: `Wren has a shop on Glass Row now, with a white floor and a waiting list. "He sells my drawings," says Cass, "and he doesn't even get the wings right."`, choices: [
       { label: `Go in and look around`, next: 'gallery' },
-      { label: `Offer to steal it back`, text: `They laugh, and then they see you're serious, and then they draw you a floor plan on a napkin.`, mark: 'planned to steal the book', next: 'break_in' },
-      { label: `Tell them to draw new ones`, text: `They look at you for a while. "That's either the worst thing anyone's said to me," they say, "or the best."`, next: 'new_book' }] },
-    { id: 'gallery', name: 'White floor', place: 'glass1', when: 'day', clue: `Wren's shop is on Glass Row, open in the daytime.`, text: `The book is in a glass case, open at the moth. Wren is thinner than you imagined, and more tired. "Did Cass send you?" they ask. "Are they all right?"`, extras: [
+      { label: `Offer to steal it back`, text: `She laughs, and then she sees you're serious, and then she draws you a floor plan on a napkin.`, mark: 'planned to steal the book', next: 'break_in' },
+      { label: `Tell her to draw new ones`, text: `She looks at you for a while. "That's either the worst thing anyone's said to me," she says, "or the best."`, next: 'new_book' }] },
+    { id: 'gallery', name: 'White floor', place: 'glass1', when: 'day', clue: `Wren's shop is on Glass Row, open in the daytime.`, text: `The book is in a glass case, open at the moth. Wren is thinner than you imagined, and more tired. "Did Cass send you?" he asks. "Is she all right?"`, extras: [
       { if: memory('mark', 'asked about the moth'), text: `You know whose moth that is, and what night it was. It looks wrong under the lights.` }], choices: [
-      { label: `Tell the truth about the moth`, trait: 'charm', risk: 35, text: `Wren didn't know. You watch them not have known.`, mark: 'Wren knows about the moth', next: 'wren_sorry', badText: `Wren's face closes. "They could have come themselves," they say.`, badNext: 'break_in' },
+      { label: `Tell the truth about the moth`, trait: 'charm', risk: 35, text: `Wren didn't know. You watch him not have known.`, mark: 'Wren knows about the moth', next: 'wren_sorry', badText: `Wren's face closes. "She could have come herself," he says.`, badNext: 'break_in' },
       { label: `Ask Wren's side of it`, text: `It's about a loan, and a winter, and a letter nobody answered. It's a different story, and it isn't a lie.`, mark: `heard Wren's side`, next: 'wren_sorry' },
-      { label: `Say Cass is doing brilliantly`, text: `Wren nods. "Good," they say, and seem to mean it, and it doesn't help anybody.`, next: 'break_in' }] },
-    { id: 'wren_sorry', name: 'The case', text: `Wren unlocks the case and doesn't take the book out. "Half of it's mine," they say. "I know which half. I don't think they do." They press their thumb on the glass. "Would they see me?"`, choices: [
+      { label: `Say Cass is doing brilliantly`, text: `Wren nods. "Good," he says, and seems to mean it, and it doesn't help anybody.`, next: 'break_in' }] },
+    { id: 'wren_sorry', name: 'The case', text: `Wren unlocks the case and doesn't take the book out. "Half of it's mine," he says. "I know which half. I don't think she does." He presses his thumb on the glass. "Would she see me?"`, choices: [
       { label: `Say yes, and hope`, next: 'meeting' },
       { label: `Ask for the book first`, trait: 'charm', risk: 50, text: `Wren wraps it in a clean towel, like something that was sleeping.`, mark: 'got the book from Wren', next: 'return', badText: `"No," says Wren. "I'm not doing this through a messenger."`, badNext: 'meeting' }] },
     { id: 'break_in', name: 'After hours', place: 'glass1', when: 'late', clue: `The shop on Glass Row will be empty after dark.`, text: `The napkin is a good map. There's one window that never latched properly. Cass knows because Cass is the one who broke it.`, choices: [
       { label: `Go through the window`, trait: 'stealth', risk: 45, text: `In, across the white floor in your socks, out. The case wasn't even locked.`, mark: 'stole the book', next: 'return', badText: `The floor's so clean it squeaks. The lights come on, and it's Wren, in a coat over pajamas.`, badNext: 'caught_in' },
-      { label: `Stand there a while, and go home`, text: `You tell Cass you couldn't do it. They don't look disappointed. They look relieved, and then surprised at themselves.`, next: 'new_book' }] },
-    { id: 'caught_in', name: 'Pajamas', text: `"I'm not going to call anyone," says Wren. "I live upstairs. I sleep about as well as you'd think." They look at the napkin in your hand, and they know the drawing on it at once. "They still do their windows like that," they say.`, choices: [
-      { label: `Ask them to come and see Cass`, next: 'meeting' },
-      { label: `Grab the book and run`, trait: 'phys', risk: 30, text: `You don't look back, so you don't see whether they tried to stop you.`, mark: 'stole the book', next: 'return', badText: `You make it to the door. The book doesn't. Pages go everywhere, white on white.`, badNext: 'torn' }] },
-    { id: 'meeting', name: 'Two chairs', place: 'Parlor', when: 'evening', wait: 1, clue: `Wren is coming to the parlor on Lantern Row tomorrow evening.`, text: `There are two chairs, and nobody's sitting in them. Cass has their arms folded. Wren's holding the book like a tray. Both of them look at you.`, choices: [
+      { label: `Stand there a while, and go home`, text: `You tell Cass you couldn't do it. She doesn't look disappointed. She looks relieved, and then surprised at herself.`, next: 'new_book' }] },
+    { id: 'caught_in', name: 'Pajamas', text: `"I'm not going to call anyone," says Wren. "I live upstairs. I sleep about as well as you'd think." He looks at the napkin in your hand, and he knows the drawing on it at once. "She still does her windows like that," he says.`, choices: [
+      { label: `Ask him to come and see Cass`, next: 'meeting' },
+      { label: `Grab the book and run`, trait: 'phys', risk: 30, text: `You don't look back, so you don't see whether he tried to stop you.`, mark: 'stole the book', next: 'return', badText: `You make it to the door. The book doesn't. Pages go everywhere, white on white.`, badNext: 'torn' }] },
+    { id: 'meeting', name: 'Two chairs', place: 'Parlor', when: 'evening', wait: 1, clue: `Wren is coming to the parlor on Lantern Row tomorrow evening.`, text: `There are two chairs, and nobody's sitting in them. Cass has her arms folded. Wren's holding the book like a tray. Both of them look at you.`, choices: [
       { label: `Make them both draw the moth`, text: `It takes twenty minutes. Cass gets the wings right. Wren gets the light right. They lay the two pages on top of each other against the lamp, and nobody says anything for a while.`, fx: { who: 'cass1', like: 20 }, next: 'both' },
       { label: `Leave them to it`, text: `You wait outside. There's shouting. Then there isn't. Then, eventually, there's laughing, the exhausted kind.`, fx: { who: 'cass1', like: 12 }, next: 'halves' }] },
-    { id: 'return', name: 'The book comes home', text: `Cass turns the pages with one finger. Nine years. Then they stop. "This one isn't mine," they say. They turn another. "Neither is this." They go back to the start and turn more slowly.`, extras: [
-      { if: memory('mark', `heard Wren's side`), text: `You already knew. You watch them work it out.` }], choices: [
-      { label: `Say Wren told you half of it is theirs`, show: memory('mark', 'got the book from Wren'), text: `They shut the book. They're quiet for a long time. "I've been so angry," they say, "that I forgot I liked them."`, fx: { who: 'cass1', like: 12 }, next: 'halves' },
-      { label: `Tell them to keep all of it`, text: `They do. The book goes on a high shelf. You notice, after a while, that they never take it down.`, fx: { who: 'cass1', like: 8 }, next: 'shelf' },
-      { label: `Suggest they send back the other half`, text: `They cut the pages out with a scalpel, very straight, and pack them between boards.`, fx: { who: 'cass1', like: 15 }, next: 'halves' }] },
-    { id: 'torn', name: 'Loose pages', ending: `Loose pages`, text: `You save eleven. Cass pins them up around the shop without a word. In the spring a parcel comes with no name on it, and forty more pages inside, ironed flat. They pin those up too.`, choices: [] },
-    { id: 'shelf', name: 'The high shelf', ending: `The high shelf`, text: `The white shop on Glass Row changes its window. The parlor stays the same. It's a good place, and Cass is good company, and once in a while you catch them looking at the shelf the way you'd look at a phone.`, choices: [] },
+    { id: 'return', name: 'The book comes home', text: `Cass turns the pages with one finger. Nine years. Then she stops. "This one isn't mine," she says. She turns another. "Neither is this." She goes back to the start and turns more slowly.`, extras: [
+      { if: memory('mark', `heard Wren's side`), text: `You already knew. You watch her work it out.` }], choices: [
+      { label: `Say Wren told you half of it is his`, show: memory('mark', 'got the book from Wren'), text: `She shuts the book. She's quiet for a long time. "I've been so angry," she says, "that I forgot I liked him."`, fx: { who: 'cass1', like: 12 }, next: 'halves' },
+      { label: `Tell her to keep all of it`, text: `She does. The book goes on a high shelf. You notice, after a while, that she never takes it down.`, fx: { who: 'cass1', like: 8 }, next: 'shelf' },
+      { label: `Suggest she sends back the other half`, text: `She cuts the pages out with a scalpel, very straight, and packs them between boards.`, fx: { who: 'cass1', like: 15 }, next: 'halves' }] },
+    { id: 'torn', name: 'Loose pages', ending: `Loose pages`, text: `You save eleven. Cass pins them up around the shop without a word. In the spring a parcel comes with no name on it, and forty more pages inside, ironed flat. She pins those up too.`, choices: [] },
+    { id: 'shelf', name: 'The high shelf', ending: `The high shelf`, text: `The white shop on Glass Row changes its window. The parlor stays the same. It's a good place, and Cass is good company, and once in a while you catch her looking at the shelf the way you'd look at a phone.`, choices: [] },
     { id: 'halves', name: 'Two halves', ending: `Two halves`, text: `There are two books now, thinner. Sometimes a customer comes in with a card from the shop on Glass Row, and written on the back is just: this one needs your hands. Cass keeps the cards.`, choices: [] },
     { id: 'both', name: 'Two hands', ending: `Two hands`, text: `The new sign goes up in the summer, and it has two names on it. The moth is in the window. The wings are right, and so is the light. Under it, very small, there's a third thing in the corner that nobody mentions. It's a streetlamp. It's you.`, choices: [
       { label: `Look at it for a while`, fx: { stress: -20, who: 'cass1', like: 10 }, mark: 'the parlor has two names', next: '' }] },
-    { id: 'new_book', name: 'Page one', place: 'Parlor', when: 'evening', wait: 2, clue: `Cass is trying something. Visit the parlor in the evening, in a couple of days.`, ending: `Page one`, text: `They've bought a new book. The first page has a date on it, and a drawing of a hand. It takes you a second to see that it's yours. "I needed something I couldn't have copied," they say.`, choices: [
-      { label: `Turn to page two`, text: `It's empty. They hand you the pencil.`, fx: { stress: -15, who: 'cass1', like: 22 }, next: '' }] }] },
+    { id: 'new_book', name: 'Page one', place: 'Parlor', when: 'evening', wait: 2, clue: `Cass is trying something. Visit the parlor in the evening, in a couple of days.`, ending: `Page one`, text: `She's bought a new book. The first page has a date on it, and a drawing of a hand. It takes you a second to see that it's yours. "I needed something I couldn't have copied," she says.`, choices: [
+      { label: `Turn to page two`, text: `It's empty. She hands you the pencil.`, fx: { stress: -15, who: 'cass1', like: 22 }, next: '' }] }] },
 
   { id: 'tracknine1', name: 'Track Nine', place: 'tobin1', when: 'late', chance: 100, cond: { k: 'bond', a: 'tobin1', dir: 'above', n: 20 }, scenes: [
     { id: 'fence', name: 'The fence', text: `Tobin tears his sandwich in half and holds up a finger for quiet. Something moves beyond the fence on track nine. Two eyes, low down, and then two more, much smaller.`, choices: [
@@ -1166,7 +1167,7 @@ WORLD.stories.push({ id: 'thelist1', name: 'The List', place: 'rook1', when: 'an
     { if: memory('mark', 'talked Rook into using paper'), text: `"With paper," he says to you, across the room. He says it like you've shown him a card trick.` }], choices: [
     { label: `Post everybody their own file`, text: `It takes three days and four hundred stamps. Rook does the envelopes. His handwriting's beautiful. He's furious that you've noticed.`, fx: { money: -20, hours: 4, who: 'rook1', like: 18 }, next: 'post' },
     { label: `Hand the lot to a lawyer`, text: `She stops talking halfway down the first page.`, fx: { who: 'rook1', like: 10 }, next: 'post' }] },
-  { id: 'mum', name: 'Eleven thousand', place: 'tide1', when: 'day', wait: 2, clue: `Rook wants you to come to Tidewall with him, in the daytime.`, ending: `Paid in full`, text: `She lives over a chip shop, with a view of the sea if you lean. He's told her it was a mistake at the bank. She looks at the envelope, and at her son, and at you. "A mistake," she says. She's known him all his life. She puts the kettle on.`, extras: [
+  { id: 'mum', name: 'Eleven thousand', place: 'tide1', when: 'day', wait: 2, clue: `Rook wants you to come to Tidewall with him, in the daytime.`, ending: `Paid in full`, text: `She lives over a chip shop, with a view of the sea if you lean. He's told her it was a mistake at the bank. She looks at the envelope, and at her son, and at you. "A mistake," she says. She's known him since the night she took him in. She puts the kettle on.`, extras: [
     { if: memory('mark', `heard about Rook's mother`), text: `The heating's on. It's the first thing he checks. You see him do it.` }], choices: [
     { label: `Stay for tea`, text: `She calls him by his real name, twice. You pretend you didn't hear, and he pretends to believe you.`, fx: { thirst: 20, stress: -25, who: 'rook1', like: 20 }, mark: `met Rook's mother`, next: '' }] },
   { id: 'other_list', name: 'The other list', ending: `The other list`, text: `Envelopes start turning up around the city: under doors, in coat pockets, once inside a loaf of bread. Nobody can explain it. Rook has a new notebook. It's got the same rubber band. He crosses names out just the same, but he whistles while he does it.`, choices: [] },
@@ -1188,7 +1189,7 @@ WORLD.people.push({ id: 'odette1', name: 'Odette Vance', age: 54, pro: 'she', st
   about: `Runs Marigold House. Danced there for twenty years, then bought it, so nobody could ever tell her to smile again.`,
   hello: { cold: `"We're full," she says, in front of an empty room.`, neutral: `"Feet," she says. "Stand on both of them."`, warm: `She fixes your collar without asking, and then remembers to ask.`, close: `She saves you the chair by the piano, the one with the view of the door.` },
   chat: [`She can tell you what every person in the room does for a living from their shoes. She's never wrong about bankers.`, `She shows you how to fall off a stage. It's the first thing she teaches anyone.`, `She tells you about the night the piano caught fire, and how the player finished the song.`],
-  facts: [{ n: 16, text: `The rule about saying no is on the wall because once, a long time ago, it wasn't.` }, { n: 38, text: `Half the house belongs to the bank. She's never told the dancers. She thinks they'd worry, and she's right.` }],
+  facts: [{ n: 16, text: `The rule about saying no is on the wall because once, a long time ago, it wasn't.` }, { n: 38, text: `Half the house belongs to the bank. She's never told the dancers. She thinks they'd worry, and she's right.` }, { n: 55, text: `She came here on a night bus with one dress in a carrier bag, and a name she'd picked off a perfume advert. "Best thing I ever stole," she says.` }],
   loves: ['tea1', 'boa1'], hates: ['pistach1'], week: [{ when: 'late', days: 'all', place: 'Club' }, { when: 'morning', days: 'all', place: 'tide1' }] });
 WORLD.stories.push({ id: 'closing1', name: 'Closing Time', place: 'odette1', when: 'any', chance: 100, cond: { k: 'bond', a: 'odette1', dir: 'above', n: 18 }, scenes: [
   { id: 'letter', name: 'The letter', text: `There's a letter on the piano, face down, with a glass on it to stop it from getting ideas. "The bank's selling its half," says Odette. "Sixty days. There's one buyer." She turns the glass a quarter turn. "He wants to take down the sign."`, extras: [{ if: memory('mark', 'brought down Crane'), text: `"I thought when Crane went, that'd be the end of men like that," she says. "It turns out there was a queue."` }], choices: [
@@ -1282,13 +1283,13 @@ const STRANGERS = [
     again: `Teodor again, and the door, standing up in a doorway that's a finger's width too small for it. He's looking at it like a man looking at a tax bill.`,
     favor: { yes: [`Help him hang it (handiwork helps, 2 hr)`, `Plane, try it, plane, try it. On the ninth go, it swings shut with a click like a good watch. He makes you do it four more times, just to hear it.`, { hours: 2, stress: -8, money: 20 }, 'handy', 45, `You take off too much on one side. He looks at it for a long time. "It has character now," he says, and pays you anyway.`], no: [`Wish him luck with it`, `"Luck," he says to the door, darkly.`, {}] },
     endYes: `The bakery's open. The door closes behind you with that click. "That's the one," says a woman with flour up to her elbows. "He said you'd come. He said you don't pay."`, endNo: `The bakery's open. The door sticks. Teodor's inside, eating a bun and glaring at it.`, giftYes: { hunger: 45, energy: 10, stress: -10 }, giftNo: { hunger: 15 }, later: `Teodor waves with a whole plank. Several people duck.` },
-  { id: 'wren', name: 'Wren', age: 28, pro: 'they', date: true, area: ['lantern1'], when: 'late', start: 6, taste: { listen: 2, joke: 5, straight: 3, flirt: 6, space: -2 },
-    first: `Somebody in paint-covered overalls is up a ladder with half a neon sign in their teeth. "Is it straight?" they ask you, around it. It says GIRL.`,
-    tale: [`It's meant to say GIRLS, then something about HATS. It's a hat shop. The first half works and the second half doesn't, and business is very confusing.`, `Wren paints signs and mends the ones that glow. They say this street would be pitch black without them, and they're only partly joking.`, `There's a sign they've never finished, on a roof you can't see from the street. They won't say what it says.`],
-    warm: `They bend a scrap of glass tube over a flame while you watch, and give you the shape of a small green star, still warm.`, warmFx: { stress: -8 },
-    again: `Wren's at the bottom of a ladder this time, looking up it without enthusiasm. "It's the high one," they say. "I need somebody I trust to stand on the bottom rung. I've known you for one evening. You're top of the list."`,
-    favor: { yes: [`Hold the ladder (1 hr)`, `Four floors up, in the wind, they connect one last wire. For a second nothing happens. Then the whole roof goes gold, and you can read it from the street: STILL HERE.`, { hours: 1, stress: -14 }], no: [`Say heights aren't your thing`, `"I'd be the one on the heights," says Wren. But they let it go, and fold the ladder.`, {}] },
-    endYes: `STILL HERE is on every night now. People take photographs under it. Wren's leaning on the wall, pretending not to watch them. "Half of that's yours," they say.`, endNo: `Wren did the high one by themselves. You can tell, because the last E is crooked.`, giftYes: { money: 25, stress: -8 }, giftNo: {}, later: `Wren salutes you with a paintbrush, and gets blue in their hair.` },
+  { id: 'wren', name: 'Fenn', age: 28, pro: 'he', date: true, area: ['lantern1'], when: 'late', start: 6, taste: { listen: 2, joke: 5, straight: 3, flirt: 6, space: -2 },
+    first: `Somebody in paint-covered overalls is up a ladder with half a neon sign in his teeth. "Is it straight?" he asks you, around it. It says GIRL.`,
+    tale: [`It's meant to say GIRLS, then something about HATS. It's a hat shop. The first half works and the second half doesn't, and business is very confusing.`, `Fenn paints signs and mends the ones that glow. He says this street would be pitch black without him, and he's only partly joking.`, `There's a sign he's never finished, on a roof you can't see from the street. He won't say what it says.`],
+    warm: `He bends a scrap of glass tube over a flame while you watch, and gives you the shape of a small green star, still warm.`, warmFx: { stress: -8 },
+    again: `Fenn's at the bottom of a ladder this time, looking up it without enthusiasm. "It's the high one," he says. "I need somebody I trust to stand on the bottom rung. I've known you for one evening. You're top of the list."`,
+    favor: { yes: [`Hold the ladder (1 hr)`, `Four floors up, in the wind, he connects one last wire. For a second nothing happens. Then the whole roof goes gold, and you can read it from the street: STILL HERE.`, { hours: 1, stress: -14 }], no: [`Say heights aren't your thing`, `"I'd be the one on the heights," says Fenn. But he lets it go, and folds the ladder.`, {}] },
+    endYes: `STILL HERE is on every night now. People take photographs under it. Fenn's leaning on the wall, pretending not to watch them. "Half of that's yours," he says.`, endNo: `Fenn did the high one by himself. You can tell, because the last E is crooked.`, giftYes: { money: 25, stress: -8 }, giftNo: {}, later: `Fenn salutes you with a paintbrush, and gets blue in his hair.` },
   { id: 'halloran', name: 'Mr. Halloran', age: 51, pro: 'he', area: ['hill1', 'park1'], when: 'day', start: -4, taste: { listen: 8, joke: -6, kind: 6, straight: 2, space: 2 },
     first: `A man in a very good suit is sitting on a wall with a briefcase on his knees, crying as quietly as he can manage. When he sees you, he opens the briefcase and pretends to look for something. It's empty.`,
     tale: [`They let him go in the spring. He says it like a person's name: Spring.`, `He still leaves at seven every morning. He walks around until six. His husband packs him a lunch.`, `"I've told eleven strangers," he says. "I can't tell him. Isn't that funny? You're the twelfth."`],
@@ -1331,13 +1332,13 @@ const STRANGERS = [
     again: `Dee's sitting on the front steps, holding a set of keys. "He's up there," she says. "He says he only wants to talk. I only want my sofa."`,
     favor: { yes: [`Go up with her`, `You don't say anything at all. You stand in the doorway with your arms folded while she says it. It turns out that's all anybody needed you to do.`, { stress: -6, rep: 2 }], no: [`Offer to wait down here`, `She's gone for a long time. When she comes down, her mouth's set very straight. "Well," she says. "That's that."`, { stress: 4 }] },
     endYes: `Dee calls you from a window, three floors up. You can see one yellow corner. "Come and sit on it!" It's the best sofa in the world. You're asleep on it in about four minutes.`, endNo: `You see the sofa out by the bins, in the rain. Then you see that it isn't hers. It's his. Dee's on the balcony, eating toast, watching it get wet.`, giftYes: { energy: 40, stress: -16 }, giftNo: { stress: -4 }, later: `Dee shouts down to ask if you've eaten. You haven't. A sandwich comes down on a string.` },
-  { id: 'lio', name: 'Lio', age: 30, pro: 'they', area: ['home', 'docks1'], when: 'day', start: -14, taste: { listen: 1, joke: 3, straight: 8, kind: -4, space: 2 },
-    first: `Somebody with a shopping trolley full of cans has stopped dead in front of you, and is looking at your bag. "This is my side," they say. "You've been doing my side."`,
-    tale: [`They've had these eleven blocks for three years. They know which bins are emptied when, and which cooks will save you the good bottles.`, `They weren't always doing this. They used to teach chemistry. They tell you what aluminium's melting point is, like a threat.`, `There was a fire. That's all they say about that. They check your face to see what you'll do with it.`],
+  { id: 'lio', name: 'Lio', age: 30, pro: 'he', area: ['home', 'docks1'], when: 'day', start: -14, taste: { listen: 1, joke: 3, straight: 8, kind: -4, space: 2 },
+    first: `Somebody with a shopping trolley full of cans has stopped dead in front of you, and is looking at your bag. "This is my side," he says. "You've been doing my side."`,
+    tale: [`He's had these eleven blocks for three years. He knows which bins are emptied when, and which cooks will save you the good bottles.`, `He wasn't always doing this. He used to teach chemistry. He tells you what aluminium's melting point is, like a threat.`, `There was a fire. That's all he says about that. He checks your face to see what you'll do with it.`],
     warm: `"Tuesdays," says Lio, finally. "You can have Tuesdays." It's the nicest thing anyone's said to you all week.`, warmFx: { money: 6 },
-    again: `Lio's trolley has lost a wheel, and there are cans all the way down the hill. They aren't chasing them. They're just standing there.`,
-    favor: { yes: [`Run down the hill after the cans`, `You get nearly all of them. You come back up with your shirt full, clanking like a knight. Lio laughs until they have to hold on to the trolley.`, { energy: -8, stress: -10 }], no: [`It's a free hill. Pick some up for yourself`, `Lio watches you do it. They don't say anything. They look like they're making a note.`, { money: 7, stress: 4 }] },
-    endYes: `Lio's drawn you a map: every bin, every cook, every day of the week, in tiny chemist's handwriting. "Split it down the middle," they say. "You do hills."`, endNo: `The good bins are all empty when you get there. Every single one. There's a can standing on the last lid, on its own, for you.`, giftYes: { money: 22, stress: -6 }, giftNo: { money: .05, stress: 3 }, later: `Lio rings the bell on their trolley at you. It's got a bell now.` },
+    again: `Lio's trolley has lost a wheel, and there are cans all the way down the hill. He isn't chasing them. He's just standing there.`,
+    favor: { yes: [`Run down the hill after the cans`, `You get nearly all of them. You come back up with your shirt full, clanking like a knight. Lio laughs until he has to hold on to the trolley.`, { energy: -8, stress: -10 }], no: [`It's a free hill. Pick some up for yourself`, `Lio watches you do it. He doesn't say anything. He looks like he's making a note.`, { money: 7, stress: 4 }] },
+    endYes: `Lio's drawn you a map: every bin, every cook, every day of the week, in tiny chemist's handwriting. "Split it down the middle," he says. "You do hills."`, endNo: `The good bins are all empty when you get there. Every single one. There's a can standing on the last lid, on its own, for you.`, giftYes: { money: 22, stress: -6 }, giftNo: { money: .05, stress: 3 }, later: `Lio rings the bell on his trolley at you. It's got a bell now.` },
   /* people you can only meet once you've stopped fighting them */
   { id: 'cal', name: 'Cal', age: 24, pro: 'he', foe: 'mugger1', area: 'any', when: 'late', start: -6, taste: { listen: 6, joke: -2, kind: 4, straight: 6, space: 2 },
     first: `Without the pocket and the voice, he's just somebody in a thin coat. "I wasn't going to do anything," he says. "I haven't even got anything in there. It's a spoon."`,
@@ -1362,11 +1363,11 @@ const STRANGERS = [
     endYes: `Ruiz has painted a name on her. It's yours. "You said nobody'd ever named a boat after you," he says. You never said that. He's right, though.`, endNo: `The boat's still on the slip. Ruiz is asleep in it, with his boots over the side.`, giftYes: { money: 25, hunger: 25, stress: -16 }, giftNo: { stress: 1 }, later: `Ruiz sounds the horn at you from the middle of the river. It's a very small horn.` },
   { id: 'marlon', name: 'Marlon', age: 33, pro: 'he', foe: 'tough1', area: ['home'], when: 'any', start: -10, taste: { listen: 1, joke: 6, straight: 6, kind: -3, space: 3 },
     first: `"All right," says the one from the mailbox, wiping his nose. "It's not a toll street." He thinks. "It's a suggested donation street."`,
-    tale: [`He was born in the building behind him. So was his mother. The city's going to knock it down in the autumn.`, `He started asking for money for the tenants' lawyer. He says people gave more when he frowned.`, `Somewhere along the way, he forgot to stop frowning.`],
+    tale: [`He's lived in the building behind him for eleven years. The oldest tenant's been there for forty, and everybody calls her Gran. The city's going to knock it down in the autumn.`, `He started asking for money for the tenants' lawyer. He says people gave more when he frowned.`, `Somewhere along the way, he forgot to stop frowning.`],
     warm: `He gives you your "toll" back. You didn't pay a toll. "Then you're up on the deal," he says.`, warmFx: { money: 8, rep: 1 },
     again: `Marlon has a clipboard now, and he hates it. "Forty signatures," he says. "I've got nine. People see me coming and cross the road. You've got a face people stop for."`,
     favor: { yes: [`Take the clipboard round (charm helps, 1 hr)`, `You get thirty-four, two offers of soup, and one proposal. Marlon counts them twice with his lips moving.`, { hours: 1, stress: -8 }, 'charm', 40, `You get eleven, and a lecture. "Eleven's more than nine," says Marlon.`], no: [`Sign it yourself, and leave it at that`, `"Ten," says Marlon, and squares his shoulders.`, {}] },
-    endYes: `There's a banner across the front of the building: STAYING PUT. Marlon's grandmother comes down four flights to feed you personally.`, endNo: `There's scaffolding on the building. It might be coming down or it might be getting mended. Marlon doesn't know either. He shares his step with you, for free.`, giftYes: { hunger: 50, stress: -12, rep: 3 }, giftNo: { stress: 2 }, later: `Marlon nods from the mailbox. It's a real nod. People around here notice it.` }
+    endYes: `There's a banner across the front of the building: STAYING PUT. Gran comes down four flights to feed you personally.`, endNo: `There's scaffolding on the building. It might be coming down or it might be getting mended. Marlon doesn't know either. He shares his step with you, for free.`, giftYes: { hunger: 50, stress: -12, rep: 3 }, giftNo: { stress: 2 }, later: `Marlon nods from the mailbox. It's a real nod. People around here notice it.` }
 ];
 WORLD.foes.push(
   { id: 'porter2', name: 'The fish porter', area: 'tide1', when: 'any', wants: 'hurt', hp: 54, str: 9, skill: 20, cash: 8, style: 'grappler', text: `He's carried ice since four this morning, and you're standing exactly where he wanted to put it.` },
@@ -1405,11 +1406,11 @@ WORLD.events.push(
    A choice can also have min: { stat, n }, has: an item id, and sleep. fx can hold item + count.
    One person: { id, name, about, start }       feelings run from -100 to 100
    ===================================================================== */
-const PLACES = { any: 'Anywhere', linked: 'Only when something else leads to it', outside: 'On any street', Street: 'The Grates, on the street', Market: 'Corner market', Laundromat: 'Laundromat', 'Soup Kitchen': 'Soup kitchen', 'Labor Hall': 'Labor hall', Hostel: 'Hostel', Room: 'Your room', Landlord: 'Building office', Lender: 'Crane\'s table', Parlor: 'Tattoo parlor', Jail: 'In jail', Club: 'Marigold House', Clinic: 'Walk-in clinic', client: 'Private moment: with a client', onstage: 'Private moment: during a set, between songs', stage: 'Private moment: after a set on stage', private: 'Private moment: after a private dance', locked: 'Private moment: giving somebody your key', unlocked: 'Private moment: being unlocked', askkey: 'Private moment: getting the key back', refused: 'Private moment: being told no', play: 'Private moment: trying something you\'re both into', madeover: 'Private moment: after an order in the makeover game', alone: 'Private moment: time alone', together: 'Private moment: going home with someone' };
+const PLACES = { any: 'Anywhere', linked: 'Only when something else leads to it', outside: 'On any street', Street: 'The Grates, on the street', Market: 'Corner market', Laundromat: 'Laundromat', 'Soup Kitchen': 'Soup kitchen', 'Labor Hall': 'Labor hall', Hostel: 'Hostel', Room: 'Your room', Landlord: 'Building office', Lender: 'Crane\'s table', Parlor: 'Tattoo parlor', Jail: 'In jail', Club: 'Marigold House', Clinic: 'Walk-in clinic', client: 'Private moment: with a client', onstage: 'Private moment: during a set, between songs', stage: 'Private moment: after a set on stage', private: 'Private moment: after a private dance', locked: 'Private moment: giving somebody your key', unlocked: 'Private moment: being unlocked', askkey: 'Private moment: getting the key back', refused: 'Private moment: being told no', play: 'Private moment: trying something you\'re both into', madeover: 'Private moment: after an order in the makeover game', dare: 'Private moment: after a dare', alone: 'Private moment: time alone', together: 'Private moment: going home with someone' };
 const WHENS = { any: ['Any time', 0, 24], morning: ['Morning, 5 AM to noon', 5, 12], afternoon: ['Afternoon, noon to 6 PM', 12, 18], evening: ['Evening, 6 to 10 PM', 18, 22], night: ['Night, 10 PM to 5 AM', 22, 29], day: ['Daytime, 8 AM to 6 PM', 8, 18], late: ['After dark, 6 PM to 5 AM', 18, 29] };
 const CHANCES = { 5: 'Rarely (5%)', 15: 'Sometimes (15%)', 35: 'Often (35%)', 100: 'Every time (100%)' };
 const FX = { money: ['Cash', 500], thirst: ['Thirst', 100], hunger: ['Hunger', 100], energy: ['Energy', 100], hygiene: ['Hygiene', 100], hours: ['Hours', 12], phys: ['Physique', 20], stress: ['Stress', 100], desire: ['Arousal', 100], heat: ['Police attention', 100], rep: ['Street name', 100] };
-const SKILLS = { brawl: 'Brawling', charm: 'Charm', smarts: 'Street smarts', stealth: 'Stealth', handy: 'Handiwork', dance: 'Dancing' };
+const SKILLS = { brawl: 'Brawling', charm: 'Charm', smarts: 'Street smarts', stealth: 'Stealth', handy: 'Handiwork', dance: 'Dancing', bold: 'Boldness' };
 const TRAITS = { '': 'Nothing, just luck', looks: 'Attractiveness', allure: 'Allure', phys: 'Physique', ...SKILLS };
 const SLOTS = { '': 'Not clothing', hat: 'Hat', glasses: 'Glasses', outer: 'Outer', upper: 'Upper', lower: 'Lower', underupper: 'Under, upper', underlower: 'Under, lower', legs: 'Legs', shoes: 'Shoes', genitals: 'Genitals' };
 const OLD_SLOTS = { top: 'upper', bottom: 'lower', feet: 'shoes' };
@@ -1427,7 +1428,7 @@ const KINKS = {      // name, how the player says it, a surprised one-word echo,
   cross: ['Crossdressing', 'crossdressing', 'Wearing that', 'seeing you in the clothes nobody handed you'], femme: ['Forcefem, as an agreed game', 'being "made" to dress up pretty', 'Making you over', 'making you over, and pretending you\'ve got no choice']
 };
 const STYLES_F = { '': 'No special style', grappler: 'Grabs and tackles', quick: 'Quick jabs', big: 'Slow, huge swings', careful: 'Waits for an opening' };      // how an opponent fights: the odds are in fight.js
-const COND = { '': 'Always', mark: 'If the game remembers', nomark: 'Unless the game remembers', seen: 'If they went through this scene', noseen: 'Unless they went through this scene', stat: 'If the player\'s stat is', bond: 'If a person\'s feeling is', item: 'If they\'re carrying', noitem: 'Unless they\'re carrying', wears: 'If they\'re wearing', nowears: 'Unless they\'re wearing', shows: 'If a tattoo or writing shows on', noshows: 'Unless a tattoo or writing shows on', dating: 'If they\'re seeing', nodating: 'Unless they\'re seeing', withwho: 'If they just went home with', from: 'If their past is', trait: 'If they have the trait', body: 'If their anatomy is', pro: 'If their pronouns are', record: 'If they\'ve been arrested', norecord: 'Unless they\'ve been arrested', islocked: 'If they\'re locked', holdskey: 'If the key is held by', worker: 'If they\'ve done sex work', dancer: 'If they\'ve danced on stage', into: 'If they\'re into (or curious about)', notinto: 'Unless they\'re into', shares: 'If the person they\'re with is into it too', played: 'If they\'ve just tried', crossed: 'If they\'re crossdressed', madeup: 'If they\'re wearing makeup', madeover: 'If they\'re playing the makeover game' };
+const COND = { '': 'Always', mark: 'If the game remembers', nomark: 'Unless the game remembers', seen: 'If they went through this scene', noseen: 'Unless they went through this scene', stat: 'If the player\'s stat is', bond: 'If a person\'s feeling is', item: 'If they\'re carrying', noitem: 'Unless they\'re carrying', wears: 'If they\'re wearing', nowears: 'Unless they\'re wearing', shows: 'If a tattoo or writing shows on', noshows: 'Unless a tattoo or writing shows on', dating: 'If they\'re seeing', nodating: 'Unless they\'re seeing', withwho: 'If they just went home with', from: 'If their past is', trait: 'If they have the trait', body: 'If their anatomy is', pro: 'If their pronouns are', record: 'If they\'ve been arrested', norecord: 'Unless they\'ve been arrested', islocked: 'If they\'re locked', holdskey: 'If the key is held by', worker: 'If they\'ve done sex work', dancer: 'If they\'ve danced on stage', into: 'If they\'re into (or curious about)', notinto: 'Unless they\'re into', shares: 'If the person they\'re with is into it too', played: 'If they\'ve just tried', crossed: 'If they\'re crossdressed', madeup: 'If they\'re wearing makeup', madeover: 'If they\'re playing the makeover game', exposed: 'If they\'re undressed', dared: 'If they\'ve ever finished a dare' };
 const PARTS = { face: 'Face', neck: 'Neck', chest: 'Chest', back: 'Back', arms: 'Arms', hands: 'Hands', belly: 'Belly', hips: 'Hips', butt: 'Backside', groin: 'Groin', thighs: 'Thighs', calves: 'Lower legs', feet: 'Feet' };
 const COLORS = { orange: ['Orange', '#d98b4a'], teal: ['Teal', '#7fa9b5'], gold: ['Gold', '#c9a05c'], red: ['Red', '#b56b6b'], green: ['Green', '#8fae82'], violet: ['Violet', '#a08cba'], grey: ['Grey', '#a8a29a'] };
 const FEELINGS = [[75, 'Devoted to you'], [45, 'Trusts you'], [15, 'Likes you'], [-14, 'Neutral'], [-44, 'Dislikes you'], [-100, 'Hates you']];
@@ -1456,7 +1457,7 @@ function cleanFx(f) {
   if (ID.test(f?.item)) { const n = Math.round(num(f.count ?? 1, -20, 20)); if (n) { o.item = f.item; o.count = n; } }
   if (ID.test(f?.foe)) o.foe = f.foe;
   if (ID.test(f?.story)) o.story = f.story;
-  if (['alone', 'together', 'client', 'onstage', 'stage', 'private', 'locked', 'unlocked', 'askkey', 'refused', 'play', 'madeover'].includes(f?.moment)) o.moment = f.moment;
+  if (['alone', 'together', 'client', 'onstage', 'stage', 'private', 'locked', 'unlocked', 'askkey', 'refused', 'play', 'madeover', 'dare'].includes(f?.moment)) o.moment = f.moment;
   if (own(PARTS, f?.ink?.part) && str(f.ink.text, 60)) o.ink = { part: f.ink.part, kind: f.ink.kind === 'tattoo' ? 'tattoo' : 'writing', text: str(f.ink.text, 60) };
   return o;
 }
@@ -1624,7 +1625,7 @@ PASSAGES.Map = () => {
   }
   return o + link('Put the map away', 'Street', () => { v.mapSel = ''; });
 };
-const trouble = () => (areaNow() === 'lantern1' && tradeOn() && (isTime('late') || god()) ? link('Work the row', 'Row', () => {}) + '\n' : '') + link('Look for trouble', 'Crime', () => {}) + '\n';
+const trouble = () => (areaNow() === 'lantern1' && tradeOn() && (isTime('late') || god()) ? link('Work the row', 'Row', () => {}) + '\n' : '') + dareLink() + link('Look for trouble', 'Crime', () => {}) + '\n';
 const mapLink = () => link('Open the city map', 'Map', () => { State.variables.mapSel = ''; }, 'main') + '\n';
 const doors = id => byName('places').filter(p => p.on && p.area === id).map(p => link(p.name, 'place:' + p.id, () => setup.walk()) + '\n').join('') + extraDoors(id);
 function showArea(a) {
@@ -1739,7 +1740,7 @@ function showPlace(p) {
 function passage(name) {
   const who = personAt(name); if (who) return showPerson(who);
   const body = placeText(name);
-  if (['Start', 'Create', 'Kinks', 'Play', 'Meet', 'Close', 'After', 'Map', 'Event', 'Story', 'Fight', 'Collapse', 'TestDone', 'Sleep Rough'].includes(name) || testing) return body;
+  if (['Start', 'Create', 'Kinks', 'Play', 'Meet', 'Close', 'After', 'Sight', 'Dare', 'Map', 'Event', 'Story', 'Fight', 'Collapse', 'TestDone', 'Sleep Rough'].includes(name) || testing) return body;
   const lift = liftLink(name), here = hereList(name), text = lift ? body.replace(/(<button data-i="\d+">Back to the street)/, m => lift + m) : body;
   return here ? text.replace('\n', () => '\n' + here) : text;       // right under the description
 }
@@ -1763,7 +1764,7 @@ function drawBag() {
 }
 function useItem(id) { const x = all.items[id]; if (!carrying(id)) return; giveItem(id, -1); setup.say(`You use it: ${x.name}.`); resolve({ fx: x.fx, text: '' }); }
 const placeOk = name => !!(own(PASSAGES, name) || customPlace(name) || customArea(name) || personAt(name));
-function signFor(name) { if (name === 'Private' || name === 'Dressing') name = 'Club'; if (name === 'Kinks') name = State.variables.kinkBack && State.variables.kinkBack !== 'Kinks' ? State.variables.kinkBack : 'Street'; if (name === 'Stage' && State.variables.show?.at && State.variables.show.at !== 'club') return signFor(VENUES[State.variables.show.at].back); if (personAt(name)) return signFor(State.variables.talkBack || 'Street'); const p = customPlace(name); return p ? [p.name, COLORS[p.color][1]] : SHOPS[name]; }
+function signFor(name) { if (name === 'Private' || name === 'Dressing') name = 'Club'; if (name === 'Sight' || name === 'Dare') name = streetOf(areaNow()); if (name === 'Kinks') name = State.variables.kinkBack && State.variables.kinkBack !== 'Kinks' ? State.variables.kinkBack : 'Street'; if (name === 'Stage' && State.variables.show?.at && State.variables.show.at !== 'club') return signFor(VENUES[State.variables.show.at].back); if (personAt(name)) return signFor(State.variables.talkBack || 'Street'); const p = customPlace(name); return p ? [p.name, COLORS[p.color][1]] : SHOPS[name]; }
 PASSAGES.TestDone = () => '<h2>End of test</h2>\nYour real run hasn\'t changed.\n' + link('Back to the game maker', 'TestDone', () => {});
 
 /* ---------- saving ---------- */
@@ -1933,7 +1934,7 @@ function drawList() {
   <button data-play class="main">Back to the game</button>`;
   $('paste').value = pasted;
 }
-const peoplePlaces = () => { const o = { ...PLACES, ...Object.fromEntries(byName('areas').filter(a => a.id !== 'home').map(a => [a.id, a.name + ', on the street'])), ...names('places') }; for (const k of ['any', 'linked', 'outside', 'alone', 'together', 'client', 'onstage', 'stage', 'private', 'locked', 'unlocked', 'askkey', 'refused', 'play', 'madeover', 'Room', 'Jail']) delete o[k]; return o; };
+const peoplePlaces = () => { const o = { ...PLACES, ...Object.fromEntries(byName('areas').filter(a => a.id !== 'home').map(a => [a.id, a.name + ', on the street'])), ...names('places') }; for (const k of ['any', 'linked', 'outside', 'alone', 'together', 'client', 'onstage', 'stage', 'private', 'locked', 'unlocked', 'askkey', 'refused', 'play', 'madeover', 'dare', 'Room', 'Jail']) delete o[k]; return o; };
 const COATNAMES = { night: 'Night blue', rust: 'Rust', moss: 'Moss', wine: 'Wine', slate: 'Slate', sand: 'Sand', plum: 'Plum', ink: 'Ink' };
 const wearOpts = s => { const cur = draft.dress?.[s], o = { '': 'The usual', none: 'Nothing', ...Object.fromEntries(byName('items').filter(x => x.slot === s).map(x => [x.id, x.name])) }; if (cur && !(cur in o)) o[cur] = `${all.items[cur.split(':')[0]]?.name || 'Something'}, in their own color`; return o; };
 /* The doll in the editor, redrawn after every change. */
@@ -2042,7 +2043,7 @@ function saveDraft() {
   if (draft.actions) draft.actions = draft.actions.filter(a => a.label.trim() || a.text.trim());   // drop ones left empty
   const e = CLEAN[tab](draft); store(tab, e.id, e); draft = null; return e;
 }
-const aiText = () => `Write content for a text survival game set in a rough city district. The player is an adult who arrived with $20 and gets by on collecting cans. Every character is an adult.
+const aiText = () => `Write content for Haven City Stories, a text survival game set in Haven City. The player is an adult who arrived with $20 and gets by on collecting cans. Every character is an adult. Everyone who lives in the city is a man or a trans woman, and there are no children anywhere in it.
 Reply with only one JSON object. Leave out any of the lists you don't need. It looks like this:
 ${JSON.stringify({ stories: [{ id: 'suitcase1', name: 'The suitcase', place: 'outside', when: 'late', chance: 35, scenes: [
     { id: 'open', name: 'Opening', text: 'What the player reads.', choices: [{ label: 'Take it', next: 'alone' }, { label: 'Hide', trait: 'stealth', risk: 40, text: 'It works.', next: 'alone', badText: 'It doesn\'t.', badNext: 'caught' }, { label: 'Leave it', text: 'What happens.', next: '' }] },
@@ -2084,7 +2085,7 @@ Rules:
 - trait: what lowers risk for that choice, and the skill it trains: ${Object.keys(TRAITS).filter(k => k).join(', ')}. need.stat and min.stat can use these too. Skills run 0 to 100 and start at 0. looks usually sits around 50.
 - fx.stress and fx.desire (arousal) change those, -30 to 30. High stress or arousal makes risky choices fail more. Characters are consenting adults, and intimate scenes fade out.
 - fx.heat is police attention in that district (5 to 30 for a crime) and fx.rep is street name. Items with hot: true are stolen goods. Conditions record and norecord check whether the player has been arrested. An event with the place Jail happens behind bars.
-- More conditions: islocked, worker and dancer need no a, and holdskey takes a person's id. Clothing in the genitals slot with locks: true is a chastity device. fx.moment can be alone, together, client, onstage, stage, private, locked, unlocked, askkey, refused, play or madeover. into, notinto, shares and played take a kink id (${Object.keys(KINKS).join(' ')}); crossed, madeup and madeover need no a. Clothing can have cut: f or m, and tint: ${Object.keys(TINT_IDS).filter(Boolean).join(' ')}. Everyone in a scene is an adult who has agreed to it.
+- More conditions: islocked, worker and dancer need no a, and holdskey takes a person's id. Clothing in the genitals slot with locks: true is a chastity device. fx.moment can be alone, together, client, onstage, stage, private, locked, unlocked, askkey, refused, play, madeover or dare. into, notinto, shares and played take a kink id (${Object.keys(KINKS).join(' ')}); crossed, madeup, madeover, exposed and dared need no a. Clothing can have cut: f or m, and tint: ${Object.keys(TINT_IDS).filter(Boolean).join(' ')}. Everyone in a scene is an adult who has agreed to it.
 - fx.phys changes physique. Exercise is 1 to 3, junk food is -1.
 - Clothing is an item with slot: ${Object.keys(SLOTS).filter(k => k).join(', ')}, plus looks and allure (-20 to 20) and guard (0 to 10). short: true leaves the belly or legs bare. full: true on an upper item covers the lower body too. Under layers only count when nothing covers them.
 - fx.ink: { part, kind, text } puts writing or a tattoo on the player. part: ${Object.keys(PARTS).join(', ')}. kind: writing or tattoo. Writing washes off.
@@ -2226,12 +2227,12 @@ const clothesNote = x => [['looks', 'attractiveness'], ['allure', 'allure'], ['g
 function drawYou() {
   $('you').hidden = !!testing && place !== 'Fight';
   $('ycount').textContent = `You: attractiveness ${looks()}, allure ${allure()}, physique ${Math.round(phys())}${hurt() >= 1 ? `, hurt ${Math.round(hurt())}` : ''}`;
-  const [bare, loud] = bareLine(); $('bare').textContent = bare; $('bare').hidden = !bare || !!testing || place === 'Create' || place === 'Start'; $('bare').className = loud ? 'loud' : '';
+  const [bare, loud] = bareLine(); $('bare').textContent = bare; if (loud && onStreet(place) && !testing) $('bare').innerHTML = `${esc(bare)}<button data-cover>Cover up</button>`; $('bare').hidden = !bare || !!testing || place === 'Create' || place === 'Start'; $('bare').className = loud ? 'loud' : '';
   const bar = (name, n, note) => `<section><div><span>${name}</span><span>${Math.floor(n)}</span></div><i><b style="width:${n}%"></b></i>${note ? `<span class="soft">${note}</span>` : ''}</section>`;
   $('ylist').innerHTML = `<div class="who big">${dollPic(myDoll(), 'full', 'You, as you look now')}<div class="bars wide">${bar('Attractiveness', looks(), 'Helps you get what you want. Comes from being clean, rested, fed, fit and well dressed.')}${bar('Allure', allure(), 'Gets you noticed. Better tips, more trouble.')}${bar('Physique', phys(), 'Grows with hard work and real food. Drops with hunger, junk food, exhaustion and sitting around.')}</div></div>
   <button data-editme>${State.variables.me ? `${esc(me().name || 'Your character')}: change how you look` : 'Create your character'}</button>
   <button data-desire>Arousal: ${State.variables.noDesire ? 'off' : 'on'}</button>
-  <button data-kinks>What you're into: ${kinksOn().length || 'nothing set'}</button><button data-trade>Sex work: ${tradeOn() ? 'on' : 'off'}</button><button data-lockon>Chastity: ${lockOn() ? 'on' : 'off'}</button>
+  <button data-kinks>What you're into: ${kinksOn().length || 'nothing set'}</button><button data-boldok>Going out undressed: ${State.variables.boldOK ? 'on' : 'off'}</button><button data-trade>Sex work: ${tradeOn() ? 'on' : 'off'}</button><button data-lockon>Chastity: ${lockOn() ? 'on' : 'off'}</button>
   <h2>Skills</h2><div class="bars">${Object.keys(SKILLS).map(k => bar(SKILLS[k], skill(k))).join('')}</div>
   <h2>Wearing</h2>${Object.keys(SLOTS).filter(k => k && worn(k)).map(k => { const x = worn(k); return `<div class="ev"><strong>${SLOTS[k]}: ${esc(x.name)}</strong><span class="soft">${[tearWord(tearOf(x.id)), clothesNote(x), slotShows(k) ? '' : 'covered'].filter(Boolean).join(', ')}</span>${canTakeOff(k) && place !== 'Fight' && place !== 'Collapse' && !testing ? `<button data-off="${k}">Take it off</button>` : ''}</div>`; }).join('')}<p class="soft">Nothing on: ${Object.keys(SLOTS).filter(k => k && !worn(k)).map(k => SLOTS[k].toLowerCase()).join(', ') || 'you\'re wearing something everywhere'}.</p>
   ${lockNote()}${drawSkin()}`;
@@ -2466,6 +2467,8 @@ function holds(c) {
     case 'notinto': return !kinkLevel(c.a);
     case 'shares': return kinkLevel(c.a) > 0 && !!all.people[v.withWho]?.kinks[c.a];
     case 'played': return v.lastPlay?.kink === c.a;
+    case 'exposed': return exposure() > 0;
+    case 'dared': return Object.keys(v.dares || {}).length > 0;
     case 'crossed': return crossed();
     case 'madeup': return madeUp();
     case 'madeover': return !!v.makeover;
@@ -2678,7 +2681,7 @@ const LIFE = {
   loans: [50, 100, 200], interest: 1.2, late: 1.15, cap: 2.5, errand: 40
 };
 const UPGRADES = { bed: ['A better mattress', 40, 'You sleep deeper.'], plate: ['A hot plate', 25, 'You can cook for yourself.'], radio: ['A radio', 20, 'Something to come home to.'] };
-const MOMENTS = { alone: 'Time alone', together: 'Going home with someone', client: 'With a client', onstage: 'During a set, between songs', stage: 'After a set on stage', private: 'After a private dance', locked: 'Giving somebody your key', unlocked: 'Being unlocked', askkey: 'Getting the key back', refused: 'Being told no', play: 'Trying something you\'re both into', madeover: 'After an order in the makeover game' };
+const MOMENTS = { alone: 'Time alone', together: 'Going home with someone', client: 'With a client', onstage: 'During a set, between songs', stage: 'After a set on stage', private: 'After a private dance', locked: 'Giving somebody your key', unlocked: 'Being unlocked', askkey: 'Getting the key back', refused: 'Being told no', play: 'Trying something you\'re both into', madeover: 'After an order in the makeover game', dare: 'After a dare' };
 const stress = () => Math.round(State.variables.stress ?? 15), desire = () => State.variables.noDesire ? 0 : Math.round(State.variables.desire ?? 10);
 let addStress = n => { const v = State.variables; if (!(god() && n > 0)) v.stress = limit((v.stress ?? 15) + n); };
 let addDesire = n => { const v = State.variables; if (!v.noDesire && !(god() && n > 0)) v.desire = limit((v.desire ?? 10) + n); };
@@ -2896,18 +2899,19 @@ let wearItem = id => {
   giveItem(id, -1); off(x.slot); if (x.slot === 'upper' && x.full) off('lower'); if (x.slot === 'lower' && all.items[on.upper]?.full) off('upper');
   on[x.slot] = id; v.wear = on;
 };
-const canTakeOff = slot => !(slot === 'genitals' && holder()) && (['Room', 'Dressing'].includes(place) || (slot === 'genitals' && lockItem()) || ['hat', 'glasses', 'outer', 'legs', 'shoes'].includes(slot));
+let canTakeOff = slot => !(slot === 'genitals' && holder()) && (['Room', 'Dressing'].includes(place) || (slot === 'genitals' && lockItem()) || ['hat', 'glasses', 'outer', 'legs', 'shoes'].includes(slot));
 let takeOff = slot => { if (!canTakeOff(slot)) return; const v = State.variables, on = { ...wear() }; if (all.items[on[slot]]) giveItem(on[slot], 1); delete on[slot]; v.wear = on; };
 /* One plain line about what's missing, and whether it matters. Shown near the top of the screen. */
 function bareLine() {
-  const top = topOn(), low = bottomOn(), under = !!worn('underlower'), chest = !!worn('underupper'), room = ['Room', 'Dressing'].includes(place), out = room ? ' You\'ll put something on before you go out.' : '';
+  const top = topOn(), low = bottomOn(), under = !!worn('underlower'), chest = !!worn('underupper'), room = ['Room', 'Dressing'].includes(place), out = room ? State.variables.boldOK ? skill('bold') >= needBold(exposure() || 1) || god() ? ' You\'ll go out like this.' : ' You\'re not bold enough to go out like this yet, but you can try.' : ' You\'ll put something on before you go out.' : '';
   if (!top && !low) return [(under || chest ? under ? 'You\'re in your underwear.' : 'You\'ve got nothing on from the waist down.' : 'You\'re naked.') + out, 1];
   if (!low) return [(under ? 'You\'ve got no trousers or skirt on, just underwear.' : 'You\'ve got nothing on from the waist down.') + out, 1];
   if (!top) return [(chest ? 'You\'ve got no top on over your underlayer.' : 'You\'ve got no top on.') + out, 1];
+  if (onlyCoat()) return ['There\'s nothing under your coat.', 0];
   const small = [!under && 'no underwear', !worn('shoes') && 'no shoes'].filter(Boolean); return small.length ? [`Dressed, but ${small.join(' and ')}.`, 0] : ['', 0];
 }
 /* Nobody walks out undressed: put on whatever is at hand before going outside. */
-function getDressed() {
+function getDressed(quiet) {
   const v = State.variables;
   for (const [slot, spare, need] of [['upper', 'tee1', () => !topOn()], ['lower', 'jeans1', () => !bottomOn()]]) {
     if (!need()) continue;
@@ -2916,7 +2920,7 @@ function getDressed() {
     if (!id && (id = Object.keys(stash).find(fits))) { stash[id]--; if (!stash[id]) delete stash[id]; giveItem(id, 1); }
     if (!id && (id = Object.keys(v.wardrobe || {}).find(fits))) { hang(id, -1); giveItem(id, 1); }
     if (!id) { id = spare; giveItem(id, 1); }
-    wearItem(id); setup.say(`You put on ${all.items[id].name.toLowerCase()} before you go out.`);
+    wearItem(id); if (!quiet) setup.say(`You put on ${all.items[id].name.toLowerCase()} before you go out.`);
   }
 }
 function drawSkin() {
@@ -3197,7 +3201,7 @@ const preview = () => dollPic(doll(meDraft, State.variables.me ? wear() : START_
 PASSAGES.Create = () => {
   const v = State.variables, first = !v.me; meDraft = meDraft || { ...me(), traits: [...me().traits] };
   const trait = k => `<label class="tick"><input type="checkbox" id="m-t-${k}" data-metrait="${k}"${meDraft.traits.includes(k) ? ' checked' : ''}><span>${TRAITLIST[k][0]}<br><span class="soft">${TRAITLIST[k][1]}</span></span></label>`;
-  let o = `<h2>${first ? 'Who are you?' : 'Your character'}</h2>\n<div class="creator"><div id="mefig">${preview()}</div><div><label for="m-name">Name</label><input id="m-name" data-me="name" maxlength="24" autocomplete="off" value="${esc(meDraft.name)}"><label for="m-age">Age (18 or older)</label><input id="m-age" data-me="age" type="number" inputmode="numeric" min="18" max="90" value="${meDraft.age}"></div></div>\n<div class="two"><div>${picks('pro', 'Pronouns', PRONOUNS)}</div><div>${picks('height', 'Height', HEIGHTS)}</div><div>${picks('build', 'Build', BUILDS)}</div><div>${picks('skin', 'Skin', SKIN)}</div><div>${picks('hair', 'Hair color', HAIR)}</div><div>${picks('style', 'Hair', STYLES)}</div><div>${picks('shape', 'Figure', SHAPES)}</div><div>${picks('beard', 'Facial hair', BEARDS)}</div></div>\n<div>${picks('body', 'Anatomy (only used by scenes you write)', BODIES)}</div>\n`;
+  let o = `<h2>${first ? 'Who are you?' : 'Your character'}</h2>\n${first ? 'Everybody in Haven City is an adult. All of them are men or trans women.\n' : ''}<div class="creator"><div id="mefig">${preview()}</div><div><label for="m-name">Name</label><input id="m-name" data-me="name" maxlength="24" autocomplete="off" value="${esc(meDraft.name)}"><label for="m-age">Age (18 or older)</label><input id="m-age" data-me="age" type="number" inputmode="numeric" min="18" max="90" value="${meDraft.age}"></div></div>\n<div class="two"><div>${picks('pro', 'Pronouns', PRONOUNS)}</div><div>${picks('height', 'Height', HEIGHTS)}</div><div>${picks('build', 'Build', BUILDS)}</div><div>${picks('skin', 'Skin', SKIN)}</div><div>${picks('hair', 'Hair color', HAIR)}</div><div>${picks('style', 'Hair', STYLES)}</div><div>${picks('shape', 'Figure', SHAPES)}</div><div>${picks('beard', 'Facial hair', BEARDS)}</div></div>\n<div>${picks('body', 'Anatomy (only used by scenes you write)', BODIES)}</div>\n`;
   if (first) o += `<div>${picks('from', 'What were you before the bus?', FROM)}<p class="soft" id="mefrom">${FROM[meDraft.from][1]}</p></div>\n<h2>Strengths and flaws</h2>\nPick up to two strengths. Each one needs a flaw to go with it.\n<div class="two">${Object.keys(TRAITLIST).filter(k => TRAITLIST[k][2] > 0).map(trait).join('')}</div>\n<h2>Flaws</h2>\n<div class="two">${Object.keys(TRAITLIST).filter(k => TRAITLIST[k][2] < 0).map(trait).join('')}</div>\n<div id="meerr" role="alert"></div>\n`;
   return o + link(first ? 'Begin' : 'Save', 'Create', () => {
     const m = meDraft, good = m.traits.filter(k => TRAITLIST[k][2] > 0).length, bad = m.traits.length - good;
@@ -3405,13 +3409,15 @@ function patrol(dest) {
 }
 const CAUGHT = {
   shop: ['The clerk is between you and the door. They look more tired than angry.', 'Pay double and apologize'], mark: ['They have you by the sleeve, and they\'re shouting. People are turning round.'],
+  bare: ['"Right," says the officer, looking firmly at the top of your head. "Let\'s have a word about trousers."'],
   house: ['Footsteps, a switch, somebody\'s breathing. You have about four seconds.'], patrol: ['"Evening," says the officer, and doesn\'t mean it. "Mind if I ask where you\'ve been tonight?"']
 };
 PASSAGES.Caught = () => {
   const v = State.variables, c = v.caught; if (!c) return link('Go on', 'Street', () => { place = 'Street'; });
-  const go = (label, f) => link(label, 'Caught', f) + '\n', free = (text, heat, back = 'Street') => { delete v.caught; delete v.job; addHeat(heat); setup.say(text); place = back; }, roll = n => god() || random(1, 100) <= limit(n, 5, 92), lost = text => { setup.say(text); arrest(c.sev); };
+  const go = (label, f) => link(label, 'Caught', f) + '\n', free = (text, heat, back = 'Street') => { if (c.kind === 'bare') getDressed(1); delete v.caught; delete v.job; addHeat(heat); setup.say(text); place = back; }, roll = n => god() || random(1, 100) <= limit(n, 5, 92), lost = text => { if (c.kind === 'bare') getDressed(1); setup.say(text); arrest(c.sev); };
   const h = heatIn(areaNow()), price = c.item ? Math.ceil(all.items[c.item].value * 2) : 0, bribe = Math.round(20 + h / 2 + record() * 10);
   let o = CAUGHT[c.kind][0] + '\n';
+  if (c.kind === 'bare') o += go('Get dressed, and say sorry', () => { const n = (v.bareWarned || 0) + 1; v.bareWarned = n; learn('bold', 1); if (n < 3 || roll(45 + skill('charm') * .4)) return free(n === 1 ? 'You get a warning, a blanket and a sticker about road safety.' : '"You again," says the officer. "One of these days I\'ll have to fill in the form."', 4); if (v.money >= BOLD.fine) { setup.earn(-BOLD.fine); return free(`It's a $${BOLD.fine} ticket. Under "reason", it just says "Obvious".`, -5); } lost('"Third time," says the officer. "I have to fill in the form."'); });
   o += go('Run (physique and stealth help)', () => { setup.add('energy', -8); if (roll(38 + phys() * .35 + skill('stealth') * .25 - (c.kind === 'house' ? 6 : 0) - h * .1)) { train(.3); learn('stealth', 1); free('Corner, alley, fence, and the shouting gets smaller.', c.kind === 'house' ? 24 : 14); } else lost('You make it as far as the corner.'); });
   o += c.kind === 'house' ? go('Hide (stealth helps)', () => { if (roll(34 + skill('stealth') * .55)) { learn('stealth', 2); free('You stand behind a coat for eleven minutes, being a coat. Then you leave by the window.', 12); } else lost('The wardrobe door opens. You both scream.'); })
     : go('Talk your way out (charm helps)', () => { if (roll(26 + skill('charm') * .5 + looks() * .18 - h * .2 - (hotGoods().length && c.kind === 'patrol' ? 10 : 0))) { learn('charm', 2); free(c.kind === 'patrol' ? '"Get home safe," the officer says at last.' : 'By the end, they\'re apologizing to you.', 3); } else { learn('charm', .6); lost('You hear yourself talking, and it isn\'t helping.'); } });
@@ -3432,7 +3438,7 @@ PASSAGES.Station = () => {
   const go = (label, f) => link(label, 'Station', f) + '\n', out = text => { delete v.arrest; v.area = 'home'; setup.say(text); place = 'Street'; };
   let o = `A bench, a clock, a form in triplicate. Anything stolen is in a clear bag with a number on it.\n"${cashText(a.fine)}, or ${a.days} day${a.days > 1 ? 's' : ''}," says the desk sergeant. "Up to you, really."\n`;
   o += v.money >= a.fine ? go(`Pay the fine (${cashText(a.fine)})`, () => { setup.earn(-a.fine); out('You sign three times. The daylight\'s very bright.'); }) : `You can't cover the fine.\n`;
-  if (a.sev < 4 && record() < 4) o += go('Offer to work it off (8 hours in an orange vest)', () => { setup.add('energy', -10); v.thirst = Math.max(v.thirst, 60); v.hunger = Math.max(v.hunger, 45); v.energy = Math.max(v.energy, 55); setup.pass(8); train(1); out('Eight hours of other people\'s litter. A child asks if you\'re an astronaut.'); });
+  if (a.sev < 4 && record() < 4) o += go('Offer to work it off (8 hours in an orange vest)', () => { setup.add('energy', -10); v.thirst = Math.max(v.thirst, 60); v.hunger = Math.max(v.hunger, 45); v.energy = Math.max(v.energy, 55); setup.pass(8); train(1); out('Eight hours of other people\'s litter. Somebody asks if you\'re an astronaut.'); });
   const friend = byName('people').filter(p => met(p.id) && liking(p.id) >= 40 && p.id !== 'crane1').sort((x, y) => liking(y.id) - liking(x.id))[0];
   if (friend) o += go(`Call ${friend.name}`, () => { like(friend.id, -10); setNpc(friend.id, { seen: v.minutes }); out(`${friend.name} comes, pays, and doesn't say anything until you're both outside. "Don't thank me," ${called(friend)[1]} ${friend.pro === 'they' ? 'say' : 'says'}. "Just don't make me do it twice."`); });
   return o + go(`Do the time (${a.days} day${a.days > 1 ? 's' : ''})`, () => { v.jail = { left: a.days, full: a.days }; delete v.arrest; setup.say('Belt, laces, pockets. The door makes exactly the sound you thought it would.'); place = 'Jail'; });
@@ -3606,7 +3612,7 @@ PASSAGES.Club = () => {
 PASSAGES.Clinic = () => {
   const v = State.variables, go = (label, f) => link(label, 'Clinic', f) + '\n', out = link('Back to the street', 'Street', () => setup.walk()), free = weekday() === 0;
   if (!isTime('day') && !god()) return 'The walk-in clinic is shut. It\'s open 8 AM to 6 PM.\n' + out;
-  let o = `Plastic chairs, a fish tank, a nurse called Imre who has seen everything and says so.${free ? ' Mondays are free.' : ''}\n`; const cost = free ? 0 : NIGHT.checkup;
+  let o = `Plastic chairs, a fish tank, a nurse called Imre who has seen everything and says so. Hormones are down the hall, free, and that queue has better conversation.${free ? ' Mondays are free.' : ''}\n`; const cost = free ? 0 : NIGHT.checkup;
   if (v.money >= cost) o += go(`Get a checkup (${cost ? '$' + cost : 'free'}, 1 hr)`, () => { setup.earn(-cost); if (!setup.pass(1)) return; const was = v.ill || v.illAt; delete v.ill; delete v.illAt; addStress(-5); setup.say(was ? '"Common, boring, and curable," says Imre, writing it down. "You came in. That\'s the whole trick. Take all of these, even once you feel fine."' : '"All clear," says Imre. "See you in a month. I mean that."'); });
   if (hurt() >= 5) o += v.money >= 15 || free ? go(`Get patched up (${free ? 'free' : '$15'})`, () => { setup.earn(free ? 0 : -15); v.hurt = Math.max(0, hurt() - 40); setup.pass(.5); setup.say('Six stitches and a lecture.'); }) : 'Getting patched up costs $15, or nothing on Mondays.\n';
   if (!carrying('condom1')) o += go('Take a handful from the bowl', () => { giveItem('condom1', 5); setup.say('"That\'s what the bowl\'s for," says Imre.'); });
@@ -3667,7 +3673,7 @@ function endShow(text, hush) {
   v.danced = setup.day(); setup.earn(tips - cut); addStress(s.crowd > 60 ? -6 : s.crowd < 25 ? 4 : 0); if (s.at !== 'busk') { addRep(1); for (const p of partners()) hearsay(p, 5); }
   v.fans = limit((v.fans || 0) + (s.crowd - 40) / 30 * Math.min(1, s.n / 15) * (s.at === 'club' ? 1 : .4));
   setup.say(`${text ? text + ' ' : ''}${hush ? '' : s.crowd > 75 ? 'They\'re on their feet.' : s.crowd > 45 ? 'It\'s a good, warm sort of clapping.' : 'Somebody claps. Somebody else joins in, to be kind.'}${hush ? '' : ' '}${s.n} minute${s.n === 1 ? '' : 's'}, ${cashText(tips)}${cut ? `, and ${cashText(cut)} of it to the house` : ''}.`);
-  if (s.n >= 5) { if (s.crowd > 55) thrill('watched', 7, 5, 3); if (s.crowd > 75) thrill('praise', 6, 2, 2); if (crossPieces().length) thrill('cross', 4, 2, 2); }
+  if (s.off.length) learn('bold', s.off.length * .25); if (s.n >= 5) { if (s.crowd > 55) thrill('watched', 7, 5, 3); if (s.crowd > 75) thrill('praise', 6, 2, 2); if (crossPieces().length) thrill('cross', 4, 2, 2); }
   if (s.at === 'club') { if (v.priv?.night === danceNight() && !v.priv.n && !v.collapsed) place = 'Private'; else v.pendMoment = 'stage'; }
 }
 /* One minute. */
@@ -3769,7 +3775,7 @@ const MOVES = {
   close: {
     club: ['Pick one face, and dance for them (charm helps)', ['They forget they\'re holding a drink.', 'They look behind them, to check you mean them. You do.', 'You hold their eye until they smile first.', 'Their friends start nudging them. They don\'t notice.']],
     bar: ['Work along the stools (charm helps)', ['You take a sip of somebody\'s drink and give it back.', 'You straighten a stranger\'s collar with one toe.', 'You crouch down, whisper "hello," and move on to the next stool.', 'You borrow a pair of reading glasses, and return them to the wrong person.']],
-    busk: ['Pull somebody in for a turn (charm helps)', ['She says no, no, no, and then she\'s dancing.', 'A courier gives you one full turn, parcel and all.', 'You bow to a man in a suit. He looks around, and bows back.', 'Someone\'s grandmother leads. You let her.']] }
+    busk: ['Pull somebody in for a turn (charm helps)', ['She says no, no, no, and then she\'s dancing.', 'A courier gives you one full turn, parcel and all.', 'You bow to a man in a suit. He looks around, and bows back.', 'A very old woman leads. You let her.']] }
 };
 PASSAGES.Stage = () => {
   const v = State.variables, s = v.show; if (!s) return link('Go on', 'Club', () => { place = 'Club'; });
@@ -3917,7 +3923,7 @@ $('story').addEventListener('change', e => {
   const id = e.target.id; render(); $(id)?.focus();
 });
 const KINK_NOTES = {
-  watched: 'A good crowd settles you. Works on any stage.', tease: 'Being locked, being refused your key, and being made to wait feel good.', charge: 'Setting the rules, and seeing them kept.', yield: 'Handing over the decisions to somebody you trust.',
+  watched: 'A good crowd settles you. Works on any stage, and outdoors if you\'ve switched on "Going out undressed".', tease: 'Being locked, being refused your key, and being made to wait feel good.', charge: 'Setting the rules, and seeing them kept.', yield: 'Handing over the decisions to somebody you trust.',
   tied: 'Only ever with somebody you\'re seeing. Never with a client.', praise: 'Being told you did well, by somebody who means it.', dress: 'Good clothes ease your stress while you\'re wearing them.', marks: 'Ink, writing, and having somebody\'s words on you.',
   cross: 'Eases your stress while you\'re wearing it. Hidden under your clothes, it\'s a secret. On show, it\'s a statement.', femme: 'Being made over, "against your will", by somebody you\'re seeing. It\'s a game you both agree to: they give orders, you put up a fight, and "not today" always works.'
 };
@@ -4032,7 +4038,7 @@ const WANTS_TALK = {
 const REMARKS = [
   [() => State.variables.hygiene < 25, 'They breathe through their mouth, politely.', -12], [() => hurt() > 25, 'They look at the state of your face. "Who did that?"', 5], [() => crossed() && madeUp(), 'They look at you, all of you, the way people look at a good painting. "Well, now," they say.', 9],
   [() => ['outer', 'upper', 'lower'].some(s => worn(s) && tearOf(worn(s).id) >= 80), 'They look at what\'s left of your clothes, and then very hard at something else.', -5], [() => rep() >= 45, 'They know who you are. You can see them remember what they\'ve heard.', -4], [() => (State.variables.fans || 0) > 40, '"You\'re the dancer," they say, delighted.', 10],
-  [() => looks() >= 78, 'They stand up a bit straighter when they see you.', 8], [() => skin().some(m => m.part === 'face' || m.part === 'hands' || m.part === 'neck'), 'They read your skin before they look at your eyes.', 0], [() => worn('hat')?.id === 'tophat1', '"Nice hat," they say. They mean it.', 6], [() => State.variables.energy < 25, '"You look worse than I feel," they say.', 2]
+  [() => (State.variables.bareFame || 0) >= 25, 'They look at your face, and then they work out where they know you from. "I didn\'t recognize you," they say, "with your clothes on."', 6], [() => looks() >= 78, 'They stand up a bit straighter when they see you.', 8], [() => skin().some(m => m.part === 'face' || m.part === 'hands' || m.part === 'neck'), 'They read your skin before they look at your eyes.', 0], [() => worn('hat')?.id === 'tophat1', '"Nice hat," they say. They mean it.', 6], [() => State.variables.energy < 25, '"You look worse than I feel," they say.', 2]
 ];
 const newWant = m => { const k = Object.keys(WANTS_TALK).filter(x => x !== m.want); m.want = k[random(0, k.length - 1)]; m.clue = random(0, 1); };
 
@@ -4157,6 +4163,143 @@ PASSAGES.Close = () => {
   return o + (c.heat < 72 ? go('Let the rest fade out', finishClose) : '') + stop();
 };
 
+/* =====================================================================
+   BEING SEEN: going out undressed, being spotted, and dares. Off until the player switches it on under "You".
+   v.boldOK = the switch   v.sight = { k } somebody who has just noticed   v.dare = { id, step, nerve, eyes, sit, was, with, n }   v.dares = { id: times done }   v.bareFame = 0-100, how much people talk
+   Boldness is a skill: it only goes up. How undressed somebody can go depends on it, and so does how much it costs them.
+   Everybody in this city is an adult. Nobody touches the player, nobody follows them, and a fight never starts because of it. The player can cover up at any moment, for nothing.
+   The people who see can be pleased, bored or put out, but it's never aimed at somebody who has asked for it to stop.
+   ===================================================================== */
+const BOLD = { need: { 1: 0, 2: 12, 3: 30 }, day: 14, seen: 42, dayEyes: 1.5, fine: 25 };
+const DARK = () => isTime('late');
+/* 0 dressed, 1 underwear or no shirt, 2 half bare, 3 naked. A long coat covers everything. */
+function exposure() {
+  const flat = me().shape === 'straight', outer = worn('outer'), closed = outer && drawnAs(outer.id).k === 'coat', low = bottomOn() || closed, high = topOn() || !!outer;
+  const bottom = low ? 0 : worn('underlower') ? 1 : 2, top = high ? 0 : worn('underupper') || flat ? 1 : 2; return bottom === 2 && top && !worn('underupper') ? 3 : Math.max(bottom, top);
+}
+const onlyCoat = () => !exposure() && !!worn('outer') && !bottomOn() && !worn('underlower'), bareUnder = () => !exposure() && !worn('underlower');
+const outdoors = () => onStreet(place) || place === 'Sight' || place === 'Dare';
+const needBold = l => BOLD.need[l] + (DARK() ? 0 : BOLD.day);
+/* Called every time the player reaches a street. */
+function doorCheck() {
+  const v = State.variables, l = exposure(); if (!l) return; if (!v.boldOK) return getDressed();
+  if (god() || skill('bold') >= needBold(l)) { if (!v.bareSince) { v.bareSince = v.minutes; setup.say({ 1: 'You step outside like that. The air notices before anybody else does.', 2: 'You step outside. There\'s a great deal of weather, all of a sudden.', 3: 'You step outside with nothing on at all. The door clicks shut behind you.' }[l]); } return; }
+  if (v.boldTry !== setup.day()) { v.boldTry = setup.day(); v.boldTries = 0; } if (v.boldTries < 3) { v.boldTries++; learn('bold', 2.2); addDesire(3); }
+  getDressed(1); setup.say(['You get as far as the door, with your hand on the handle. Not yet.', 'You open it an inch, and shut it again, with your heart going like a train.', 'One foot over the step. Then you laugh, and go back in.'][random(0, 2)] + ' You put something on first.' + (DARK() ? '' : ' It might be easier after dark.'));
+}
+/* Shops, clinics and other people's rooms: something goes on first. */
+const DOORS_CLOSED = ['Market', 'Laundromat', 'Soup Kitchen', 'Labor Hall', 'Hostel', 'Landlord', 'Lender', 'Parlor', 'Clinic'];
+const coverIndoors = () => { if (exposure() && (DOORS_CLOSED.includes(place) || customPlace(place) || personAt(place))) { getDressed(1); setup.say('You cover up at the door.'); } };
+{
+  const pass = setup.pass, can = canTakeOff;
+  setup.pass = (h, asleep) => {
+    const v = State.variables, ok = pass(h, asleep), t = Math.min(h, 3); if (!v.boldOK || !outdoors()) return ok; const l = exposure();
+    if (l) { learn('bold', t * l * .35); thrill('watched', t * l * 1.4, t * l, t * .4) || addStress(t * l * 1.6 * (1 - skill('bold') / 110)); addHeat(t * l * (DARK() ? .8 : 1.6)); setup.add('energy', -t * l * .6); }
+    else if (onlyCoat() || bareUnder()) { learn('bold', t * .12); thrill('watched', t * .8, t * .9, t * .2); }
+    return ok;
+  };
+  canTakeOff = slot => can(slot) || !!(State.variables.boldOK && onStreet(place) && slot !== 'genitals');
+}
+const talkMore = n => { const v = State.variables; v.bareFame = limit((v.bareFame || 0) + n); };
+/* People who are dating the player hear about it. */
+function wordGetsBack() {
+  const v = State.variables; if (v.bareTold === setup.day()) return; const p = partners().find(() => random(1, 100) <= 20 + (v.bareFame || 0) * .4); if (!p) return; v.bareTold = setup.day(); const w = who(p);
+  if (p.kinks.watched) { like(p.id, 3); addDesire(5); setup.say(`There's a message from ${w.N}: "Was that you? Tell me it was you."`); } else if (p.jealous) { like(p.id, -4); setup.say(`${w.N} has heard. "Everybody's seen you but me this week," ${w.they} say${w.s}.`); } else { like(p.id, 1); setup.say(`${w.N} has heard. ${w.They} think${w.s} it's the funniest thing that's happened all month.`); }
+}
+
+/* ---------- being spotted ---------- */
+/* at: a district, or 'any'. row: only on Lantern Row. good: which answer goes down best. */
+const SIGHTS = {
+  window: { text: 'A light goes on, two floors up. Somebody comes to the window with a cup of tea, and stays there.', good: 'own', own: 'You stop under the lamp and give them a slow turn. The cup goes down. Then you hear clapping, one person\'s worth.', wave: 'You wave. After a second, they wave the cup.', hide: 'You step out of the light. The curtain waits a while, and then gives up.' },
+  taxi: { text: 'A taxi comes round the corner, slows right down, and winds its window open.', good: 'wave', own: '"You\'ll catch your death!" shouts the driver, delighted, and drives off with the window still open.', wave: '"Need a lift, or a towel?" You wave him on. He sounds the horn all the way to the bridge.', hide: 'You\'re a doorway. You\'re part of the doorway. The taxi drives on, disappointed.' },
+  smoker: { text: 'An old man in a vest is smoking on a fire escape. He looks down at you. He looks at the end of his cigarette.', good: 'own', own: '"Cold, is it?" he says. "Not yet," you say. He laughs until he has to hold the rail.', wave: 'He salutes you with two fingers. You get the feeling he\'s seen a few of these.', hide: 'By the time he\'s leaned over for a better look, there\'s nothing there. He\'ll be telling people about it for years.' },
+  dog: { text: 'A woman\'s walking a very small dog. The dog sees you first, and it\'s the best night of its life.', good: 'wave', own: 'You stand your ground, hands on hips. "He doesn\'t like most people," she says, and she keeps her eyes very politely on your eyes.', wave: 'You crouch down and say hello to the dog. It\'s a perfectly ordinary conversation, apart from one thing.', hide: 'You get behind a post box. The dog tells everybody exactly where you are.' },
+  couple: { text: 'Two men, arm in arm, on their way home. "Is that," says one. "Don\'t stare," says the other, staring.', good: 'own', own: '"Evening," you say, as you go past. "Evening," they say. You hear them hold it in all the way to the corner.', wave: '"Good for you, love!" calls the taller one, and gets hit with a hat.', hide: 'You find a wall to be behind. "I told you not to stare," says the wall.' },
+  bike: { text: 'A courier goes by, looks back over his shoulder, and rides very slowly into a row of bins.', good: 'wave', own: 'You take a bow. A lid rolls all the way across the street, and falls over.', wave: '"You all right?" you call. "Never better," says a voice from inside the bins.', hide: 'You leave him to it. He\'ll never be able to explain it.' },
+  cross: { text: '"Oh, for heaven\'s sake," says a woman with her shopping, and she isn\'t joking. "Not in front of my door."', good: 'hide', own: '"It\'s a free city," you say. "It\'s a free pavement," she says. "That\'s my step." It doesn\'t feel as good as the others did.', wave: 'You apologize, and she sniffs. "You\'ll want a scarf, at least," she says, as you go.', hide: 'Fair enough. You take it somewhere else. She nods, once, and gets her keys out.' },
+  camera: { text: 'A camera on a bracket turns, whirring, and finds you. Its little red light looks surprised.', good: 'hide', own: 'You give it your best side. Somewhere, a guard spits out his coffee.', wave: 'You wave. It wobbles up and down. You\'re almost sure that was a nod.', hide: 'You count its sweep, and cross on the turn. That\'s a useful thing to have learned.' },
+  shift: { at: ['docks1', 'mill1', 'rail1'], text: 'Six people on their break are sitting along a wall with their sandwiches. All six stop chewing.', good: 'own', own: 'You walk the length of the wall like it\'s a stage. When you get to the end, six bits of cardboard go up: 8, 9, 7, 9, 9, and one that just says HAT?', wave: '"Lovely night for it," says the one with the flask, and offers you some.', hide: 'You go round the back of a container. Somebody starts up a slow, hopeful clap.' },
+  sashes: { at: ['lantern1'], row: 1, text: 'Eight women in sashes come out of a bar all at once, and see you, and scream. It\'s the good kind.', good: 'own', own: 'They make a tunnel out of their arms, and you go through it like you\'ve just won something. When you come out, you\'re wearing a sash and holding eleven dollars.', money: 11, wave: 'You blow them a kiss. Eight come back. One of them hits a policeman\'s horse.', hide: '"Come back!" they shout at the alley. "We\'re NICE!"' },
+  tide: { at: ['tide1'], text: 'There\'s a man fishing off the wall in the dark, in a very good hat. He looks you up and down, and shuffles along to make room.', good: 'wave', own: 'You stand at the rail with your arms out, and let the sea wind have a good look. "Bracing," he says.', wave: 'You sit down next to him. He hands you the spare rod. Neither of you mentions it.', hide: 'You go down the steps to the dark end. "Mind the crabs," he calls.' },
+  hill: { at: ['hill1', 'glass1'], text: 'A very expensive car stops. The back window comes down four inches. "Is it," says a voice, "for charity?"', good: 'own', own: '"Yes," you say. A folded twenty comes out through the gap.', money: 20, wave: 'You shake your head. "Pity," says the voice. The window goes up.', hide: 'You\'re behind a hedge clipped into a swan. It\'s a very good hedge.' },
+  patrol: { police: 1, text: 'Headlights, slow ones, and a blue lamp that isn\'t lit yet. It\'s a patrol car, and it hasn\'t seen you. It\'s about to.' }
+};
+function spotted(dest) {
+  const v = State.variables, l = exposure(); if (!v.boldOK || !l || god() && random(0, 1) || !onStreet(dest) || random(1, 100) > BOLD.seen * (DARK() ? 1 : BOLD.dayEyes)) return false;
+  const id = areaNow(), police = l > 1 && random(1, 100) <= 12 + heatIn(id) * .5 && !(id === 'lantern1' && DARK()), k = police ? ['patrol'] : Object.keys(SIGHTS).filter(k => k !== 'patrol' && k !== v.lastSight && (!SIGHTS[k].at || SIGHTS[k].at.includes(id)) && (!SIGHTS[k].row || DARK())), local = k.filter(x => SIGHTS[x].at);
+  v.sight = { k: local.length && random(0, 2) === 0 ? local[random(0, local.length - 1)] : k[random(0, k.length - 1)] }; v.lastSight = v.sight.k; place = 'Sight'; return true;
+}
+const bareCaught = () => { addHeat(8); caught('bare', 1); };
+PASSAGES.Sight = () => {
+  const v = State.variables, S = SIGHTS[v.sight?.k], l = Math.max(1, exposure()), go = (label, f) => link(label, 'Sight', () => { delete v.sight; place = 'Street'; f(); }) + '\n'; if (!S) return go('Go on', () => {});
+  const calm = () => limit(1 - skill('bold') / 100, .1, 1), feel = (good, exp) => { learn('bold', exp * (.4 + l * .22)); const liked = thrill('watched', good ? 5 + l : 1, 3 + l, 2); if (!liked) addStress(good ? 2 * l * calm() - 2 : 3 * l * calm() + 1); };
+  if (S.police) return S.text + '\n' + go('Get out of the light (stealth helps)', () => { if (random(1, 100) <= 45 + skill('stealth') * .5) { learn('stealth', 1.5); learn('bold', 2); addStress(4 * calm()); setup.say('You stand behind a drainpipe that\'s narrower than you are. The car rolls by. Your heart takes a bit longer.'); } else bareCaught(); })
+    + go('Run for it (physique helps)', () => { setup.add('energy', -8); if (random(1, 100) <= 38 + phys() * .5) { train(.4); learn('bold', 2); addHeat(5); setup.say('Bare feet are very quiet. You\'re two streets away before the siren even clears its throat.'); } else bareCaught(); })
+    + go('"Evening, officer" (boldness helps)', () => { if (random(1, 100) <= 15 + skill('bold') * .55 + skill('charm') * .2) { learn('bold', 3); learn('charm', 1); talkMore(3); setup.say('The window comes down. There\'s a very long silence. "We\'re going to drive round the block," says the officer. "Once."'); } else bareCaught(); })
+    + go('Cover up, quickly', () => { getDressed(1); addStress(2 * calm()); setup.say('You\'re doing up the last button when the lights go over you. The car doesn\'t even slow down.'); });
+  const act = (label, k, exp) => go(label, () => { const good = S.good === k; feel(good, good ? exp * 1.4 : exp); talkMore(k === 'own' ? 1.5 * l : k === 'wave' ? l : .3); if (k === 'own' && !good) addHeat(2 * l); if (k === 'own' && S.money) setup.earn(S.money); if (k === 'hide') learn('stealth', .8); setup.say(S[k]); if (k !== 'hide') wordGetsBack(); });
+  return `${S.text}\n` + act('Own it', 'own', 2.4) + act('Say hello', 'wave', 1.8) + act('Step out of sight', 'hide', .8) + go('Cover up', () => { getDressed(1); learn('bold', .4); setup.say('That\'s enough for tonight. You get your clothes on, and you\'re just somebody on a street again.'); });
+};
+
+/* ---------- dares ---------- */
+/* wear: what's left on. need: boldness. len: how far it is. calm: a quiet place, with fewer eyes. */
+const DARES = {
+  coat: { name: 'Nothing but a coat', need: 0, wear: 'coat', len: 5, calm: 1, start: 'One long coat, done up to the neck, and not a stitch under it. Round the block and back. Nobody will know. That\'s the whole trouble.', done: 'You get home and lean on the door. Four people said good evening to you. One of them asked for directions, and you gave them, in detail.' },
+  block: { name: 'Round the block in your underwear', need: 6, wear: 'under', len: 5, start: 'Your clothes are folded on a wall. It\'s one block. People have walked round it for a hundred years without it being anything special.', done: 'You come round the last corner at a run that you\'d describe as a stroll. Your clothes are where you left them. You aren\'t quite.' },
+  roof: { name: 'The tower roof, arms out', at: 'flats1', need: 14, wear: 'none', len: 4, calm: 1, start: 'Twenty floors up, there\'s a door that says NO, and it doesn\'t lock. The wind comes straight off the sea.', done: 'You stand at the edge of the light with your arms out, and the whole city glitters at you as if it had been told to. Nobody\'s looking up. Somebody might be.' },
+  sea: { name: 'Swim off the seawall', at: 'tide1', need: 12, wear: 'none', len: 5, calm: 1, start: 'The water\'s black, and it\'s making little inviting noises against the steps.', done: 'It\'s so cold that you shout, and the shout goes all the way across and comes back. You float there like something that was always meant to be in the sea.', fx: { hygiene: 25 } },
+  yard: { name: 'Through the railyard and back', at: 'rail1', need: 20, wear: 'none', len: 6, start: 'Nine tracks, a signal lamp, and a lot of dark in between. You touch the far fence, and you come back. Those are the rules. You made them up.', done: 'You slap the far fence, and it rings the entire length of the yard. You come back across nine tracks like a small, bare express.' },
+  fountain: { name: 'Dance in the park fountain', at: 'park1', need: 26, wear: 'none', len: 6, start: 'The fountain in Harrow Park is lit from underneath. It was obviously built for this, whatever the plaque says.', done: 'You finish with one arm up, like the statue. An owl says something. You decide it\'s applause.', fx: { hygiene: 15 }, dance: 1 },
+  glass: { name: 'Past every window on Glass Row', at: 'glass1', need: 38, wear: 'none', len: 7, start: 'Six hundred windows, polished every morning. You can see yourself in all of them. So can anyone who\'s working late.', done: 'By the far end you\'ve stopped looking at the doors and started looking at yourself. All six hundred of you. You look like you know something.' },
+  row: { name: 'Lantern Row, end to end', at: 'lantern1', need: 50, wear: 'none', len: 8, start: 'It\'s half a mile, it\'s the brightest street in the city, and it\'s late, so everybody\'s here. You hand your clothes to Odette\'s doorman. He gives you a ticket for them.', done: 'By the halfway lamp they\'re leaning out of windows. By the end there\'s a band. The doorman takes your ticket without a word, and then he shakes your hand.', crowd: 1, money: 45 }
+};
+const SITS = {
+  clear: ['Nobody. Just you and the hum of the lamps.', 'It\'s empty all the way to the corner.'], lights: ['Headlights slide along the wall, coming your way.', 'An engine, close, and getting closer.'], window: ['A curtain moves. There\'s a face in the gap.', 'Somebody\'s come out on a balcony with a drink.'],
+  steps: ['Footsteps round the corner, and keys.', 'A torch, swinging, not far off.'], crowd: ['A bar door opens, and a whole table\'s worth of people comes out.', 'There\'s a queue. It\'s stopped being a queue. It\'s turned round.']
+};
+/* For each move: [steps, eyes, nerve, thrill] when things are clear, lights, window, steps, crowd. */
+const DARE_MOVES = {
+  walk: ['Walk on', { clear: [1, 4, 3, 1], lights: [1, 26, -14, 2], window: [1, 10, -5, 2], steps: [1, 22, -13, 2], crowd: [1, 20, -12, 2] }, ['Chin up, one foot, then the other one.', 'You walk as if you had somewhere to be.']],
+  linger: ['Take your time', { clear: [1, 11, 9, 5], lights: [0, 34, -16, 4], window: [1, 15, 2, 5], steps: [0, 30, -15, 4], crowd: [1, 25, -7, 5] }, ['You slow right down. The air goes all the way round you.', 'You stop, and feel exactly how outside you are.']],
+  own: ['Make a show of it', { clear: [0, 8, 5, 3], lights: [0, 30, -6, 5], window: [1, 10, 13, 8], steps: [0, 26, -8, 4], crowd: [1, 13, 15, 9] }, ['You turn, slowly, like something in a jeweler\'s window.', 'You take a bow, and hold it a second longer than you need to.']],
+  hide: ['Find a shadow', { clear: [0, -6, 0, 0], lights: [0, -14, 3, 2], window: [0, -8, -3, 0], steps: [0, -14, 3, 2], crowd: [0, -8, -5, 0] }, ['There\'s a doorway. You become it.', 'You stand behind something thin, and think thin thoughts.']],
+  run: ['Run for it', { clear: [2, 18, -8, 2], lights: [2, 27, -10, 3], window: [2, 25, -10, 2], steps: [2, 31, -10, 3], crowd: [2, 27, -11, 3] }, ['You go. It\'s amazing how fast you are with nothing to carry.', 'Bare feet, cold stone, and an enormous grin.']]
+};
+const newSit = d => { const D = DARES[d.id], pool = D.crowd ? ['crowd', 'crowd', 'window', 'lights', 'clear'] : D.calm ? ['clear', 'clear', 'clear', 'window', 'steps', 'lights'] : ['clear', 'clear', 'lights', 'window', 'steps']; d.sit = pool[random(0, pool.length - 1)]; d.clue = random(0, 1); };
+const dareFits = k => { const D = DARES[k]; return !D.at || D.at === areaNow(); }, hasCoat = () => ['wool1', ...Object.keys(all.items).filter(id => all.items[id].slot === 'outer' && drawnAs(id).k === 'coat')].find(id => wearing(id) || carrying(id));
+function startDare(id, withWho) {
+  const v = State.variables, D = DARES[id], was = { ...wear() }, on = {}; if (was.genitals) on.genitals = was.genitals; if (D.wear === 'coat') { const c = hasCoat(); on.outer = c; if (was.shoes) on.shoes = was.shoes; v.dareCoat = was.outer === c ? '' : c; } if (D.wear === 'under') for (const s of ['underupper', 'underlower', 'shoes', 'legs']) if (was[s]) on[s] = was[s];
+  v.wear = on; if (D.wear === 'under' && !on.underlower) on.underlower = 'pants1'; v.dare = { id, step: 0, nerve: Math.round(limit(42 + (skill('bold') - D.need) * .6 + (withWho ? 18 : 0), 30, 90)), eyes: DARK() ? 0 : 18, was, with: withWho || '', n: 0 }; newSit(v.dare); setup.say(D.start); place = 'Dare';
+}
+/* Clothes back on, exactly as they were. */
+function dressAfter() { const v = State.variables, d = v.dare; if (!d) return; v.wear = d.was; delete v.dareCoat; }
+function endDare(how) {
+  const v = State.variables, d = v.dare, D = DARES[d.id], times = v.dares?.[d.id] || 0, p = d.with && all.people[d.with], w = p && who(p); dressAfter(); delete v.dare; delete v.bareSince; place = 'Street';
+  if (how === 'caught') { addHeat(6); setup.say('A torch, and a voice behind it. Your clothes come flying at you out of the dark.'); return caught('bare', 1); }
+  if (!setup.pass(.5)) return;
+  if (how === 'bail') { learn('bold', 1.5); addStress(3 * (1 - skill('bold') / 110)); setup.say(`You grab your clothes and get into them any old how. It still counts for something.${w ? ` "Halfway's further than most," says ${w.N}.` : ''}`); if (p) like(p.id, 1); return; }
+  v.dares = { ...v.dares, [d.id]: times + 1 }; learn('bold', times ? 2 : 5 + D.need / 12); addDesire(8); thrill('watched', 14, 6, 6) || addStress(-6); talkMore(D.crowd ? 12 : D.calm ? 1 : 4); if (D.money) setup.earn(D.money); if (D.dance) learn('dance', 1); for (const k in D.fx || {}) setup.add(k, D.fx[k]);
+  setup.say(D.done + (D.money ? ` There's ${cashText(D.money)} in your shoes.` : '')); if (p) { like(p.id, 6); setNpc(p.id, { seen: v.minutes }); setup.say(`${w.N} is waiting with your clothes over one arm, and forgets to hand them back for a bit.`); v.withWho = p.id; } else wordGetsBack(); v.pendMoment = 'dare';
+}
+function dareMove(m) {
+  const v = State.variables, d = v.dare, D = DARES[d.id], slip = !god() && random(1, 100) <= (m === 'run' ? 24 - phys() * .2 : m === 'hide' && ['lights', 'steps'].includes(d.sit) ? 26 - skill('stealth') * .25 : 0); let [step, eyes, nerve, warm] = DARE_MOVES[m][1][d.sit]; if (slip) { step = 0; eyes = m === 'run' ? eyes * .6 : 17; nerve -= 7; } const lines = DARE_MOVES[m][2], calm = 1 - skill('bold') / 160;
+  d.n++; d.run = d.last === m ? (d.run || 1) + 1 : 1; d.last = m; d.step += step; d.eyes = limit(d.eyes + (eyes > 0 ? eyes * (D.calm ? .75 : 1) * (DARK() ? 1 : 1.25) : eyes) - 2); d.nerve = limit(d.nerve + (nerve < 0 ? nerve * calm : nerve) - (m === 'hide' && d.run > 2 ? 8 : 0)); setup.add('energy', m === 'run' ? -4 : -1); if (m === 'run') train(.1); if (m === 'hide') learn('stealth', .3); learn('bold', .15 * (1 + warm / 5)); addDesire(warm * .3);
+  setup.say(slip ? m === 'run' ? 'You stub your toe on a curb, and say so, loudly.' : 'It\'s a good shadow. It\'s just a bit small.' : lines[random(0, lines.length - 1)] + ({ lights: { hide: ' The headlights go over, and past.' }, steps: { hide: ' The footsteps go by. They were whistling.' }, window: { own: ' There\'s a whistle from up there, a long, admiring one.' }, crowd: { own: ' The whole street cheers.' } }[d.sit]?.[m] || ''));
+  if (v.energy < 4 && !god()) return endDare('bail'); if (d.eyes >= 100 && !god()) return endDare(D.crowd ? 'bail' : 'caught'); if (d.nerve <= 0 && !god()) return endDare('bail'); if (d.step >= D.len) return endDare('done'); newSit(d);
+}
+PASSAGES.Dare = () => {
+  const v = State.variables, d = v.dare, go = (label, f, cls) => link(label, 'Dare', f, cls) + '\n';
+  if (!d) {
+    let o = `Things you could dare yourself to do here.${DARK() ? '' : ' It\'s broad daylight, so there\'ll be more eyes.'}\n`, n = 0; const b = skill('bold'), p = partners().find(p => p.kinks.watched && kinkLevel('watched') && npc(p.id).kinkSaid?.watched), w = p && who(p); if (p) o += go(v.dareWith ? `Go alone` : `Ask ${w.N} to come and hold your clothes`, () => { v.dareWith = v.dareWith ? '' : p.id; if (v.dareWith) setup.say(`"Hold your clothes," ${w.they} say${w.s}. "What an awful job. Yes."`); });
+    for (const k of Object.keys(DARES).filter(dareFits)) { const D = DARES[k], done = v.dares?.[k] || 0, need = D.need + (DARK() || D.wear === 'coat' ? 0 : BOLD.day); n++; o += D.wear === 'coat' && !hasCoat() ? `${D.name}: you'd need a long coat.\n` : b < need && !god() ? `${D.name}: not yet. It takes boldness ${need}, and yours is ${Math.floor(b)}.\n` : v.energy < 15 && !god() ? `${D.name}: you're too tired.\n` : go(D.name + (done ? ` (done ${done === 1 ? 'once' : done + ' times'})` : ''), () => { startDare(k, v.dareWith); delete v.dareWith; }); }
+    const far = Object.values(DARES).filter(D => D.at && D.at !== areaNow() && b >= D.need).map(D => `${D.name.toLowerCase()} (${all.areas[D.at]?.name})`); if (far.length) o += `Somewhere else: ${esc(far.join(', '))}.\n`;
+    return o + go('Not tonight', () => { delete v.dareWith; place = 'Street'; });
+  }
+  const D = DARES[d.id], left = D.len - d.step;
+  return `<div class="bars duel">${talkBar('Your nerve', d.nerve > 65 ? 'Steady' : d.nerve > 30 ? 'Jumpy' : 'Going', d.nerve)}${talkBar('Eyes on you', d.eyes < 30 ? 'Hardly any' : d.eyes < 65 ? 'Some' : 'A lot', d.eyes)}</div>\n<p class="soft">${left === 1 ? 'Nearly there.' : `${left} more stretches to go.`}</p><div class="intent">${SITS[d.sit][d.clue]}</div>\n<div class="moves">` + Object.keys(DARE_MOVES).map(m => link(DARE_MOVES[m][0], 'Dare', () => dareMove(m))).join('') + '</div>\n' + go('Stop, and get dressed', () => endDare('bail'));
+};
+const dareLink = () => State.variables.boldOK ? link('Dare yourself', 'Dare', () => { place = 'Dare'; }) + '\n' : '';
+
 
 /* =====================================================================
    DEV MODE: change anything and force any encounter. It edits the real run.
@@ -4166,7 +4309,7 @@ let devOpen = {};
 function devDo(f, leave) {
   State.variables = JSON.parse(JSON.stringify(saved.vars)); place = saved.place;
   const v = State.variables; v.msg = '';
-  if (leave || place === 'Collapse' || place === 'Start') { for (const k of ['fight', 'tale', 'pend', 'pendStory', 'pendMoment', 'afterFight', 'caught', 'arrest', 'jail', 'job', 'show', 'priv', 'play', 'meet', 'close', 'after', 'client', 'goTo']) delete v[k]; v.collapsed = ''; if (!placeOk(place) || ['Collapse', 'Start', 'Fight', 'Event', 'Story', 'Map', 'Create', 'Crime', 'Lift', 'House', 'Caught', 'Station', 'Jail', 'Stage', 'Private', 'Kinks', 'Play', 'Meet', 'Close', 'After', 'Row', 'Client'].includes(place) || personAt(place)) place = streetOf(areaNow()); }
+  if (leave || place === 'Collapse' || place === 'Start') { for (const k of ['fight', 'tale', 'pend', 'pendStory', 'pendMoment', 'afterFight', 'caught', 'arrest', 'jail', 'job', 'show', 'priv', 'play', 'meet', 'close', 'after', 'sight', 'dare', 'client', 'goTo']) delete v[k]; v.collapsed = ''; if (!placeOk(place) || ['Collapse', 'Start', 'Fight', 'Event', 'Story', 'Map', 'Create', 'Crime', 'Lift', 'House', 'Caught', 'Station', 'Jail', 'Stage', 'Private', 'Kinks', 'Play', 'Meet', 'Close', 'After', 'Sight', 'Dare', 'Row', 'Client'].includes(place) || personAt(place)) place = streetOf(areaNow()); }
   f(v); render();
 }
 const devGo = f => { devDo(f, true); show('game'); };
@@ -4190,6 +4333,7 @@ function drawDev() {
     + box('crime', 'Crime and police', slide('heat', 'Police attention here', heatIn(areaNow())) + slide('rep', 'Street name', rep()) + act('stop', 'Get stopped by the police') + act('arrest', 'Get arrested') + act('jail', 'Go to jail for 3 days') + act('house', 'Start a break-in here') + act('loot', 'Give me one of each stolen thing') + act('wipe', 'Clear my record and all heat'))
     + box('night', 'Marigold House and chastity', act('stage', 'Go on stage') + act('bardance', 'Dance on the bar') + act('busk', 'Dance on the street') + choose('dturn', Object.fromEntries(Object.keys(TURNS).map(k => [k, k])), 'What happens') + act('turn', 'Make it happen in a set') + act('private', 'Give a private dance') + act('client', 'Meet a client on the street') + act('client2', 'Meet a client in the house') + act('lockme', lockItem() ? 'Unlock me' : 'Lock me') + choose('dl', names('people'), 'Who holds the key') + act('givekey', 'Give them the key') + act('ill', v.ill ? 'Cure me' : 'Make me ill') + act('again', 'Let me work and dance again tonight'))
     + box('meet', 'Encounters', choose('dms', Object.fromEntries(STRANGERS.map(s => [s.id, s.name])), 'Stranger') + choose('dmn', { 0: 'First meeting', 1: 'Second meeting', 2: 'Third, if you helped', 4: 'Third, if you didn\'t', 3: 'After that' }, 'Which meeting') + act('meet', 'Meet them') + choose('dmc', Object.fromEntries(byName('people').filter(p => p.romance).map(p => [p.id, p.name])), 'Somebody') + act('close', 'Be close with them') + act('rip', 'Tear my clothes') + act('strangers', 'Make every stranger forget me'))
+    + box('bold', 'Being seen', act('boldok', v.boldOK ? 'Switch it off' : 'Switch it on') + act('strip', 'Take everything off') + choose('dsi', Object.fromEntries(Object.keys(SIGHTS).map(k => [k, k])), 'Who notices') + act('sight', 'Be noticed') + choose('dda', Object.fromEntries(Object.keys(DARES).map(k => [k, DARES[k].name])), 'Dare') + act('dare', 'Start this dare'))
     + box('kinks', 'Kinks', act('kinkall', 'Turn them all on') + act('kinkoff', 'Turn them all off') + choose('dkp', Object.fromEntries(byName('people').filter(p => p.romance).map(p => [p.id, p.name])), 'With') + choose('dkk', Object.fromEntries(Object.keys(PLAY).map(k => [k, KINKS[k][0]])), 'Which') + act('kinkplay', 'Try it together') + act('kinkknow', 'Start dating them, with everything talked about') + act('kinkmake', 'Start the makeover game with them') + act('kinkface', madeUp() ? 'Take my makeup off' : 'Do my makeup'))
     + box('skin', 'Tattoos and writing', choose('dp', PARTS, 'Where') + `<label for="dt">Words</label><input id="dt" maxlength="60" autocomplete="off">` + choose('dd', Object.fromEntries(Object.entries(DESIGNS).map(([k, d]) => [k, d[0]])), 'Tattoo design') + act('ink', 'Add the tattoo') + act('write', 'Write the words') + act('clean', 'Clear all skin'));
 }
@@ -4222,6 +4366,8 @@ const DEV_GO = {
   me: v => { v.meBack = place; delete v.me; meDraft = null; place = 'Create'; },
   stop: () => caught('patrol', 1), arrest: () => arrest(2), jail: v => { v.jail = { left: 3, full: 3 }; place = 'Jail'; },
   house: v => { v.job = { area: areaNow(), name: 'A dark house', rich: 1, noise: 0, limit: 100, rooms: Object.keys(CRIME.rooms).slice(0, 4).map(k => ({ k, left: 2 })), inside: false, took: 0 }; place = 'House'; },
+  boldok: v => { v.boldOK = !v.boldOK; }, strip: v => { v.boldOK = true; for (const s of Object.keys(wear())) if (s !== 'genitals') { giveItem(wear()[s], 1); const w = { ...wear() }; delete w[s]; v.wear = w; } },
+  sight: v => { v.boldOK = true; const k = $('dsi').value; if (SIGHTS[k].at) v.area = SIGHTS[k].at[0]; v.sight = { k }; place = 'Sight'; }, dare: v => { v.boldOK = true; const k = $('dda').value; if (DARES[k].at) v.area = DARES[k].at; if (DARES[k].wear === 'coat' && !hasCoat()) giveItem('wool1', 1); startDare(k, ''); },
   meet: v => { const s = strangerOf($('dms').value), n = +$('dmn').value; v.known = { ...v.known, [s.id]: n ? { stage: n === 4 ? 2 : n, choice: n === 4 ? 'no' : 'yes', day: 0, tale: 1 } : {} }; if (s.foe) noteFoe(s.foe, { spared: 1 }); talkTo(s, streetOf(areaNow())); },
   close: v => { const id = $('dmc').value; setNpc(id, { dating: true, seen: v.minutes }); v.likes = { ...v.likes, [id]: Math.max(50, liking(id)) }; v.talkBack = streetOf(areaNow()); startClose({ who: id, then: 'home', back: 'with:' + id }); },
   rip: v => { for (const s of ['outer', 'upper', 'lower']) if (worn(s)) setTear(worn(s).id, tearOf(worn(s).id) + 35); }, strangers: v => { delete v.known; delete v.foes; },
@@ -4336,7 +4482,7 @@ $('story').addEventListener('click', e => {
   if (testing && place === 'TestDone') return endTest();
   const onMap = place === 'Map', since = State.variables.minutes, was = place;
   run();
-  if (['Create', 'Crime', 'Lift', 'House', 'Caught', 'Station', 'Jail', 'Stage', 'Private', 'Kinks', 'Play', 'Meet', 'Close', 'After', 'Row', 'Client'].includes(was) && !testing) { /* the creator decides */ }
+  if (['Create', 'Crime', 'Lift', 'House', 'Caught', 'Station', 'Jail', 'Stage', 'Private', 'Kinks', 'Play', 'Meet', 'Close', 'After', 'Sight', 'Dare', 'Row', 'Client'].includes(was) && !testing) { /* the creator decides */ }
   else if (testing && was === 'Close') place = State.variables.close ? 'Close' : 'TestDone';
   else if (was === 'Fight') place = State.variables.fight ? 'Fight' : place;            // fights and stories decide where they go
   else if (was === 'Story') { /* already set */ }
@@ -4345,7 +4491,7 @@ $('story').addEventListener('click', e => {
   if (!testing) place = Config.navigation.override(place) || place;
   if (was === 'Collapse') State.variables.area = 'home';          // the clinic is in The Grates
   if (place === 'Street') place = streetOf(areaNow());
-  if (!testing && onStreet(place)) getDressed();            // "Street" means the street of this district
+  if (!testing && onStreet(place)) doorCheck(); else if (!testing) coverIndoors(); if (!exposure()) delete State.variables.bareSince;            // "Street" means the street of this district
   if (was === 'Fight' && !State.variables.fight) chase();
   const foe = all.foes[State.variables.pend]; delete State.variables.pend;
   const tale = all.stories[State.variables.pendStory]; delete State.variables.pendStory;
@@ -4353,7 +4499,9 @@ $('story').addEventListener('click', e => {
   if (foe && place !== 'Collapse') startFight(foe, place);
   else if (tale && !['Collapse', 'Story', 'Fight'].includes(place) && canBegin(tale)) startStory(tale, place);
   else if (moment && !testing && !['Collapse', 'Story', 'Fight'].includes(place) && playMoment(moment, place)) { /* the player's own scene */ }
-  else if (!testing && !['Event', 'Story', 'Fight', 'Collapse', 'Create', 'Start', 'Caught', 'Station', 'House', 'Stage', 'Private', 'Kinks', 'Play', 'Meet', 'Close', 'After', 'Row', 'Client', 'Club', 'Dressing'].includes(was) && !['Caught', 'Station', 'House', 'Stage', 'Private', 'Kinks', 'Play', 'Meet', 'Close', 'After', 'Row', 'Client', 'Club', 'Dressing'].includes(place) && State.variables.minutes !== since) {   // events only when time has passed
+  else if (!testing && !['Event', 'Story', 'Fight', 'Collapse', 'Create', 'Start', 'Caught', 'Station', 'House', 'Stage', 'Private', 'Kinks', 'Play', 'Meet', 'Close', 'After', 'Sight', 'Dare', 'Row', 'Client', 'Club', 'Dressing'].includes(was) && !['Caught', 'Station', 'House', 'Stage', 'Private', 'Kinks', 'Play', 'Meet', 'Close', 'After', 'Sight', 'Dare', 'Row', 'Client', 'Club', 'Dressing'].includes(place) && State.variables.minutes !== since) {   // events only when time has passed
+    if (spotted(place)) { render(); return $('clock').scrollIntoView({ block: 'nearest' }); }
+    if (exposure() && State.variables.boldOK && onStreet(place)) { render(); return $('clock').scrollIntoView({ block: 'nearest' }); }      // nothing else interrupts, and nobody picks a fight
     if (patrol(place)) { render(); return $('clock').scrollIntoView({ block: 'nearest' }); }
     const tell = storyFor(place), hit = tell ? null : pickEvent(place);
     if (tell) tell();
@@ -4362,7 +4510,8 @@ $('story').addEventListener('click', e => {
   }
   render(); if (!onMap || place !== 'Map') $('clock').scrollIntoView({ block: 'nearest' });
 });
-$('ylist').addEventListener('click', e => { if (e.target.closest('[data-editme]')) { if (place !== 'Create') State.variables.meBack = place; meDraft = null; place = 'Create'; $('you').open = false; render(); return $('story').scrollIntoView({ block: 'start' }); } if (e.target.closest('[data-kinks]')) { if (place !== 'Kinks') State.variables.kinkBack = place; place = 'Kinks'; $('you').open = false; render(); return $('story').scrollIntoView({ block: 'start' }); } if (e.target.closest('[data-trade]')) { State.variables.noTrade = !State.variables.noTrade; return render(); } if (e.target.closest('[data-lockon]')) { const v = State.variables; v.noLock = !v.noLock; if (v.noLock) unlock(); return render(); } if (e.target.closest('[data-picklock]')) { pickLock(); return render(); } if (e.target.closest('[data-desire]')) { const v = State.variables; v.noDesire = !v.noDesire; render(); } const off = e.target.closest('[data-off]'); if (off) { takeOff(off.dataset.off); render(); } else if (e.target.closest('[data-write]')) { const t = str($('wtext').value, 60); if (t) { addMark($('wpart').value, 'writing', t); render(); } } });
+$('ylist').addEventListener('click', e => { if (e.target.closest('[data-editme]')) { if (place !== 'Create') State.variables.meBack = place; meDraft = null; place = 'Create'; $('you').open = false; render(); return $('story').scrollIntoView({ block: 'start' }); } if (e.target.closest('[data-kinks]')) { if (place !== 'Kinks') State.variables.kinkBack = place; place = 'Kinks'; $('you').open = false; render(); return $('story').scrollIntoView({ block: 'start' }); } if (e.target.closest('[data-boldok]')) { const v = State.variables; v.boldOK = !v.boldOK; if (!v.boldOK && onStreet(place)) getDressed(); return render(); } if (e.target.closest('[data-trade]')) { State.variables.noTrade = !State.variables.noTrade; return render(); } if (e.target.closest('[data-lockon]')) { const v = State.variables; v.noLock = !v.noLock; if (v.noLock) unlock(); return render(); } if (e.target.closest('[data-picklock]')) { pickLock(); return render(); } if (e.target.closest('[data-desire]')) { const v = State.variables; v.noDesire = !v.noDesire; render(); } const off = e.target.closest('[data-off]'); if (off) { takeOff(off.dataset.off); render(); } else if (e.target.closest('[data-write]')) { const t = str($('wtext').value, 60); if (t) { addMark($('wpart').value, 'writing', t); render(); } } });
+$('bare').addEventListener('click', e => { if (!e.target.closest('[data-cover]')) return; getDressed(1); setup.say('You get your clothes on.'); render(); });
 $('blist').addEventListener('click', e => {
   const w = e.target.closest('[data-wear]'); if (w) { wearItem(w.dataset.wear); return render(); }
   const b = e.target.closest('[data-use]'); if (!b) return;

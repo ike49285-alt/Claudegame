@@ -43,7 +43,7 @@ function endShow(text, hush) {
   v.danced = setup.day(); setup.earn(tips - cut); addStress(s.crowd > 60 ? -6 : s.crowd < 25 ? 4 : 0); if (s.at !== 'busk') { addRep(1); for (const p of partners()) hearsay(p, 5); }
   v.fans = limit((v.fans || 0) + (s.crowd - 40) / 30 * Math.min(1, s.n / 15) * (s.at === 'club' ? 1 : .4));
   setup.say(`${text ? text + ' ' : ''}${hush ? '' : s.crowd > 75 ? 'They\'re on their feet.' : s.crowd > 45 ? 'It\'s a good, warm sort of clapping.' : 'Somebody claps. Somebody else joins in, to be kind.'}${hush ? '' : ' '}${s.n} minute${s.n === 1 ? '' : 's'}, ${cashText(tips)}${cut ? `, and ${cashText(cut)} of it to the house` : ''}.`);
-  if (s.n >= 5) { if (s.crowd > 55) thrill('watched', 7, 5, 3); if (s.crowd > 75) thrill('praise', 6, 2, 2); if (crossPieces().length) thrill('cross', 4, 2, 2); }
+  if (s.off.length) learn('bold', s.off.length * .25); if (s.n >= 5) { if (s.crowd > 55) thrill('watched', 7, 5, 3); if (s.crowd > 75) thrill('praise', 6, 2, 2); if (crossPieces().length) thrill('cross', 4, 2, 2); }
   if (s.at === 'club') { if (v.priv?.night === danceNight() && !v.priv.n && !v.collapsed) place = 'Private'; else v.pendMoment = 'stage'; }
 }
 /* One minute. */
@@ -145,7 +145,7 @@ const MOVES = {
   close: {
     club: ['Pick one face, and dance for them (charm helps)', ['They forget they\'re holding a drink.', 'They look behind them, to check you mean them. You do.', 'You hold their eye until they smile first.', 'Their friends start nudging them. They don\'t notice.']],
     bar: ['Work along the stools (charm helps)', ['You take a sip of somebody\'s drink and give it back.', 'You straighten a stranger\'s collar with one toe.', 'You crouch down, whisper "hello," and move on to the next stool.', 'You borrow a pair of reading glasses, and return them to the wrong person.']],
-    busk: ['Pull somebody in for a turn (charm helps)', ['She says no, no, no, and then she\'s dancing.', 'A courier gives you one full turn, parcel and all.', 'You bow to a man in a suit. He looks around, and bows back.', 'Someone\'s grandmother leads. You let her.']] }
+    busk: ['Pull somebody in for a turn (charm helps)', ['She says no, no, no, and then she\'s dancing.', 'A courier gives you one full turn, parcel and all.', 'You bow to a man in a suit. He looks around, and bows back.', 'A very old woman leads. You let her.']] }
 };
 PASSAGES.Stage = () => {
   const v = State.variables, s = v.show; if (!s) return link('Go on', 'Club', () => { place = 'Club'; });

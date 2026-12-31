@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>City Survival</title>
-<meta name="claude:search" content="City Survival, a playable text survival game set in a rough city district. The player collects cans, finds food and water, sleeps rough or in a hostel, and works toward day labor while managing thirst, hunger, energy and hygiene. A built-in game maker lets the player add events, places, jobs and shops, and people whose feelings toward the player change. Dark street scenes, a tappable city map of districts, a bag of items, and choice buttons. Interactive fiction, life sim, Twine-style game.">
+<title>Haven City Stories</title>
+<!-- Keep this line: the installed Android app only accepts an update that contains it. <title>City Survival</title> -->
+<meta name="claude:search" content="Haven City Stories, a playable text survival game set in a rough city district. The player collects cans, finds food and water, sleeps rough or in a hostel, and works toward day labor while managing thirst, hunger, energy and hygiene. A built-in game maker lets the player add events, places, jobs and shops, and people whose feelings toward the player change. Dark street scenes, a tappable city map of districts, a bag of items, and choice buttons. Interactive fiction, life sim, Twine-style game.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Barlow:wght@400;600&display=swap">
 <style>
 :root{--bg:#1d1a22;--panel:#2a2631;--ink:#e6dfd6;--soft:#b0a6ad;--line:#463f4d;--hot:#e08a5b;--low:#d9655b}
@@ -22,7 +23,7 @@ h1,h2,.sign,#clock,#cash{font-family:"Barlow Condensed",Impact,sans-serif;font-w
 #needs b,.bars b{display:block;height:100%;background:var(--soft)}#needs .low b,.bars .low b{background:var(--low)}#needs .low span{color:#f09a90}
 #ylist .bars{border:0;padding:8px 0}.bars.wide{grid-template-columns:1fr}#ylist h2{font-size:20px;margin:12px 0 4px}#ylist .soft{display:block;font-size:14px}
 .duel{border:0!important;margin-top:14px}.duel i{height:12px!important}.intent{background:#141219;border-left:0;padding:12px 14px;border-radius:8px;font-weight:600;margin-top:4px}.moves{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.moves button{text-align:center}
-#bare{color:var(--soft);font-size:15px;margin:6px 0 0}#bare.loud{margin:10px 0 0;padding:10px 14px;border-radius:8px;background:#3a2328;color:#f5b3a8;font-size:17px;font-weight:600}#extra{color:var(--soft);font-size:15px;margin:10px 0 0}
+#bare{color:var(--soft);font-size:15px;margin:6px 0 0}#bare button{margin:10px 0 0;min-height:44px}#bare.loud{margin:10px 0 0;padding:10px 14px;border-radius:8px;background:#3a2328;color:#f5b3a8;font-size:17px;font-weight:600}#extra{color:var(--soft);font-size:15px;margin:10px 0 0}
 </style>
 <svg id="view" viewBox="0 0 700 300" preserveAspectRatio="xMidYMax slice" role="img" aria-label="A city street"></svg>
 <div class="wrap" id="game">
@@ -118,6 +119,7 @@ let place = 'Start', saved, links = [], sure = false, testing = null;
 /*DANCE*/
 /*KINKS*/
 /*MEET*/
+/*BOLD*/
 
 /*DEV*/
 
@@ -203,7 +205,7 @@ $('story').addEventListener('click', e => {
   if (testing && place === 'TestDone') return endTest();
   const onMap = place === 'Map', since = State.variables.minutes, was = place;
   run();
-  if (['Create', 'Crime', 'Lift', 'House', 'Caught', 'Station', 'Jail', 'Stage', 'Private', 'Kinks', 'Play', 'Meet', 'Close', 'After', 'Row', 'Client'].includes(was) && !testing) { /* the creator decides */ }
+  if (['Create', 'Crime', 'Lift', 'House', 'Caught', 'Station', 'Jail', 'Stage', 'Private', 'Kinks', 'Play', 'Meet', 'Close', 'After', 'Sight', 'Dare', 'Row', 'Client'].includes(was) && !testing) { /* the creator decides */ }
   else if (testing && was === 'Close') place = State.variables.close ? 'Close' : 'TestDone';
   else if (was === 'Fight') place = State.variables.fight ? 'Fight' : place;            // fights and stories decide where they go
   else if (was === 'Story') { /* already set */ }
@@ -212,7 +214,7 @@ $('story').addEventListener('click', e => {
   if (!testing) place = Config.navigation.override(place) || place;
   if (was === 'Collapse') State.variables.area = 'home';          // the clinic is in The Grates
   if (place === 'Street') place = streetOf(areaNow());
-  if (!testing && onStreet(place)) getDressed();            // "Street" means the street of this district
+  if (!testing && onStreet(place)) doorCheck(); else if (!testing) coverIndoors(); if (!exposure()) delete State.variables.bareSince;            // "Street" means the street of this district
   if (was === 'Fight' && !State.variables.fight) chase();
   const foe = all.foes[State.variables.pend]; delete State.variables.pend;
   const tale = all.stories[State.variables.pendStory]; delete State.variables.pendStory;
@@ -220,7 +222,9 @@ $('story').addEventListener('click', e => {
   if (foe && place !== 'Collapse') startFight(foe, place);
   else if (tale && !['Collapse', 'Story', 'Fight'].includes(place) && canBegin(tale)) startStory(tale, place);
   else if (moment && !testing && !['Collapse', 'Story', 'Fight'].includes(place) && playMoment(moment, place)) { /* the player's own scene */ }
-  else if (!testing && !['Event', 'Story', 'Fight', 'Collapse', 'Create', 'Start', 'Caught', 'Station', 'House', 'Stage', 'Private', 'Kinks', 'Play', 'Meet', 'Close', 'After', 'Row', 'Client', 'Club', 'Dressing'].includes(was) && !['Caught', 'Station', 'House', 'Stage', 'Private', 'Kinks', 'Play', 'Meet', 'Close', 'After', 'Row', 'Client', 'Club', 'Dressing'].includes(place) && State.variables.minutes !== since) {   // events only when time has passed
+  else if (!testing && !['Event', 'Story', 'Fight', 'Collapse', 'Create', 'Start', 'Caught', 'Station', 'House', 'Stage', 'Private', 'Kinks', 'Play', 'Meet', 'Close', 'After', 'Sight', 'Dare', 'Row', 'Client', 'Club', 'Dressing'].includes(was) && !['Caught', 'Station', 'House', 'Stage', 'Private', 'Kinks', 'Play', 'Meet', 'Close', 'After', 'Sight', 'Dare', 'Row', 'Client', 'Club', 'Dressing'].includes(place) && State.variables.minutes !== since) {   // events only when time has passed
+    if (spotted(place)) { render(); return $('clock').scrollIntoView({ block: 'nearest' }); }
+    if (exposure() && State.variables.boldOK && onStreet(place)) { render(); return $('clock').scrollIntoView({ block: 'nearest' }); }      // nothing else interrupts, and nobody picks a fight
     if (patrol(place)) { render(); return $('clock').scrollIntoView({ block: 'nearest' }); }
     const tell = storyFor(place), hit = tell ? null : pickEvent(place);
     if (tell) tell();
@@ -229,7 +233,8 @@ $('story').addEventListener('click', e => {
   }
   render(); if (!onMap || place !== 'Map') $('clock').scrollIntoView({ block: 'nearest' });
 });
-$('ylist').addEventListener('click', e => { if (e.target.closest('[data-editme]')) { if (place !== 'Create') State.variables.meBack = place; meDraft = null; place = 'Create'; $('you').open = false; render(); return $('story').scrollIntoView({ block: 'start' }); } if (e.target.closest('[data-kinks]')) { if (place !== 'Kinks') State.variables.kinkBack = place; place = 'Kinks'; $('you').open = false; render(); return $('story').scrollIntoView({ block: 'start' }); } if (e.target.closest('[data-trade]')) { State.variables.noTrade = !State.variables.noTrade; return render(); } if (e.target.closest('[data-lockon]')) { const v = State.variables; v.noLock = !v.noLock; if (v.noLock) unlock(); return render(); } if (e.target.closest('[data-picklock]')) { pickLock(); return render(); } if (e.target.closest('[data-desire]')) { const v = State.variables; v.noDesire = !v.noDesire; render(); } const off = e.target.closest('[data-off]'); if (off) { takeOff(off.dataset.off); render(); } else if (e.target.closest('[data-write]')) { const t = str($('wtext').value, 60); if (t) { addMark($('wpart').value, 'writing', t); render(); } } });
+$('ylist').addEventListener('click', e => { if (e.target.closest('[data-editme]')) { if (place !== 'Create') State.variables.meBack = place; meDraft = null; place = 'Create'; $('you').open = false; render(); return $('story').scrollIntoView({ block: 'start' }); } if (e.target.closest('[data-kinks]')) { if (place !== 'Kinks') State.variables.kinkBack = place; place = 'Kinks'; $('you').open = false; render(); return $('story').scrollIntoView({ block: 'start' }); } if (e.target.closest('[data-boldok]')) { const v = State.variables; v.boldOK = !v.boldOK; if (!v.boldOK && onStreet(place)) getDressed(); return render(); } if (e.target.closest('[data-trade]')) { State.variables.noTrade = !State.variables.noTrade; return render(); } if (e.target.closest('[data-lockon]')) { const v = State.variables; v.noLock = !v.noLock; if (v.noLock) unlock(); return render(); } if (e.target.closest('[data-picklock]')) { pickLock(); return render(); } if (e.target.closest('[data-desire]')) { const v = State.variables; v.noDesire = !v.noDesire; render(); } const off = e.target.closest('[data-off]'); if (off) { takeOff(off.dataset.off); render(); } else if (e.target.closest('[data-write]')) { const t = str($('wtext').value, 60); if (t) { addMark($('wpart').value, 'writing', t); render(); } } });
+$('bare').addEventListener('click', e => { if (!e.target.closest('[data-cover]')) return; getDressed(1); setup.say('You get your clothes on.'); render(); });
 $('blist').addEventListener('click', e => {
   const w = e.target.closest('[data-wear]'); if (w) { wearItem(w.dataset.wear); return render(); }
   const b = e.target.closest('[data-use]'); if (!b) return;
