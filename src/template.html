@@ -63,7 +63,7 @@ input,textarea,select{width:100%;min-height:48px;padding:10px 12px;font:17px/1.4
 textarea{resize:vertical;field-sizing:content;min-height:92px;max-height:50vh}::placeholder{color:#857b84}
 input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--hot);outline-offset:1px}
 input[type=range]{padding:0;border:0;background:none;accent-color:var(--hot)}#story input,#ylist input{margin-bottom:8px}
-.creator{display:grid;grid-template-columns:130px 1fr;gap:16px;align-items:end}.creator svg{display:block;width:100%}#story .two{margin:6px 0}.gifts{border-left:2px solid var(--line);padding-left:12px}
+svg.doll{display:block;width:100%;height:auto}.who{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center}.who.big{grid-template-columns:150px 1fr}.who.big .bars{grid-template-columns:1fr;padding:0}.who p{margin:6px 0}#plist .ev .withface{display:grid;grid-template-columns:62px 1fr;gap:12px;align-items:start}#plist .withface>div>*{display:block}#plist .withface svg{border-radius:8px;background:#2a2631}#dollprev{width:130px;margin:10px auto}.creator{display:grid;grid-template-columns:130px 1fr;gap:16px;align-items:end}.creator svg{display:block;width:100%}#story .two{margin:6px 0}.gifts{border-left:2px solid var(--line);padding-left:12px}
 .tick{display:flex;align-items:center;gap:12px;min-height:48px}.tick input{flex:none;width:24px;min-height:24px;accent-color:var(--hot)}
 fieldset{margin:22px 0;padding:4px 14px 12px;border:1px solid var(--line);border-radius:10px}legend{padding:0 6px;font:600 20px "Barlow Condensed",sans-serif}
 details{margin:18px 0}summary{min-height:44px;padding:10px 0;font-weight:600;cursor:pointer}
@@ -106,6 +106,7 @@ let place = 'Start', saved, links = [], sure = false, testing = null;
 
 /*SKIN*/
 
+/*DOLL*/
 /*ME*/
 
 /*PEOPLE*/
@@ -124,6 +125,7 @@ const SHOPS = {
   'Labor Hall': ['Labor hall', '#a8a29a'], Hostel: ['Hostel', '#b56b6b'], Room: ['Varga Building', '#b3a08d'], Landlord: ['Building office', '#a8a29a'], Lender: ['The Lantern', '#b56b6b'], Parlor: ['Ink', '#8fae82'], Station: ['Police', '#7f93b5'], Jail: ['City jail', '#8d8a90'], House: ['', '#3b3547'], Club: ['Marigold House', '#c9a05c'], Stage: ['Marigold House', '#c9a05c'], Client: ['', '#6a4a52'], Clinic: ['Clinic', '#9db8ac'], Play: ['', '#6a4a52'], Collapse: ['Clinic', '#9db8ac']
 };
 function drawScene() {
+  const pair = facing();
   const shop = signFor(place === 'Event' ? State.variables.ev.back : place === 'Story' ? State.variables.tale?.back : place), h = setup.hourOfDay(), day = h >= 7 && h < 18, edge = (h >= 5 && h < 7) || (h >= 18 && h < 20);
   const [a, b, far, near] = day ? ['#77808f', '#b3a59d', '#69697a', '#3b3644'] : edge ? ['#463d5c', '#c4785a', '#4d4056', '#2b2532'] : ['#15141f', '#352d42', '#262232', '#18151e'];
   const win = day ? '#565063' : '#c9955a';
@@ -157,10 +159,9 @@ function drawScene() {
     s += town ? `<path d="M262 262V128q0-14 16-14h26" fill="none" stroke="#141118" stroke-width="7"/><path d="M296 110h34l6 12h-46z" fill="#141118"/>
     ${day ? '' : '<path d="M294 122h38l52 138H242z" fill="#e8b273" opacity=".16"/><rect x="298" y="121" width="30" height="4" fill="#e8b273"/>'}
     <path d="M408 212h54l-5 48h-44z" fill="#4b4552"/><rect x="403" y="205" width="64" height="9" rx="3" fill="#645d6b"/><path d="M424 220v34M435 220v34M446 220v34" stroke="#352f3b" stroke-width="4"/>` : '';
-    if (!personAt(place)) s += meFigure(342);
+    if (!pair) s += standing(myDoll({ off: State.variables.show ? State.variables.show.off : [] }), 342, 1.8, me());
   }
-  const who = personAt(place); if (who) { const scale = shop ? 1.1 : 1.45; s += meFigure(300, { scale }) + figure(396, who.look, { scale, flip: true }); }
-  if (place === 'Fight') s += '<g fill="#5a2f33" transform="translate(796 0) scale(-1 1)"><circle cx="342" cy="186" r="11"/><path d="M326 202q16-9 32 0l4 40h-9l-1 20h-8l-2-20-2 20h-8l-1-20h-9z"/><path d="M354 206l22-6 2 8-20 9z"/></g>';
+  if (pair) { const scale = 2.35; s += `<rect width="700" height="300" fill="#17141b" opacity=".34"/>` + standing(myDoll({ off: State.variables.close?.off || [] }), 292, scale, me()) + standing(pair[0], 408, scale, pair[1] || {}); }
   $('view').innerHTML = s; $('view').style.display = place === 'Map' ? 'none' : '';
 }
 
@@ -227,7 +228,7 @@ $('story').addEventListener('click', e => {
   }
   render(); if (!onMap || place !== 'Map') $('clock').scrollIntoView({ block: 'nearest' });
 });
-$('ylist').addEventListener('click', e => { if (e.target.closest('[data-editme]')) { State.variables.meBack = place; meDraft = null; place = 'Create'; return render(); } if (e.target.closest('[data-kinks]')) { if (place !== 'Kinks') State.variables.kinkBack = place; place = 'Kinks'; $('you').open = false; render(); return $('story').scrollIntoView({ block: 'start' }); } if (e.target.closest('[data-trade]')) { State.variables.noTrade = !State.variables.noTrade; return render(); } if (e.target.closest('[data-lockon]')) { const v = State.variables; v.noLock = !v.noLock; if (v.noLock) unlock(); return render(); } if (e.target.closest('[data-picklock]')) { pickLock(); return render(); } if (e.target.closest('[data-desire]')) { const v = State.variables; v.noDesire = !v.noDesire; render(); } const off = e.target.closest('[data-off]'); if (off) { takeOff(off.dataset.off); render(); } else if (e.target.closest('[data-write]')) { const t = str($('wtext').value, 60); if (t) { addMark($('wpart').value, 'writing', t); render(); } } });
+$('ylist').addEventListener('click', e => { if (e.target.closest('[data-editme]')) { if (place !== 'Create') State.variables.meBack = place; meDraft = null; place = 'Create'; $('you').open = false; render(); return $('story').scrollIntoView({ block: 'start' }); } if (e.target.closest('[data-kinks]')) { if (place !== 'Kinks') State.variables.kinkBack = place; place = 'Kinks'; $('you').open = false; render(); return $('story').scrollIntoView({ block: 'start' }); } if (e.target.closest('[data-trade]')) { State.variables.noTrade = !State.variables.noTrade; return render(); } if (e.target.closest('[data-lockon]')) { const v = State.variables; v.noLock = !v.noLock; if (v.noLock) unlock(); return render(); } if (e.target.closest('[data-picklock]')) { pickLock(); return render(); } if (e.target.closest('[data-desire]')) { const v = State.variables; v.noDesire = !v.noDesire; render(); } const off = e.target.closest('[data-off]'); if (off) { takeOff(off.dataset.off); render(); } else if (e.target.closest('[data-write]')) { const t = str($('wtext').value, 60); if (t) { addMark($('wpart').value, 'writing', t); render(); } } });
 $('blist').addEventListener('click', e => {
   const w = e.target.closest('[data-wear]'); if (w) { wearItem(w.dataset.wear); return render(); }
   const b = e.target.closest('[data-use]'); if (!b) return;

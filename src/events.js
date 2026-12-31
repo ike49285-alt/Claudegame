@@ -23,6 +23,8 @@ const PERKS = { '': 'Nothing special', sleep: 'Sleeping rough', safe: 'Not getti
 const SCENES = { city: 'Old city street', downtown: 'Glass towers', towers: 'Apartment towers', rich: 'Nice houses', neon: 'Nightlife', factory: 'Factories', rails: 'Railyard', water: 'Harbor', beach: 'Beach', park: 'Park', woods: 'Woods' };
 const REST = 8 * 60;                      // minutes before a repeating event can come back
 
+const SHAPES = { '': 'In between', straight: 'Straight', curved: 'Curved' }, BEARDS = { '': 'None', stubble: 'Stubble', beard: 'Beard', tache: 'Moustache' }, DRESSED = ['outer', 'upper', 'lower', 'legs', 'shoes', 'hat', 'glasses'];      // for the paper dolls, in doll.js
+const TINT_IDS = { '': 'Go by the name', black: 'Black', white: 'White', grey: 'Grey', brown: 'Brown', red: 'Red', orange: 'Orange', yellow: 'Yellow', green: 'Green', teal: 'Teal', blue: 'Blue', violet: 'Violet', pink: 'Pink' };
 const KINKS = {      // name, how the player says it, a surprised one-word echo, what the other person likes about it
   watched: ['Being watched', 'being watched', 'Being looked at', 'watching other people look at you'], tease: ['Teasing and denial', 'being teased and made to wait', 'Making you wait', 'making you wait'], charge: ['Being in charge', 'being in charge', 'You, giving orders', 'being told what to do'], yield: ['Giving up control', 'giving up control', 'Me, giving orders', 'being the one who decides'],
   tied: ['Being tied up', 'being tied up', 'Rope', 'rope, and being careful with it'], praise: ['Praise', 'being told you\'re good', 'Telling you you\'re good', 'telling you exactly how good you are'], dress: ['Dressing up', 'dressing up', 'Dressing up', 'getting dressed up for no reason'], marks: ['Marks and body writing', 'being marked and written on', 'Writing on you', 'writing on people'],
@@ -106,7 +108,7 @@ const CLEAN = {
   items(p) {
     p = p && typeof p === 'object' ? p : {};
     return { id: idOf(p.id), name: str(p.name, 40), text: str(p.text, 600), value: num(p.value, 0, 500), use: p.use === true, hot: p.hot === true, locks: p.locks === true, fx: cleanFx(p.fx), perk: own(PERKS, p.perk) ? p.perk : '',
-      slot: own(OLD_SLOTS, p.slot) ? OLD_SLOTS[p.slot] : own(SLOTS, p.slot) ? p.slot : '', short: p.short === true, full: p.full === true, cut: ['f', 'm'].includes(p.cut) ? p.cut : '', looks: num(p.looks, -40, 40), allure: num(p.allure, -40, 40), guard: num(p.guard, 0, 20) };
+      slot: own(OLD_SLOTS, p.slot) ? OLD_SLOTS[p.slot] : own(SLOTS, p.slot) ? p.slot : '', short: p.short === true, full: p.full === true, cut: ['f', 'm'].includes(p.cut) ? p.cut : '', tint: own(TINT_IDS, p.tint) ? p.tint : '', like: ID.test(p.like) ? p.like : '', looks: num(p.looks, -40, 40), allure: num(p.allure, -40, 40), guard: num(p.guard, 0, 20) };
   },
   foes(p) {
     p = p && typeof p === 'object' ? p : {};
@@ -122,7 +124,7 @@ const CLEAN = {
     p = p && typeof p === 'object' ? p : {};
     const ids = a => (Array.isArray(a) ? a : []).filter(ID.test).slice(0, 4), L = p.look || {}, one = (o, k, d) => own(o, k) ? k : d, lines = (a, n) => (Array.isArray(a) ? a : typeof a === 'string' ? a.split('\n') : []).map(x => str(x, 600)).filter(Boolean).slice(0, n);
     return { id: idOf(p.id), name: str(p.name, 40), about: str(p.about, 600), start: num(p.start, -100, 100), on: p.on !== false, age: p.age ? Math.round(num(p.age, 18, 110)) : 30, pro: one(PRONOUNS, p.pro, 'they'), romance: p.romance === true, jealous: p.jealous === true, keymood: ['fine', 'into', 'hurt'].includes(p.keymood) ? p.keymood : '', kinks: Object.fromEntries(Object.keys(KINKS).filter(k => Array.isArray(p.kinks) ? p.kinks.includes(k) : p.kinks?.[k] === true).map(k => [k, true])),
-      look: { skin: one(SKIN, L.skin, 's3'), hair: one(HAIR, L.hair, 'brown'), style: one(STYLES, L.style, 'short'), build: one(BUILDS, L.build, 'average'), coat: one(COATS, L.coat, 'slate') },
+      look: { skin: one(SKIN, L.skin, 's3'), hair: one(HAIR, L.hair, 'brown'), style: one(STYLES, L.style, 'short'), build: one(BUILDS, L.build, 'average'), coat: one(COATS, L.coat, 'slate'), shape: one(SHAPES, L.shape, ''), beard: one(BEARDS, L.beard, '') }, dress: Object.fromEntries(DRESSED.map(s => [s, typeof p.dress?.[s] === 'string' && /^(none|[a-z0-9]{3,40}(:#[0-9a-f]{6})?)$/i.test(p.dress?.[s]) ? p.dress[s] : '']).filter(x => x[1])),
       hello: Object.fromEntries(['cold', 'neutral', 'warm', 'close'].map(k => [k, str(p.hello?.[k], 600)])), chat: lines(p.chat, 12), facts: (Array.isArray(p.facts) ? p.facts : []).slice(0, 8).map(f => ({ n: num(f?.n, -100, 100), text: str(f?.text, 800) })).filter(f => f.text),
       loves: ids(p.loves), hates: ids(p.hates), week: (Array.isArray(p.week) ? p.week : []).slice(0, 8).map(w => ({ when: one(WHENS, w?.when, 'any'), days: one(DAYS, w?.days, 'all'), place: own(PLACES, w?.place) || ID.test(w?.place) ? w.place : '' })).filter(w => w.place) };
   }
@@ -536,6 +538,13 @@ function drawList() {
   $('paste').value = pasted;
 }
 const peoplePlaces = () => { const o = { ...PLACES, ...Object.fromEntries(byName('areas').filter(a => a.id !== 'home').map(a => [a.id, a.name + ', on the street'])), ...names('places') }; for (const k of ['any', 'linked', 'outside', 'alone', 'together', 'client', 'onstage', 'stage', 'private', 'locked', 'unlocked', 'askkey', 'refused', 'play', 'madeover', 'Room', 'Jail']) delete o[k]; return o; };
+const COATNAMES = { night: 'Night blue', rust: 'Rust', moss: 'Moss', wine: 'Wine', slate: 'Slate', sand: 'Sand', plum: 'Plum', ink: 'Ink' };
+const wearOpts = s => { const cur = draft.dress?.[s], o = { '': 'The usual', none: 'Nothing', ...Object.fromEntries(byName('items').filter(x => x.slot === s).map(x => [x.id, x.name])) }; if (cur && !(cur in o)) o[cur] = `${all.items[cur.split(':')[0]]?.name || 'Something'}, in their own color`; return o; };
+/* The doll in the editor, redrawn after every change. */
+function drawPreview() {
+  const box = $('dollprev'); if (!box || !draft) return; try { if (tab === 'people') { const p = CLEAN.people({ ...draft, chat: [] }); box.innerHTML = dollPic(dollOf(p), 'full', p.name); }
+  if (tab === 'items') { const x = CLEAN.items(draft), was = all.items[x.id]; all.items[x.id] = x; box.innerHTML = x.slot ? dollPic(doll({ ...me() }, { ...(x.slot === 'outer' ? { upper: 'tee1' } : {}), ...(['underlower', 'legs', 'genitals', 'lower'].includes(x.slot) || x.full ? {} : { lower: 'jeans1' }), [x.slot]: x.id }), 'full', x.name) : ''; if (was) all.items[x.id] = was; else delete all.items[x.id]; } } catch (e) { box.innerHTML = ''; }
+}
 const FORMS = {
   events() {
     const afters = { '': 'No, it can happen any time' };
@@ -576,14 +585,14 @@ const FORMS = {
     <h2>Gifts and romance</h2>${pick('loves.0', 'Loves', names('items', 'Nothing special'))}${pick('loves.1', 'Also loves', names('items', 'Nothing special'))}${pick('hates.0', 'Hates', names('items', 'Nothing special'))}
     ${tick('romance', 'They can be more than a friend')}${tick('jealous', 'They mind if you see other people')}${pick('keymood', 'If they hold your key while you do sex work', { '': 'Decide from whether they\'re jealous', fine: 'They\'re fine with it', into: 'They like it', hurt: 'It hurts them' })}
     <h2>What they'd enjoy with you</h2><p class="soft">Only comes up if the player has it switched on too, and only if they can be more than a friend.</p>${Object.keys(KINKS).map(k => tick('kinks.' + k, KINKS[k][0])).join('')}
-    <h2>How they look</h2><div class="two"><div>${pick('look.skin', 'Skin', SKIN)}</div><div>${pick('look.build', 'Build', BUILDS)}</div><div>${pick('look.hair', 'Hair color', HAIR)}</div><div>${pick('look.style', 'Hair', STYLES)}</div></div>
+    <h2>How they look</h2><div class="two"><div>${pick('look.skin', 'Skin', SKIN)}</div><div>${pick('look.build', 'Build', BUILDS)}</div><div>${pick('look.hair', 'Hair color', HAIR)}</div><div>${pick('look.style', 'Hair', STYLES)}</div><div>${pick('look.shape', 'Figure', SHAPES)}</div><div>${pick('look.beard', 'Facial hair', BEARDS)}</div><div>${pick('look.coat', 'Coat color', COATNAMES)}</div></div><div id="dollprev"></div><h2>What they wear</h2><div class="two">${DRESSED.map(s => `<div>${pick('dress.' + s, SLOTS[s], wearOpts(s))}</div>`).join('')}</div>
     <p class="soft">Feelings run from -100 (hates you) to 100 (devoted). To write scenes with them, make a story or event and set Where to "While talking to" them.</p>`,
   items: () => `${line('name', 'Name', 'Hot coffee')}${area('text', 'What it is', 'Burnt, but hot.')}
     ${step('value', 'What it\'s worth in dollars (0 means it can\'t be sold)')}
     ${pick('perk', 'Carrying it helps with', PERKS)}
     ${tick('hot', 'It\'s stolen goods: only Rook buys it, and the police take it')}${tick('use', 'The player can use it up')}
     ${pick('slot', 'Can it be worn?', SLOTS)}
-    <div id="slotbox"${draft.slot ? '' : ' hidden'}>${step('looks', 'Attractiveness')}${step('allure', 'Allure')}${step('guard', 'Protection in fights')}${tick('short', 'Short: leaves the belly or legs bare')}${tick('locks', 'Genitals only: it locks, and has a key')}${tick('full', 'Upper only: covers the lower body too, like a dress')}${pick('cut', 'Whose clothes are these? (for crossdressing)', { '': 'Anybody\'s', f: 'Women\'s', m: 'Men\'s' })}</div>
+    <div id="slotbox"${draft.slot ? '' : ' hidden'}>${step('looks', 'Attractiveness')}${step('allure', 'Allure')}${step('guard', 'Protection in fights')}${tick('short', 'Short: leaves the belly or legs bare')}${tick('locks', 'Genitals only: it locks, and has a key')}${tick('full', 'Upper only: covers the lower body too, like a dress')}${pick('cut', 'Whose clothes are these? (for crossdressing)', { '': 'Anybody\'s', f: 'Women\'s', m: 'Men\'s' })}<div class="two"><div>${pick('tint', 'Color', TINT_IDS)}</div><div>${pick('like', 'Drawn like', { '': 'Go by the name', ...Object.fromEntries(byName('items').filter(x => x.slot === draft.slot && x.slot && DRAWN[x.id]).map(x => [x.id, x.name])) })}</div></div><div id="dollprev"></div></div>
     <div id="usebox"${draft.use ? '' : ' hidden'}><h2>What using it does</h2>${steps('fx')}</div>`,
   foes: () => { const after = { '': 'The usual' }; for (const e of byName('events')) after[e.id] = `Play "${e.name}"`; for (const e of byName('stories')) after[e.id] = `Start the story "${e.name}"`;
     return `${line('name', 'Name (starts a sentence, like "The mugger")', 'The mugger')}${area('text', 'What the player reads when it starts', 'He steps out from between two parked cars.')}
@@ -614,6 +623,7 @@ function drawForm() {
   $('eform').innerHTML = `<h1>${all[tab][draft.id] ? 'Edit' : 'New'} ${TABS[tab][1]}</h1>${FORMS[tab]()}
   <p id="ferr" role="alert"></p>
   <button data-save class="main">Save</button>${tab === 'stories' ? '<button data-tryscene>Try it without saving</button>' : tab === 'people' || tab === 'items' ? '' : '<button data-savetry>Save and try it</button>'}<button data-cancel>Cancel</button>`;
+  drawPreview();
 }
 function show(view) {
   $('game').hidden = view !== 'game'; $('view').style.display = view === 'game' ? '' : 'none';
@@ -659,7 +669,7 @@ Rules:
 - if (on extras) and show (on choices) are conditions: { k, a, dir, n }. k: mark or nomark (a is the memory), seen or noseen (a is storyid:sceneid), stat (a is a stat, dir above or below, n), bond (a is a person's id, dir, n), item or noitem (a is an item's id). A story can have cond in the same format for who it starts for.
 - fx.story, in any event or place: starts a story. Give that story the place linked if it should only start that way.
 - Story and event places: ${Object.keys(PLACES).join(', ')}, a district's id, or a place's id. when: ${Object.keys(WHENS).join(', ')}. color: ${Object.keys(COLORS).join(', ')}.
-- people: every one is an adult, 18 or older. week is where they are: the first line that fits the time and day is used. days: all, week or end. place: like an event's place. facts are told once they like the player at least n. loves and hates are item ids. romance: true means they can date the player. kinks: an object like {"tease": true} of what they'd enjoy with the player, from ${Object.keys(KINKS).join(' ')}. keymood: fine, into or hurt, for how they take the player doing sex work while they hold the key. look options: skin ${Object.keys(SKIN).join(' ')}, hair ${Object.keys(HAIR).join(' ')}, style ${Object.keys(STYLES).join(' ')}, build ${Object.keys(BUILDS).join(' ')}, coat ${Object.keys(COATS).join(' ')}.
+- people: every one is an adult, 18 or older. week is where they are: the first line that fits the time and day is used. days: all, week or end. place: like an event's place. facts are told once they like the player at least n. loves and hates are item ids. romance: true means they can date the player. kinks: an object like {"tease": true} of what they'd enjoy with the player, from ${Object.keys(KINKS).join(' ')}. keymood: fine, into or hurt, for how they take the player doing sex work while they hold the key. look options: skin ${Object.keys(SKIN).join(' ')}, hair ${Object.keys(HAIR).join(' ')}, style ${Object.keys(STYLES).join(' ')}, build ${Object.keys(BUILDS).join(' ')}, coat ${Object.keys(COATS).join(' ')}, shape: empty, straight or curved, beard: empty, stubble, beard or tache. dress: what they wear, an object like {"outer": "wool1", "hat": "cap1"} of item ids or none, for ${DRESSED.join(' ')}.
 - A story or event whose place is a person's id happens while talking to them. Pair it with cond { k: 'bond' } so it waits until they like the player.
 - Text can use {name}, {they}, {them} and {their} for the player.
 - More conditions: dating or nodating (a is a person's id), from (a is ${Object.keys(FROM).join(', ')}).
@@ -678,7 +688,7 @@ Rules:
 - trait: what lowers risk for that choice, and the skill it trains: ${Object.keys(TRAITS).filter(k => k).join(', ')}. need.stat and min.stat can use these too. Skills run 0 to 100 and start at 0. looks usually sits around 50.
 - fx.stress and fx.desire (arousal) change those, -30 to 30. High stress or arousal makes risky choices fail more. Characters are consenting adults, and intimate scenes fade out.
 - fx.heat is police attention in that district (5 to 30 for a crime) and fx.rep is street name. Items with hot: true are stolen goods. Conditions record and norecord check whether the player has been arrested. An event with the place Jail happens behind bars.
-- More conditions: islocked, worker and dancer need no a, and holdskey takes a person's id. Clothing in the genitals slot with locks: true is a chastity device. fx.moment can be alone, together, client, onstage, stage, private, locked, unlocked, askkey, refused, play or madeover. into, notinto, shares and played take a kink id (${Object.keys(KINKS).join(' ')}); crossed, madeup and madeover need no a. Clothing can have cut: f or m. Everyone in a scene is an adult who has agreed to it.
+- More conditions: islocked, worker and dancer need no a, and holdskey takes a person's id. Clothing in the genitals slot with locks: true is a chastity device. fx.moment can be alone, together, client, onstage, stage, private, locked, unlocked, askkey, refused, play or madeover. into, notinto, shares and played take a kink id (${Object.keys(KINKS).join(' ')}); crossed, madeup and madeover need no a. Clothing can have cut: f or m, and tint: ${Object.keys(TINT_IDS).filter(Boolean).join(' ')}. Everyone in a scene is an adult who has agreed to it.
 - fx.phys changes physique. Exercise is 1 to 3, junk food is -1.
 - Clothing is an item with slot: ${Object.keys(SLOTS).filter(k => k).join(', ')}, plus looks and allure (-20 to 20) and guard (0 to 10). short: true leaves the belly or legs bare. full: true on an upper item covers the lower body too. Under layers only count when nothing covers them.
 - fx.ink: { part, kind, text } puts writing or a tattoo on the player. part: ${Object.keys(PARTS).join(', ')}. kind: writing or tattoo. Writing washes off.
@@ -714,6 +724,7 @@ function pasteIn() {
   $('paste').value = ''; drawList();
   $('pnote').textContent = `Added or updated ${count}.`; $('pnote').closest('details').open = true;
 }
+$('maker').addEventListener('input', () => setTimeout(drawPreview, 0));
 $('maker').addEventListener('input', ev => {
   const p = ev.target.dataset.p; if (!p) return;
   put(p, ev.target.type === 'checkbox' ? ev.target.checked : p === 'chance' ? +ev.target.value : ev.target.value);

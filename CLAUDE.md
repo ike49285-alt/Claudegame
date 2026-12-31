@@ -26,7 +26,8 @@ A text survival game that runs as one self-contained HTML page. No framework, no
 - `src/dev.js`: dev mode. When you add a stat, a place with its own passage, or a kind of encounter, add it here too.
 - `src/cast.js`: the main characters (schedules, voices, secrets, gifts) and their stories, plus the looks people can have. All original.
 - `src/people.js`: who is where, talking, gifts, dating and breakups.
-- `src/me.js`: the player's character, the creator, `{name}` and `{they}` in text, and the figure drawing.
+- `src/me.js`: the player's character, the creator, and `{name}` and `{they}` in text.
+- `src/doll.js`: the paper dolls: one adult figure for everybody, with each garment drawn from the body's measurements. `DRAWN` says how each item looks and `LOOKS` dresses strangers and opponents. When you add clothing, add it to `DRAWN`; when you add a stranger or an opponent, add a look.
 - `src/crime.js`: shoplifting, pickpocketing, cons, robbery, break-ins, police attention, arrest, jail, and Rook's fence. Numbers are in `CRIME`.
 - `src/dance.js`: dancing, minute by minute, at Marigold House, on the bar at The Lantern and on the street; what happens during a set (`TURNS`), private dances, and the dressing room (`v.wardrobe`, `v.outfits`). Numbers are in `DANCE`.
 - `src/night.js`: Marigold House, sex work, chastity, and the clinic. Numbers are in `NIGHT`.
@@ -54,6 +55,7 @@ A text survival game that runs as one self-contained HTML page. No framework, no
 - Dancing has no set length: every move takes one minute, tips land as it goes, and dry up (`stale`) when the player stays on too long. The player sets the limit. Refusing a request, a private dance or a touch never costs them, and nobody lays a hand on them.
 - Crime pays a beginner badly and an expert well, and it always carries a real risk. Every arrest has a way out that doesn't need money.
 - Everyone is 18 or older. The code enforces it for the player and for anyone made in the maker: keep it that way.
+- Paper dolls are never bare: plain underwear is always drawn, the pose stays neutral, and only coats, hats, glasses and shoes come off in scenes.
 - Every character, name, story and drawing is original to this game. Don't bring in anyone else's.
 - Brawling and the other skills never go down. Physique does.
 - It is played on a phone: check everything at 390px wide. Keep colors muted, and use no flashing or animation.
