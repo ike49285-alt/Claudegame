@@ -127,7 +127,7 @@ let place = 'Start', saved, links = [], sure = false, testing = null;
 /*DEV*/
 
 const SHOPS = {
-  Registry: ['Registry', '#8fae82'], Books: ['Library', '#8fae82'], Bursar: ['Bursar', '#c9a05c'], Exam: ['Great hall', '#a8a29a'],
+  Board: ['Jobs board', '#a8a29a'], Receipt: ['Halls', '#c9a05c'], Registry: ['Registry', '#8fae82'], Books: ['Library', '#8fae82'], Bursar: ['Bursar', '#c9a05c'], Exam: ['Great hall', '#a8a29a'],
   Market: ['24 hr market', '#d98b4a'], Laundromat: ['Laundromat', '#7fa9b5'], 'Soup Kitchen': ['Soup kitchen', '#c9a05c'],
   'Labor Hall': ['Labor hall', '#a8a29a'], Hostel: ['Hostel', '#b56b6b'], Room: ['Varga Building', '#b3a08d'], Landlord: ['Building office', '#a8a29a'], Lender: ['The Lantern', '#b56b6b'], Parlor: ['Ink', '#8fae82'], Station: ['Police', '#7f93b5'], Jail: ['City jail', '#8d8a90'], House: ['', '#3b3547'], Club: ['Marigold House', '#c9a05c'], Stage: ['Marigold House', '#c9a05c'], Client: ['', '#6a4a52'], Clinic: ['Clinic', '#9db8ac'], Play: ['', '#6a4a52'], Collapse: ['Clinic', '#9db8ac']
 };
@@ -229,7 +229,7 @@ $('story').addEventListener('click', e => {
   if (foe && place !== 'Collapse') startFight(foe, place);
   else if (tale && !['Collapse', 'Story', 'Fight'].includes(place) && canBegin(tale)) startStory(tale, place);
   else if (moment && !testing && !['Collapse', 'Story', 'Fight'].includes(place) && playMoment(moment, place)) { /* the player's own scene */ }
-  else if (!testing && !['Event', 'Story', 'Fight', 'Collapse', 'Create', 'Start', 'Caught', 'Station', 'House', 'Stage', 'Private', 'Kinks', 'Play', 'Meet', 'Close', 'After', 'Sight', 'Dare', 'Struggle', 'Exam', 'Registry', 'Books', 'Row', 'Client', 'Club', 'Dressing'].includes(was) && !['Caught', 'Station', 'House', 'Stage', 'Private', 'Kinks', 'Play', 'Meet', 'Close', 'After', 'Sight', 'Dare', 'Struggle', 'Exam', 'Registry', 'Books', 'Row', 'Client', 'Club', 'Dressing'].includes(place) && State.variables.minutes !== since) {   // events only when time has passed
+  else if (!testing && !['Event', 'Story', 'Fight', 'Collapse', 'Create', 'Start', 'Caught', 'Station', 'House', 'Stage', 'Private', 'Kinks', 'Play', 'Meet', 'Close', 'After', 'Sight', 'Dare', 'Struggle', 'Exam', 'Registry', 'Books', 'Receipt', 'Row', 'Client', 'Club', 'Dressing'].includes(was) && !['Caught', 'Station', 'House', 'Stage', 'Private', 'Kinks', 'Play', 'Meet', 'Close', 'After', 'Sight', 'Dare', 'Struggle', 'Exam', 'Registry', 'Books', 'Receipt', 'Row', 'Client', 'Club', 'Dressing'].includes(place) && State.variables.minutes !== since) {   // events only when time has passed
     if (spotted(place)) { render(); return $('clock').scrollIntoView({ block: 'nearest' }); }
     if (exposure() && State.variables.boldOK && onStreet(place)) { render(); return $('clock').scrollIntoView({ block: 'nearest' }); }      // nothing else interrupts, and nobody picks a fight
     if (patrol(place)) { render(); return $('clock').scrollIntoView({ block: 'nearest' }); }

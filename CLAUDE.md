@@ -44,6 +44,8 @@ A text survival game that runs as one self-contained HTML page. No framework, no
 - `src/courses.js`: the course catalog (`MAJORS`, `CORE`, `ELECTIVES`) and the holidays. Plain data. Course ids come from their order, so only ever add to the end of a list.
 - `src/uni.js`: terms, the timetable, registration, studying, exams, grades, the degree, halls, and skipping a week. A room in halls is `v.home` with `dorm: true`.
 - `src/tuition.js`: what it costs: the bill, textbooks, the student loan and paying it back. Numbers are in `BILL`.
+- `src/squeeze.js`: the jobs board: plasma, sleep studies, drug trials, Zipp, the warehouse, essays, the internship, Moonwater; and the receipt at the end (`v.toll` keeps count). Numbers are in `SQUEEZE`.
+- `src/strike.js`: the tuition strike story.
 - `src/template.html`: layout, styles, scenery drawings, and the click handler that moves the player around.
 
 - `android/`: the Android app, a WebView around `index.html`. `app-page.js` adds an updater that downloads `index.html` from `main`, so **anything pushed to `main` reaches the player's phone**: only push there when the tests pass. The app falls back to its built-in copy if an update doesn't start. A new APK is only needed when `android/` changes. `debug.keystore` is a public test key: don't use it for a store release, and don't replace it, or updates won't install over older builds.
@@ -73,7 +75,8 @@ A text survival game that runs as one self-contained HTML page. No framework, no
 - Everyone is 18 or older. The code enforces it for the player and for anyone made in the maker: keep it that way.
 - Paper dolls are never bare: with nothing on they wear an outfit of leaves that covers what underwear would, the pose stays neutral, and only coats, hats, glasses and shoes come off in scenes.
 - A degree is 120 credits and takes about four years, like a real one. Don't shorten it: `quietWeek` is what makes it playable.
-- Tuition is predatory on purpose, about 80 hours a week of labor hall pay for a term's bill, and the joke is always on the lenders and never on the people who owe. The income plan is the way out that doesn't need money. Student debt never leads to violence: that's Crane.
+- Tuition is predatory on purpose, about 80 hours a week of labor hall pay for a term's bill, and the joke is always on the lenders and never on the people who owe. Loans are capped (`BILL.cap`), so every term leaves a gap, and the gap is what pushes the player toward bad deals. Halls are the cheapest bed in the city, and only while enrolled: that's the bait. The income plan, and folding what's left into the loan, are the ways out that don't need money. Student debt never leads to violence: that's Crane.
+- Exploitation is the theme, and it's economic: jobs, lenders, landlords, apps. Sex work and dancing are never on the jobs board as an answer to a debt, are never the only way to make the gap, and nobody ever offers to trade grades, rent, a job or a debt for sex.
 - The university is a place for grown adults who came to it late, with jobs and histories. Never write it as a school, never write a student as young, and nobody who grades the player can be romanced.
 - Weather makes choices matter and never kills a beginner: starting clothes are safe in autumn, there's always a free warm place on a freezing night, and nothing flashes when it's drawn (no lightning).
 - Learn from other games' systems if it helps, but all code and text here is our own.

@@ -141,7 +141,7 @@ PASSAGES.Lender = () => {
   let o = 'Crane keeps the corner table at The Lantern, and a small black notebook.\n';
   if (!l) {
     o += '"I don\'t do paperwork," he says. "I do memory. You bring back a fifth on top, inside a week. After that it gets heavier."\n';
-    for (const n of LIFE.loans) o += go(`Borrow $${n} (pay back $${n * LIFE.interest} within a week)`, () => { setup.earn(n); v.loan = { owed: Math.round(n * LIFE.interest), cap: Math.round(n * LIFE.cap), dueAt: v.minutes + LIFE.week }; addStress(4); setup.say('He counts it out in soft old bills. It takes no time at all.'); });
+    for (const n of [...LIFE.loans, ...(State.variables.uni?.bill ? [500, 1500] : [])]) o += go(`Borrow $${n} (pay back $${n * LIFE.interest} within a week)`, () => { setup.earn(n); toll('crane', n); v.loan = { owed: Math.round(n * LIFE.interest), cap: Math.round(n * LIFE.cap), dueAt: v.minutes + LIFE.week }; addStress(4); setup.say('He counts it out in soft old bills. It takes no time at all.'); });
   } else {
     o += `"${cashText(l.owed)}," he says without opening the notebook. ${v.minutes > l.dueAt || l.lateAt ? 'It\'s late, and it\'s growing.' : `It's due ${days(l.dueAt - v.minutes)}.`}\n`;
     if (v.money >= l.owed) o += go(`Pay it all (${cashText(l.owed)})`, () => { const n = l.owed; setup.earn(-n); addStress(-15); payLoan(n); });
@@ -153,4 +153,4 @@ PASSAGES.Lender = () => {
 };
 const EXTRA_DOORS = { flats1: () => [['Landlord', 'Building office'], ...(State.variables.home && !State.variables.home.locked ? [['Room', 'Your room']] : [])], old1: () => [['Clinic', 'Walk-in clinic']], lantern1: () => [['Club', 'Marigold House'], ['Lender', 'Crane\'s table'], ['Parlor', 'Tattoo parlor']] };
 const extraDoors = id => (EXTRA_DOORS[id]?.() || []).map(([p, n]) => link(n, p, () => { if (p === 'Club') cameIn(); setup.walk(); }) + '\n').join('');
-function lifeLine() { const v = State.variables, h = v.home; return [h && (h.locked ? 'Locked out' : h.owed ? `${h.dorm ? 'Board' : 'Rent'} owed ${cashText(h.owed)}` : `${h.dorm ? 'Board' : 'Rent'} due ${days(h.dueAt - v.minutes)}`), uniLine(), ...moneyLine(), v.loan && `You owe Crane ${cashText(v.loan.owed)}`, crimeLine(), nightLine()]; }
+function lifeLine() { const v = State.variables, h = v.home; return [h && (h.locked ? 'Locked out' : h.owed ? `${h.dorm ? 'Board' : 'Rent'} owed ${cashText(h.owed)}` : `${h.dorm ? 'Board' : 'Rent'} due ${days(h.dueAt - v.minutes)}`), uniLine(), ...moneyLine(), sideLine(), v.loan && `You owe Crane ${cashText(v.loan.owed)}`, crimeLine(), nightLine()]; }

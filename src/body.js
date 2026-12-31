@@ -6,7 +6,7 @@ const limit = (x, a = 0, b = 100) => Math.max(a, Math.min(b, x));
 const phys = () => State.variables.phys ?? 30, hurt = () => State.variables.hurt || 0;
 const skill = k => State.variables.skills?.[k] || 0;
 /* Attractiveness is how good you look. Allure is how much you stand out. Both are worked out fresh each time. */
-const looks = () => { const v = State.variables; return Math.round(limit(14 + v.hygiene * .28 + v.energy * .1 + v.hunger * .06 + phys() * .16 - hurt() * .15 + outfit('looks') + skinScore('looks') + (quality('face') ? 8 : 0) - (wet() >= 60 ? 6 : 0))); };
+const looks = () => { const v = State.variables; return Math.round(limit(14 + v.hygiene * .28 + v.energy * .1 + v.hunger * .06 + phys() * .16 - hurt() * .15 + outfit('looks') + skinScore('looks') + (quality('face') ? 8 : 0) - (wet() >= 60 ? 6 : 0) - sideLooks())); };
 const allure = () => { const h = setup.hourOfDay(); return Math.round(limit(4 + looks() * .35 + (h >= 18 || h < 5 ? 10 : 0) + outfit('allure') + skinScore('allure') + (quality('loud') ? 10 : 0))); };
 function statOf(k) {
   if (k === 'day') return setup.day();
@@ -26,7 +26,7 @@ let learn = (k, n) => {
   v.skills = { ...v.skills, [k]: now };
   if (Math.floor(now / 10) > Math.floor(was / 10)) setup.say(`${SKILLS[k]} is now ${Math.floor(now / 10) * 10}.`);
 };
-const helped = c => c.risk ? limit(c.risk * (c.trait === 'stealth' && skyHides() ? .85 : 1) * (c.trait ? 1 - .6 * statOf(c.trait) / 100 : 1) * strain(), 0, c.risk >= 100 ? 100 : 95) : 0;
+const helped = c => c.risk ? limit(c.risk * (c.trait === 'stealth' && skyHides() ? .85 : 1) * sideRisk(c.trait) * (c.trait ? 1 - .6 * statOf(c.trait) / 100 : 1) * strain(), 0, c.risk >= 100 ? 100 : 95) : 0;
 const tips = (c, cash) => cash > 0 && (c.trait === 'looks' || c.trait === 'allure') ? Math.round(cash * (1 + statOf(c.trait) / 200)) : cash;
 
 /* ---------- how living changes your body ---------- */

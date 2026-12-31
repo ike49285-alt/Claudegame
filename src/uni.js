@@ -4,7 +4,7 @@
    v.uni = { v: 3, major, from: day, log: [[course, term key, grade]], cur: [{ id, slot, know, hit, work, mid, fin, join }], key: term they're for, closed: last term graded, fee, low: bad terms in a row, caught, out, done, extra: credits from older saves, ate, read: [day, times], went: [day, ids] }
    A room in halls is v.home with dorm: true, so storage, lateness and lockouts work the same way as anywhere else.
    ===================================================================== */
-const UNI = { fee: 85, free: 14, guest: 110, back: 40, join: 60, credits: 120, most: 6, summer: 2, marks: [['A', 85, 4], ['B', 72, 3], ['C', 58, 2], ['D', 48, 1], ['F', 0, 0]], part: { att: .1, work: .2, mid: .25, fin: .45 } };
+const UNI = { fee: 85, free: 14, guest: 125, back: 40, join: 60, credits: 120, most: 6, summer: 2, marks: [['A', 85, 4], ['B', 72, 3], ['C', 58, 2], ['D', 48, 1], ['F', 0, 0]], part: { att: .1, work: .2, mid: .25, fin: .45 } };
 const TERMS = [{ name: 'Spring', from: [1, 15], weeks: 16, off: 8, mid: 7, essay: 12 }, { name: 'Summer', from: [6, 1], weeks: 8, off: -1, mid: 3, essay: 5 }, { name: 'Fall', from: [9, 1], weeks: 15, off: -1, mid: 7, essay: 11 }];
 const SLOTS_U = [[[0, 2, 4], 9, 1], [[0, 2, 4], 10, 1], [[0, 2, 4], 11, 1], [[0, 2, 4], 13, 1], [[0, 2, 4], 14, 1], [[1, 3], 9, 1.5], [[1, 3], 11, 1.5], [[1, 3], 14, 1.5], [[1, 3], 18, 1.5]];
 const hourText = h => `${Math.floor(h) % 12 || 12}${h % 1 ? ':30' : ''} ${h < 12 ? 'AM' : 'PM'}`, slotText = i => `${SLOTS_U[i][0].length === 3 ? 'Mon, Wed, Fri' : 'Tue, Thu'} at ${hourText(SLOTS_U[i][1])}`;
@@ -41,7 +41,7 @@ const inField = (f, lv) => Object.values(CAT).filter(c => c.field === f && (!lv 
 const gradePoint = g => UNI.marks.find(m => m[0] === g)[2], gpaOf = list => list.length ? list.reduce((n, l) => n + gradePoint(l[2]), 0) / list.length : 0, gpa = () => gpaOf(uni().log);
 const yearName = () => { const c = credits(); return c >= 90 ? 'final year' : c >= 60 ? 'third year' : c >= 30 ? 'second year' : 'first year'; };
 const minors = () => Object.keys(MAJORS).filter(f => f !== uni().major && inField(f) >= 5);
-const lacks = () => ({ credits: Math.max(0, UNI.credits - credits()), field: 12 - inField(uni().major), core: CORE.length - inField('core') });
+const lacks = () => ({ credits: Math.max(0, UNI.credits - credits()), field: 12 - inField(uni().major), core: CORE.length - inField('core'), intern: passed('intern') ? 0 : 1 });
 function cantTake(id) {
   const c = CAT[id], f = c.field; if (passed(id)) return 'passed'; if (taking(id)) return 'you\'re in it'; if (!own(MAJORS, f) || c.level === 1) return '';
   const name = MAJORS[f].name; if (c.level === 2) return inField(f, 1) >= 2 ? '' : `needs two ${name} courses at 100 level`; if (c.level === 3) return inField(f, 2) >= 3 ? '' : `needs three at 200 level`; if (c.level === 4) return inField(f, 3) >= 2 ? '' : 'needs two at 300 level';
@@ -57,7 +57,7 @@ function starter() {
 const offered = key => ELECTIVES.map((_, i) => 'free' + i).sort((a, b) => roll(key * 13, +a.slice(4)) - roll(key * 13, +b.slice(4))).slice(0, 12);
 const hallsHome = v => ({ dorm: true, tier: 2, rent: UNI.fee, dueAt: v.minutes + UNI.free * 1440, owed: 0, lateSince: 0, fee: false, talked: false, locked: false, stash: {}, cash: 0, up: {}, since: v.minutes });
 const enroll = major => { const old = uni() || {}; State.variables.uni = { v: 3, major, from: old.from || setup.day(), log: old.log || [], cur: [], closed: old.closed, fee: UNI.fee, low: 0, caught: 0, out: false, done: false, extra: old.extra || 0, read: [0, 0], went: [0, []] }; starter(); };
-const focus = () => { const v = State.variables; return (v.energy < 30 ? .55 : 1) * (stress() > 70 ? .7 : 1) * (v.hunger < 20 ? .75 : 1); };
+const focus = () => { const v = State.variables; return (v.energy < 30 ? .55 : 1) * (stress() > 70 ? .7 : 1) * (v.hunger < 20 ? .75 : 1) * (foggy() ? .8 : 1); };
 MARK_FX['has a degree'] = v => { if (v.uni) v.uni.done = true; };
 
 /* ---------- how it begins ---------- */
@@ -76,7 +76,7 @@ function uniTick() {
     if ((a > t.midAt || (a === t.midAt && h >= 13)) && !v.exam) { const miss = u.cur.filter(c => c.mid === undefined && c.join <= t.midAt); if (miss.length) { for (const c of miss) c.mid = 0; if (a <= t.midAt + 7) setup.say('The midterms have been and gone, and there was an empty chair in row nine.'); } }
     if (a > t.finals + 4 || (a === last.day && h >= last.h + 4 && !v.exam) || u.cur.every(c => c.fin !== undefined)) closeTerm(t);
   }
-  if (v.home?.dorm) { const t = thisTerm(); v.home.rent = u.out || (!u.done && t.k !== 1 && a > t.addBy && u.closed !== t.key && (u.key !== t.key || !u.cur.length)) ? UNI.guest : u.fee; }
+  if (v.home?.dorm) { const t = thisTerm(); v.home.rent = u.out || u.done || ( t.k !== 1 && a > t.addBy && u.closed !== t.key && (u.key !== t.key || !u.cur.length)) ? UNI.guest : u.fee; }
 }
 function scoreOf(c, t) { const n = meetings(t, c.slot, c.join) * .9 || 1; return UNI.part.att * 100 * Math.min(1, c.hit / n) + UNI.part.work * c.work + UNI.part.mid * (c.mid ?? c.fin ?? 0) + UNI.part.fin * (c.fin ?? 0); }
 function closeTerm(t) {
@@ -87,7 +87,7 @@ function closeTerm(t) {
   if (u.done) return; u.fee = g >= 3.7 ? 45 : g >= 3 ? 65 : UNI.fee; u.off = g >= 3.7 ? .25 : g >= 3 ? .1 : 0;
   if (g < 2 || u.caught >= 2) { u.low++; if (u.low >= 2 || u.caught >= 2) { u.out = true; setup.say(`There's a letter with the crest on it. You've been suspended.${inHalls() ? ` You can stay in halls as a guest, at ${cashText(UNI.guest)} a week.` : ''} The bursar can let you back on.`); return; } setup.say('You\'re on probation. Get at least a 2.0 next term, or you\'ll be suspended.'); }
   else { u.low = 0; if (u.off) setup.say(`That's a merit scholarship: ${u.off * 100}% off next term's tuition${inHalls() ? `, and your room's ${cashText(u.fee)} a week` : ''}. It's in a very large envelope, for what it is.`); }
-  const l = lacks(); if (!l.credits && !l.field && !l.core) { u.done = true; v.pendStory = 'grad1'; } else setup.say(`Sign up for ${regTerm().name.toLowerCase()} at the registry.`);
+  const l = lacks(); if (!l.credits && !l.field && !l.core && !l.intern) { u.done = true; v.pendStory = 'grad1'; } else setup.say(`Sign up for ${regTerm().name.toLowerCase()} at the registry.`);
 }
 {
   const pass = setup.pass, land = PASSAGES.Landlord, doors = EXTRA_DOORS.flats1;
@@ -145,8 +145,8 @@ PASSAGES.Books = () => {
   return o + out;
 };
 /* Four years is a long time. This plays an ordinary week, and stops for anything that needs the player. hard: every evening on books, or some of them on shifts at the Union. */
-function quietWeek(hard) {
-  const v = State.variables, u = uni(), cash = v.money, from = v.minutes; let shifts = 0, why = ''; const msg = v.msg; v.msg = ''; const notes = [];
+function quietWeek(mode) {
+  const v = State.variables, hard = mode === true, any = mode === 'any', u = uni(), cash = v.money, from = v.minutes; let shifts = 0, why = ''; const msg = v.msg; v.msg = ''; const notes = [];
   const fed = n => { v.thirst = Math.max(v.thirst, n); v.hunger = Math.max(v.hunger, n * .8); v.energy = Math.max(v.energy, 45); };       // you look after yourself, in the ordinary way
   const hear = () => { if (v.msg) notes.push(v.msg); v.msg = ''; };
   for (let d = 0; d < 7; d++) {
@@ -157,14 +157,16 @@ function quietWeek(hard) {
     for (const c of stillOn()) { fed(60); if (!attend(c, true)) break; } if (v.collapsed) continue;
     const t = u.cur.length ? termByKey(u.key) : null, a = absDay(), study = !fed(80) && t && a >= t.start && a < t.end && (hard ? weekday() !== 5 : weekday() % 3 === 0);
     if (study) for (let i = 0; i < (hard && weekday() === 6 ? 2 : 1); i++) { const todo = u.cur.filter(c => c.work < 90), wk = Math.floor((a - t.start) / 7); if (!u.cur.length) break; fed(70); if (todo.length && a <= t.essayAt && wk >= t.essay - (t.k === 1 ? 4 : 7)) writeOne(todo.sort((x, y) => x.work - y.work)[0]); else studyOne([...u.cur].sort((x, y) => x.know - y.know)[0], false, true); }
-    if (!hard && [1, 2, 4, 5].includes(weekday()) && setup.hourOfDay() < 20 && !v.collapsed) { fed(70); inside(() => setup.pass(4)); setup.earn(30); shifts++; learn('charm', .4); addStress(1); }
+    if (u.intern !== undefined && weekday() < 5 && !holiday() && setup.hourOfDay() < 17 && (weekday() % 2 === 0 || !stillOn().length)) { fed(70); internDay(true); hear(); }
+    if (any && !v.collapsed) { fed(75); const wd = weekday(); if ((wd === 1 || wd === 4) && plasmaLeft() > 0) { givePlasma(); shifts++; } else if (wd === 6 && sq().sleep !== week_()) { sleepStudy(); shifts++; } else if (!zipOff()) { zipShift(); shifts++; } v.msg = ''; if (setup.hourOfDay() < 18 && (wd === 0 || wd === 3 || wd === 5) && !zipOff()) { fed(70); zipShift(); shifts++; v.msg = ''; } }
+    if (!hard && !any && [1, 2, 4, 5].includes(weekday()) && setup.hourOfDay() < 20 && !v.collapsed) { fed(70); inside(() => setup.pass(4)); setup.earn(30); shifts++; learn('charm', .4); addStress(1); }
     addStress(hard ? 1 : 0); if (stress() > 85) addStress(-6); hear();
   }
-  v.msg = msg; const n = Math.round((v.minutes - from) / 1440); setup.say(`${n > 1 ? `${n} days go by` : 'A day goes by'}.${shifts ? ` You worked ${shifts} shift${shifts > 1 ? 's' : ''} at the Union.` : ''} ${v.money >= cash ? `You're up ${cashText(v.money - cash)}.` : `You spent ${cashText(cash - v.money)}.`} ${[...new Set(notes)].join(' ')} ${why}`.replace(/\s+/g, ' ').trim());
+  v.msg = msg; const n = Math.round((v.minutes - from) / 1440); setup.say(`${n > 1 ? `${n} days go by` : 'A day goes by'}.${shifts ? any ? ` You took ${shifts} bits of work off the board: tubes, wires and other people's dinners.` : ` You worked ${shifts} shift${shifts > 1 ? 's' : ''} at the Union.` : ''} ${v.money >= cash ? `You're up ${cashText(v.money - cash)}.` : `You spent ${cashText(cash - v.money)}.`} ${[...new Set(notes)].join(' ')} ${why}`.replace(/\s+/g, ' ').trim());
 }
 { const room = PASSAGES.Room; PASSAGES.Room = () => {
   const o = room(), v = State.variables, u = uni(); if (!inHalls() || v.home.locked) return o; const i = o.indexOf('\n'); let s = u?.cur.length && !u.out ? link('Get your books out', 'Books', () => { v.booksBack = 'Room'; }) + '\n' : '';
-  if (u && !u.out) s += link('Let the week go by, and study hard', 'Room', () => quietWeek(true)) + '\n' + link('Let the week go by, and work evenings', 'Room', () => quietWeek(false)) + '\n';
+  if (u && !u.out) s += link('Let the week go by, and study hard', 'Room', () => quietWeek(true)) + '\n' + link('Let the week go by, and work evenings', 'Room', () => quietWeek(false)) + '\n' + link('Let the week go by, and take whatever\'s on the board', 'Room', () => quietWeek('any')) + '\n';
   return o.slice(0, i + 1) + s + o.slice(i + 1);
 }; }
 
@@ -199,11 +201,12 @@ PASSAGES.Registry = () => {
   const v = State.variables, u = uni(), hr = setup.hourOfDay(), go = (l, f, c) => link(l, 'Registry', f, c) + '\n', back_ = back(); if ((hr < 8 || hr >= 18 || holiday()) && !god()) return 'The registry\'s shut. Through the glass you can see all those drawers, with everybody in them.' + back();
   if (!u) return 'Drawers, up to the ceiling. "Are you one of ours?" says the clerk. You aren\'t, yet. The bursar\'s next door.' + back_; if (u.out) return 'The clerk slides your drawer open, looks at it, and slides it shut again. "The bursar first," she says.' + back_;
   const t = regTerm(), a = absDay(), mine = u.key === t.key ? u.cur : [], live = u.cur.length && u.key !== t.key ? termByKey(u.key) : null, r = v.reg || (v.reg = {}), l = lacks(), most = t.k === 1 ? UNI.summer : UNI.most, name = c => `${esc(c.title)} <span class="soft">${codeOf(c)}</span>`;
-  let o = `Drawers, up to the ceiling. The clerk knows which one's yours without looking.\n<div class="ev"><strong>${esc(MAJORS[u.major].name)}, ${yearName()}</strong><span class="soft">${credits()} of ${UNI.credits} credits. ${u.log.length ? `GPA ${gpa().toFixed(2)}.` : 'No grades yet.'}${u.low ? ' On probation.' : ''}${minors().length ? ` Minor in ${minors().map(f => MAJORS[f].name).join(' and ')}.` : ''}</span><span class="soft">${u.done ? 'You\'ve got your degree.' : `Still to pass: ${[l.field && `${l.field} in your field`, l.core && `${l.core} core`, l.credits && `${l.credits} credits in all`].filter(Boolean).join(', ')}.`}</span></div>\n`;
+  let o = `Drawers, up to the ceiling. The clerk knows which one's yours without looking.\n<div class="ev"><strong>${esc(MAJORS[u.major].name)}, ${yearName()}</strong><span class="soft">${credits()} of ${UNI.credits} credits. ${u.log.length ? `GPA ${gpa().toFixed(2)}.` : 'No grades yet.'}${u.low ? ' On probation.' : ''}${minors().length ? ` Minor in ${minors().map(f => MAJORS[f].name).join(' and ')}.` : ''}</span><span class="soft">${u.done ? 'You\'ve got your degree.' : `Still to pass: ${[l.field && `${l.field} in your field`, l.core && `${l.core} core`, l.intern && 'an internship', l.credits && `${l.credits} credits in all`].filter(Boolean).join(', ')}.`}</span></div>\n`;
   if (live) o += `You're in the middle of ${live.name.toLowerCase()} term. Sign-up for ${t.name.toLowerCase()} opens when it's over.\n<h2>Your classes now</h2>\n` + u.cur.map(c => `<div class="ev"><strong>${name(CAT[c.id])}</strong><span class="soft">${slotText(c.slot)}. Midterm ${c.mid === undefined ? 'to come' : c.mid}.</span></div>\n`).join('') + (r.drop && taking(r.drop) ? go(`Yes, drop ${CAT[r.drop].title}`, () => { u.cur = u.cur.filter(c => c.id !== r.drop); delete r.drop; setup.say('She takes a card out of your drawer, and tears it neatly in half.'); }) + go('No, keep it', () => { delete r.drop; }) : a <= live.essayAt ? u.cur.map(c => go(`Drop ${CAT[c.id].title}`, () => { r.drop = c.id; })).join('') : '');
   else {
     o += `<h2>${t.name} term</h2>\nClasses ${a < t.start ? 'start' : 'started'} on ${dateText(t.start)}. You can change them until ${dateText(t.addBy)}. ${t.k === 1 ? 'Summer\'s optional, twice as fast, and two classes at most.' : 'Four is a full load. Five gets you out in four years. Six is a cry for help.'}\n` + (mine.length ? '' : 'You haven\'t signed up for anything.\n') + mine.map(c => `<div class="ev"><strong>${name(CAT[c.id])}</strong><span class="soft">${slotText(c.slot)}</span></div>\n`).join('') + (mine.length ? go(r.dropping ? 'Keep them all' : 'Drop a class', () => { v.reg = { dropping: !r.dropping }; }) + (r.dropping ? '<div class="moves">' + mine.map(c => link(CAT[c.id].title, 'Registry', () => { u.cur = u.cur.filter(x => x.id !== c.id); }, 'main')).join('') + '</div>\n' : '') : '');
     if (u.bill?.late && t.key !== u.bill.key) return o + '"There\'s a hold on you," says the clerk. "It\'s the tuition. See the bursar. Take a chair in with you."\n' + back_;
+    if (u.sit !== undefined && t.key <= u.sit) return o + `"You're sitting this one out," says the clerk. "Get some sleep. Get some money."\n` + back_;
     if (!mine.length) o += go('Let the clerk pick you a sensible four', () => { starter(); if (t.k === 1) u.cur = u.cur.slice(0, 2); }, 'main');
     if (mine.length >= most) o += `That's the most you can take.\n`; else {
       const cats = { [u.major]: `Your field: ${MAJORS[u.major].name}`, core: 'Core', free: 'Electives', other: 'Other fields' }; o += '<h2>Add a class</h2>\n<div class="moves">' + Object.keys(cats).map(k => link(cats[k], 'Registry', () => { v.reg = { at: r.at === k ? '' : k }; }, r.at === k ? 'main' : '')).join('') + '</div>\n';
@@ -234,8 +237,8 @@ PASSAGES.Bursar = () => {
   }
   o += tuitionDesk(go);
   const done = u?.done || v.marks?.['has a degree'], cr = u ? credits() : 0;
-  if (done || cr >= 60) { const J = MAJORS[u?.major || 'law'], job = done ? { who: J.job[0], pay: J.job[1] + (gpa() >= 3.7 ? 15 : 0), h: 8, text: J.job[2], by: 11 } : { who: `${J.job[0]}, as a trainee`, pay: cr >= 90 ? 62 : 48, h: 4, text: 'You make the tea, and you watch, and by the end they\'ve let you do a real bit.', by: 15 };
+  if (done || (cr >= 60 && passed('intern'))) { const J = MAJORS[u?.major || 'law'], job = done ? { who: J.job[0], pay: J.job[1] + (gpa() >= 3.7 ? 15 : 0), h: 8, text: J.job[2], by: 11 } : { who: `${J.job[0]}, as a trainee`, pay: cr >= 90 ? 62 : 48, h: 4, text: 'You make the tea, and you watch, and by the end they\'ve let you do a real bit.', by: 15 };
     o += '<h2>Careers</h2>\n' + (weekday() > 4 || holiday() ? 'Nobody\'s hiring today.\n' : u?.bill?.late ? '"I\'d love to send them your transcript," he says. "I\'m not allowed to, until the tuition\'s settled."\n' : v.temped === setup.day() ? 'You\'ve done your day.\n' : hr > job.by ? 'It\'s too late in the day to start.\n' : v.hygiene < 45 ? 'You\'d need to be cleaner than that.\n' : go(`Work at ${job.who} (${job.h} hr, ${cashText(job.pay)})`, () => { v.temped = setup.day(); setup.add('energy', -job.h * 1.3); if (!inside(() => setup.pass(job.h))) return; setup.earn(job.pay); learn(J.skill, job.h / 8); addStress(3); setup.say(job.text); })); }
-  else if (u && !u.out) o += '<p class="soft">With 60 credits, he can find you trainee work in your field.</p>\n';
+  else if (u && !u.out) o += '<p class="soft">After 60 credits you\'ll need an internship. They\'re on the jobs board. He can find you paid trainee work once you\'ve done one.</p>\n';
   return o + back();
 };
