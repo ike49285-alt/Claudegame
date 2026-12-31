@@ -10,7 +10,7 @@ const LIFE = {
   loans: [50, 100, 200], interest: 1.2, late: 1.15, cap: 2.5, errand: 40
 };
 const UPGRADES = { bed: ['A better mattress', 40, 'You sleep deeper.'], plate: ['A hot plate', 25, 'You can cook for yourself.'], radio: ['A radio', 20, 'Something to come home to.'] };
-const MOMENTS = { alone: 'Time alone', together: 'Going home with someone', client: 'With a client', stage: 'After a set on stage', locked: 'Giving somebody your key', unlocked: 'Being unlocked', askkey: 'Asking for the key' };
+const MOMENTS = { alone: 'Time alone', together: 'Going home with someone', client: 'With a client', stage: 'After a set on stage', locked: 'Giving somebody your key', unlocked: 'Being unlocked', askkey: 'Getting the key back', refused: 'Being told no' };
 const stress = () => Math.round(State.variables.stress ?? 15), desire = () => State.variables.noDesire ? 0 : Math.round(State.variables.desire ?? 10);
 let addStress = n => { const v = State.variables; if (!(god() && n > 0)) v.stress = limit((v.stress ?? 15) + n); };
 let addDesire = n => { const v = State.variables; if (!v.noDesire && !(god() && n > 0)) v.desire = limit((v.desire ?? 10) + n); };

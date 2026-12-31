@@ -9,7 +9,7 @@
    A choice can also have min: { stat, n }, has: an item id, and sleep. fx can hold item + count.
    One person: { id, name, about, start }       feelings run from -100 to 100
    ===================================================================== */
-const PLACES = { any: 'Anywhere', linked: 'Only when something else leads to it', outside: 'On any street', Street: 'The Grates, on the street', Market: 'Corner market', Laundromat: 'Laundromat', 'Soup Kitchen': 'Soup kitchen', 'Labor Hall': 'Labor hall', Hostel: 'Hostel', Room: 'Your room', Landlord: 'Building office', Lender: 'Crane\'s table', Parlor: 'Tattoo parlor', Jail: 'In jail', Club: 'Marigold House', Clinic: 'Walk-in clinic', client: 'Private moment: with a client', stage: 'Private moment: after a set on stage', locked: 'Private moment: giving somebody your key', unlocked: 'Private moment: being unlocked', askkey: 'Private moment: asking for the key', alone: 'Private moment: time alone', together: 'Private moment: going home with someone' };
+const PLACES = { any: 'Anywhere', linked: 'Only when something else leads to it', outside: 'On any street', Street: 'The Grates, on the street', Market: 'Corner market', Laundromat: 'Laundromat', 'Soup Kitchen': 'Soup kitchen', 'Labor Hall': 'Labor hall', Hostel: 'Hostel', Room: 'Your room', Landlord: 'Building office', Lender: 'Crane\'s table', Parlor: 'Tattoo parlor', Jail: 'In jail', Club: 'Marigold House', Clinic: 'Walk-in clinic', client: 'Private moment: with a client', stage: 'Private moment: after a set on stage', locked: 'Private moment: giving somebody your key', unlocked: 'Private moment: being unlocked', askkey: 'Private moment: getting the key back', refused: 'Private moment: being told no', alone: 'Private moment: time alone', together: 'Private moment: going home with someone' };
 const WHENS = { any: ['Any time', 0, 24], morning: ['Morning, 5 AM to noon', 5, 12], afternoon: ['Afternoon, noon to 6 PM', 12, 18], evening: ['Evening, 6 to 10 PM', 18, 22], night: ['Night, 10 PM to 5 AM', 22, 29], day: ['Daytime, 8 AM to 6 PM', 8, 18], late: ['After dark, 6 PM to 5 AM', 18, 29] };
 const CHANCES = { 5: 'Rarely (5%)', 15: 'Sometimes (15%)', 35: 'Often (35%)', 100: 'Every time (100%)' };
 const FX = { money: ['Cash', 500], thirst: ['Thirst', 100], hunger: ['Hunger', 100], energy: ['Energy', 100], hygiene: ['Hygiene', 100], hours: ['Hours', 12], phys: ['Physique', 20], stress: ['Stress', 100], desire: ['Arousal', 100], heat: ['Police attention', 100], rep: ['Street name', 100] };
@@ -52,7 +52,7 @@ function cleanFx(f) {
   if (ID.test(f?.item)) { const n = Math.round(num(f.count ?? 1, -20, 20)); if (n) { o.item = f.item; o.count = n; } }
   if (ID.test(f?.foe)) o.foe = f.foe;
   if (ID.test(f?.story)) o.story = f.story;
-  if (['alone', 'together', 'client', 'stage', 'locked', 'unlocked', 'askkey'].includes(f?.moment)) o.moment = f.moment;
+  if (['alone', 'together', 'client', 'stage', 'locked', 'unlocked', 'askkey', 'refused'].includes(f?.moment)) o.moment = f.moment;
   if (own(PARTS, f?.ink?.part) && str(f.ink.text, 60)) o.ink = { part: f.ink.part, kind: f.ink.kind === 'tattoo' ? 'tattoo' : 'writing', text: str(f.ink.text, 60) };
   return o;
 }
@@ -519,7 +519,7 @@ function drawList() {
   <button data-play class="main">Back to the game</button>`;
   $('paste').value = pasted;
 }
-const peoplePlaces = () => { const o = { ...PLACES, ...Object.fromEntries(byName('areas').filter(a => a.id !== 'home').map(a => [a.id, a.name + ', on the street'])), ...names('places') }; for (const k of ['any', 'linked', 'outside', 'alone', 'together', 'client', 'stage', 'locked', 'unlocked', 'askkey', 'Room', 'Jail']) delete o[k]; return o; };
+const peoplePlaces = () => { const o = { ...PLACES, ...Object.fromEntries(byName('areas').filter(a => a.id !== 'home').map(a => [a.id, a.name + ', on the street'])), ...names('places') }; for (const k of ['any', 'linked', 'outside', 'alone', 'together', 'client', 'stage', 'locked', 'unlocked', 'askkey', 'refused', 'Room', 'Jail']) delete o[k]; return o; };
 const FORMS = {
   events() {
     const afters = { '': 'No, it can happen any time' };
@@ -655,7 +655,7 @@ Rules:
 - trait: what lowers risk for that choice, and the skill it trains: ${Object.keys(TRAITS).filter(k => k).join(', ')}. need.stat and min.stat can use these too. Skills run 0 to 100 and start at 0. looks usually sits around 50.
 - fx.stress and fx.desire (arousal) change those, -30 to 30. High stress or arousal makes risky choices fail more. Characters are consenting adults, and intimate scenes fade out.
 - fx.heat is police attention in that district (5 to 30 for a crime) and fx.rep is street name. Items with hot: true are stolen goods. Conditions record and norecord check whether the player has been arrested. An event with the place Jail happens behind bars.
-- More conditions: islocked, worker and dancer need no a, and holdskey takes a person's id. Clothing in the genitals slot with locks: true is a chastity device. fx.moment can be alone, together, client, stage, locked, unlocked or askkey.
+- More conditions: islocked, worker and dancer need no a, and holdskey takes a person's id. Clothing in the genitals slot with locks: true is a chastity device. fx.moment can be alone, together, client, stage, locked, unlocked, askkey or refused.
 - fx.phys changes physique. Exercise is 1 to 3, junk food is -1.
 - Clothing is an item with slot: ${Object.keys(SLOTS).filter(k => k).join(', ')}, plus looks and allure (-20 to 20) and guard (0 to 10). short: true leaves the belly or legs bare. full: true on an upper item covers the lower body too. Under layers only count when nothing covers them.
 - fx.ink: { part, kind, text } puts writing or a tattoo on the player. part: ${Object.keys(PARTS).join(', ')}. kind: writing or tattoo. Writing washes off.

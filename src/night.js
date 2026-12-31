@@ -27,19 +27,32 @@ const unlock = () => { const v = State.variables; delete v.lock; const on = { ..
     return ok;
   };
 }
-/* What a partner can do about the key. They always hand it back if asked. */
+/* The chance, out of 100, that they say no. Finding you attractive makes them want to keep it. Loving you and your charm make them give in, and so does every no before this one.
+   The mood of the day is luck, fixed until tomorrow so the odds shown are the odds rolled. */
+function refusal(p) {
+  if (god()) return 0; const v = State.variables, day = setup.day(), l = v.lock;
+  if (l.moodDay !== day) { l.moodDay = day; l.mood = random(-15, 15); }
+  return Math.round(limit(48 + (looks() - 50) * .6 - (liking(p.id) - 50) * .45 - skill('charm') * .35 + l.mood + (l.until > v.minutes ? 20 : 0) - (l.no || 0) * 8, 5, 90));
+}
+/* What a partner can do about the key. Handing over the key is an act of trust: no means no until they change their mind.
+   The one sure way to get it back is to end the relationship, which leaves them at -50 or lower. Lockpicks are a gamble, and hurt them.
+   The chastity switch under "You" is a setting for the person playing, not part of the story, and always turns it all off. */
 function keyTalk(p, go) {
   const v = State.variables; if (!lockOn() || !lockItem()) return ''; const [, they, , their] = called(p), They = they[0].toUpperCase() + they.slice(1), s = p.pro === 'they' ? '' : 's';
   if (v.lock.key === 'me') return npc(p.id).dating ? [[0, 'until you ask for it back'], [3, 'for three days'], [7, 'for a week']].map(([d, t]) => go(`Give ${PRONOUNS[p.pro][2]} the key ${t}`, () => { v.lock = { ...v.lock, key: p.id, until: d ? v.minutes + d * 1440 : 0 }; like(p.id, 8); addDesire(8); setup.say(`${They} look${s} at the key, and then at you. "You're sure?" You are. It goes on the chain around ${their} neck.`); v.pendMoment = 'locked'; })).join('') : '';
   if (v.lock.key !== p.id) return '';
-  const left = v.lock.until - v.minutes, early = left > 0;
-  if (v.askKey === p.id) return go('Say you mean it', () => { delete v.askKey; v.lock.key = 'me'; v.lock.until = 0; setup.say(`"Of course," ${they} say${s} at once, and the key's in your palm. "Always. You only ever have to ask."`); v.pendMoment = 'askkey'; }) + go('Say you can wait', () => { delete v.askKey; like(p.id, 4); addDesire(6); setup.say(`${They} smile${s}, and tuck${s} the key back under ${their} collar.`); });
-  return (early ? `${They} ha${p.pro === 'they' ? 've' : 's'} your key. The date you picked is ${days(left)}.\n` : `${They} ha${p.pro === 'they' ? 've' : 's'} your key.\n`)
-    + go('Ask for the key', () => { if (early) { v.askKey = p.id; setup.say(`"There's still time on this one," ${they} say${s}, turning it over between two fingers. "Do you want it now? Really? It's yours if you do."`); } else { v.lock.key = 'me'; v.lock.until = 0; setup.say(`${They} hold${s} it out by the chain, and make${s} you reach a little.`); v.pendMoment = 'askkey'; } })
+  const left = v.lock.until - v.minutes, early = left > 0, no = refusal(p), asked = v.lock.asked === setup.day() && !god();
+  return `${They} ha${p.pro === 'they' ? 've' : 's'} your key.${early ? ` The date you picked is ${days(left)}.` : ''}\n`
+    + (asked ? `${They} already said no today. It might be worth asking again tomorrow.\n` : go(`Ask for the key (${100 - no}% yes)`, () => {
+      learn('charm', .8);
+      if (random(1, 100) > no) { v.lock = { ...v.lock, key: 'me', until: 0, no: 0 }; setup.say(`${They} hold${s} it out by the chain, and make${s} you reach a little.`); v.pendMoment = 'askkey'; return; }
+      v.lock = { ...v.lock, asked: setup.day(), no: (v.lock.no || 0) + 1 }; like(p.id, 2); addDesire(10); v.pendMoment = 'refused';
+      setup.say([`"No," ${they} say${s}, very kindly, and button${s} the key back under ${their} collar.`, `${They} pretend${s} to think about it. "Ask me tomorrow."`, `${They} look${s} you up and down, slowly. "Like that? Not a chance."`][random(0, 2)]);
+    }))
     + (npc(p.id).tease === setup.day() ? '' : go('Let them tease you about it', () => { setNpc(p.id, { tease: setup.day() }); like(p.id, 4); addDesire(14); addStress(-4); setup.say(`${They} jingle${s} it, once, in the middle of a sentence about something else entirely.`); }));
 }
-const lockNote = () => { const v = State.variables; if (!lockItem()) return ''; const p = holder(); return `<div class="ev"><strong>Locked</strong><span class="soft">${p ? `${esc(p.name)} has the key.${v.lock.until > v.minutes ? ` Until ${days(v.lock.until - v.minutes)}.` : ''} Ask for it any time.` : 'You have the key.'} Arousal builds faster, and skills grow faster.</span>${p && carrying('picks1') && place !== 'Fight' ? '<button data-picklock>Pick the lock</button>' : ''}</div>`; };
-function pickLock() { const v = State.variables, p = holder(); if (!p || !carrying('picks1')) return; if (random(1, 100) <= helped({ risk: 55, trait: 'handy' })) setup.say('The pick slips. You take a moment.'); else { like(p.id, -5); v.lock.key = 'me'; setup.say('It gives. You\'ll have to explain that.'); } learn('handy', 1); }
+const lockNote = () => { const v = State.variables; if (!lockItem()) return ''; const p = holder(); return `<div class="ev"><strong>Locked</strong><span class="soft">${p ? `${esc(p.name)} has the key.${v.lock.until > v.minutes ? ` Until ${days(v.lock.until - v.minutes)}.` : ''}` : 'You have the key.'} Arousal builds faster, and skills grow faster.</span>${p && carrying('picks1') && place !== 'Fight' ? '<button data-picklock>Pick the lock (it will hurt them)</button>' : ''}</div>`; };
+function pickLock() { const v = State.variables, p = holder(); if (!p || !carrying('picks1')) return; if (random(1, 100) <= helped({ risk: 55, trait: 'handy' })) setup.say('The pick slips. You take a moment.'); else { like(p.id, -14); v.lock.key = 'me'; setup.say(`It gives. ${p.name} still has a key that doesn't open anything, and you'll have to explain that.`); } learn('handy', 1); }
 
 /* ---------- dancing on stage ---------- */
 const SHOW_ORDER = ['hat', 'glasses', 'outer', 'shoes', 'legs', 'upper', 'lower', 'underupper', 'underlower'], LIMITS = { under: ['Stop at underwear', 7], top: ['Stop at the last layer', 8], all: ['No limit', 9] };
@@ -133,7 +146,8 @@ PASSAGES.Clinic = () => {
   if (v.money >= cost) o += go(`Get a checkup (${cost ? '$' + cost : 'free'}, 1 hr)`, () => { setup.earn(-cost); if (!setup.pass(1)) return; const was = v.ill || v.illAt; delete v.ill; delete v.illAt; addStress(-5); setup.say(was ? '"Common, boring, and curable," says Imre, writing it down. "You came in. That\'s the whole trick. Take all of these, even once you feel fine."' : '"All clear," says Imre. "See you in a month. I mean that."'); });
   if (hurt() >= 5) o += v.money >= 15 || free ? go(`Get patched up (${free ? 'free' : '$15'})`, () => { setup.earn(free ? 0 : -15); v.hurt = Math.max(0, hurt() - 40); setup.pass(.5); setup.say('Six stitches and a lecture.'); }) : 'Getting patched up costs $15, or nothing on Mondays.\n';
   if (!carrying('condom1')) o += go('Take a handful from the bowl', () => { giveItem('condom1', 5); setup.say('"That\'s what the bowl\'s for," says Imre.'); });
-  if (lockItem()) o += go('Ask them to cut a lock off', () => { unlock(); setup.pass(.25); setup.say('Imre goes and gets the small bolt cutters without being told which size. "Tuesday," he says. "It\'s always a Tuesday."'); });
+  if (holder()) o += `Imre looks at the lock, and then at you. "Whose key?" You tell him. "Then that's between you and ${esc(holder().name)}," he says, and puts the bolt cutters back.\n`;
+  else if (lockItem()) o += go('Ask them to cut the lock off', () => { unlock(); setup.pass(.25); setup.say('Imre goes and gets the small bolt cutters without being told which size. "Tuesday," he says. "It\'s always a Tuesday."'); });
   return o + out;
 };
 { const pass = setup.pass; setup.pass = (h, asleep) => { const ok = pass(h, asleep), v = State.variables; if (v.illAt && v.minutes > v.illAt) { delete v.illAt; v.ill = 1; setup.say('You don\'t feel right. It might be worth seeing the clinic in Old Town.'); } return ok; }; }

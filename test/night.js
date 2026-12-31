@@ -18,4 +18,7 @@ function run(kind, sk, fit) {
   out.got = v.money; out.dance = skill('dance'); return out; }
 for (const [k, fit] of [['dance'], ['dance', 1], ['street'], ['street', 1], ['house'], ['house', 1]]) for (const sk of [0, 40, 80]) { const r = Array.from({ length: 200 }, () => run(k, sk, fit)), a = f => r.reduce((n, q) => n + f(q), 0) / r.length;
   console.log((k + (fit ? ', dressed up' : '')).padEnd(19), 'skill', String(sk).padEnd(3), '$' + (a(q => q.got) / 30).toFixed(0).padStart(4), 'a night | stress', a(q => q.stress / 30).toFixed(0).padStart(3), '| trouble', a(q => q.bad).toFixed(1), '| arrests', a(q => q.arrests).toFixed(1), '| ill', a(q => q.ill).toFixed(1)); }`;
-(0, eval)(stub + x + body + '\n}');
+const odds = `
+{ let yes = 0, sum = 0; const N = 20000; for (let i = 0; i < N; i++) { State.variables = {}; PASSAGES.StoryInit(); const v = State.variables; giveItem('belt2', 1); wearItem('belt2'); setNpc('dom1', { dating: true }); v.likes = { dom1: 60 }; v.lock.key = 'dom1'; links = []; showPerson(all.people.dom1); const l = links.find(k => /Ask for the key/.test(k[0])); sum += +l[0].match(/(\\d+)% yes/)[1]; l[1](); if (v.lock.key === 'me') yes++; }
+  console.log('asking for the key: shown', (sum / N).toFixed(1) + '% on average, came true', (yes / N * 100).toFixed(1) + '%'); }`;
+(0, eval)(stub + x + body + odds + '\n}');

@@ -40,7 +40,7 @@ A text survival game that runs as one self-contained HTML page. No framework, no
 - Collecting cans must not cover the cost of living at first. Better work has a barrier: gear, hygiene, skill or time.
 - Rent is flat: about $110 a week, and a few dollars more once a year at most. Pressure comes from bad luck, never from climbing rent. There is always a way out of debt.
 - Intimate scenes are between consenting adults and fade to black. The `alone` and `together` moments are blank slots that an event or story can fill.
-- Sex work and chastity are always chosen: the player can say no, stop, or switch either off, and a partner always gives the key back when asked. Never add forced versions. Nothing explicit goes in this repo.
+- Sex work and chastity are always chosen: the player can say no, stop, or switch either off, and giving a partner the key is an act of trust, so they can say no when asked for it. The only sure way to get it back in the story is a breakup, which leaves them at -50 or lower. The switch under "You" is a setting for the person playing: keep it. Never add forced versions. Nothing explicit goes in this repo.
 - Crime pays a beginner badly and an expert well, and it always carries a real risk. Every arrest has a way out that doesn't need money.
 - Everyone is 18 or older. The code enforces it for the player and for anyone made in the maker: keep it that way.
 - Every character, name, story and drawing is original to this game. Don't bring in anyone else's.

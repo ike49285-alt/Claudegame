@@ -1208,7 +1208,7 @@ WORLD.stories.push({ id: 'closing1', name: 'Closing Time', place: 'odette1', whe
    A choice can also have min: { stat, n }, has: an item id, and sleep. fx can hold item + count.
    One person: { id, name, about, start }       feelings run from -100 to 100
    ===================================================================== */
-const PLACES = { any: 'Anywhere', linked: 'Only when something else leads to it', outside: 'On any street', Street: 'The Grates, on the street', Market: 'Corner market', Laundromat: 'Laundromat', 'Soup Kitchen': 'Soup kitchen', 'Labor Hall': 'Labor hall', Hostel: 'Hostel', Room: 'Your room', Landlord: 'Building office', Lender: 'Crane\'s table', Parlor: 'Tattoo parlor', Jail: 'In jail', Club: 'Marigold House', Clinic: 'Walk-in clinic', client: 'Private moment: with a client', stage: 'Private moment: after a set on stage', locked: 'Private moment: giving somebody your key', unlocked: 'Private moment: being unlocked', askkey: 'Private moment: asking for the key', alone: 'Private moment: time alone', together: 'Private moment: going home with someone' };
+const PLACES = { any: 'Anywhere', linked: 'Only when something else leads to it', outside: 'On any street', Street: 'The Grates, on the street', Market: 'Corner market', Laundromat: 'Laundromat', 'Soup Kitchen': 'Soup kitchen', 'Labor Hall': 'Labor hall', Hostel: 'Hostel', Room: 'Your room', Landlord: 'Building office', Lender: 'Crane\'s table', Parlor: 'Tattoo parlor', Jail: 'In jail', Club: 'Marigold House', Clinic: 'Walk-in clinic', client: 'Private moment: with a client', stage: 'Private moment: after a set on stage', locked: 'Private moment: giving somebody your key', unlocked: 'Private moment: being unlocked', askkey: 'Private moment: getting the key back', refused: 'Private moment: being told no', alone: 'Private moment: time alone', together: 'Private moment: going home with someone' };
 const WHENS = { any: ['Any time', 0, 24], morning: ['Morning, 5 AM to noon', 5, 12], afternoon: ['Afternoon, noon to 6 PM', 12, 18], evening: ['Evening, 6 to 10 PM', 18, 22], night: ['Night, 10 PM to 5 AM', 22, 29], day: ['Daytime, 8 AM to 6 PM', 8, 18], late: ['After dark, 6 PM to 5 AM', 18, 29] };
 const CHANCES = { 5: 'Rarely (5%)', 15: 'Sometimes (15%)', 35: 'Often (35%)', 100: 'Every time (100%)' };
 const FX = { money: ['Cash', 500], thirst: ['Thirst', 100], hunger: ['Hunger', 100], energy: ['Energy', 100], hygiene: ['Hygiene', 100], hours: ['Hours', 12], phys: ['Physique', 20], stress: ['Stress', 100], desire: ['Arousal', 100], heat: ['Police attention', 100], rep: ['Street name', 100] };
@@ -1251,7 +1251,7 @@ function cleanFx(f) {
   if (ID.test(f?.item)) { const n = Math.round(num(f.count ?? 1, -20, 20)); if (n) { o.item = f.item; o.count = n; } }
   if (ID.test(f?.foe)) o.foe = f.foe;
   if (ID.test(f?.story)) o.story = f.story;
-  if (['alone', 'together', 'client', 'stage', 'locked', 'unlocked', 'askkey'].includes(f?.moment)) o.moment = f.moment;
+  if (['alone', 'together', 'client', 'stage', 'locked', 'unlocked', 'askkey', 'refused'].includes(f?.moment)) o.moment = f.moment;
   if (own(PARTS, f?.ink?.part) && str(f.ink.text, 60)) o.ink = { part: f.ink.part, kind: f.ink.kind === 'tattoo' ? 'tattoo' : 'writing', text: str(f.ink.text, 60) };
   return o;
 }
@@ -1718,7 +1718,7 @@ function drawList() {
   <button data-play class="main">Back to the game</button>`;
   $('paste').value = pasted;
 }
-const peoplePlaces = () => { const o = { ...PLACES, ...Object.fromEntries(byName('areas').filter(a => a.id !== 'home').map(a => [a.id, a.name + ', on the street'])), ...names('places') }; for (const k of ['any', 'linked', 'outside', 'alone', 'together', 'client', 'stage', 'locked', 'unlocked', 'askkey', 'Room', 'Jail']) delete o[k]; return o; };
+const peoplePlaces = () => { const o = { ...PLACES, ...Object.fromEntries(byName('areas').filter(a => a.id !== 'home').map(a => [a.id, a.name + ', on the street'])), ...names('places') }; for (const k of ['any', 'linked', 'outside', 'alone', 'together', 'client', 'stage', 'locked', 'unlocked', 'askkey', 'refused', 'Room', 'Jail']) delete o[k]; return o; };
 const FORMS = {
   events() {
     const afters = { '': 'No, it can happen any time' };
@@ -1854,7 +1854,7 @@ Rules:
 - trait: what lowers risk for that choice, and the skill it trains: ${Object.keys(TRAITS).filter(k => k).join(', ')}. need.stat and min.stat can use these too. Skills run 0 to 100 and start at 0. looks usually sits around 50.
 - fx.stress and fx.desire (arousal) change those, -30 to 30. High stress or arousal makes risky choices fail more. Characters are consenting adults, and intimate scenes fade out.
 - fx.heat is police attention in that district (5 to 30 for a crime) and fx.rep is street name. Items with hot: true are stolen goods. Conditions record and norecord check whether the player has been arrested. An event with the place Jail happens behind bars.
-- More conditions: islocked, worker and dancer need no a, and holdskey takes a person's id. Clothing in the genitals slot with locks: true is a chastity device. fx.moment can be alone, together, client, stage, locked, unlocked or askkey.
+- More conditions: islocked, worker and dancer need no a, and holdskey takes a person's id. Clothing in the genitals slot with locks: true is a chastity device. fx.moment can be alone, together, client, stage, locked, unlocked, askkey or refused.
 - fx.phys changes physique. Exercise is 1 to 3, junk food is -1.
 - Clothing is an item with slot: ${Object.keys(SLOTS).filter(k => k).join(', ')}, plus looks and allure (-20 to 20) and guard (0 to 10). short: true leaves the belly or legs bare. full: true on an upper item covers the lower body too. Under layers only count when nothing covers them.
 - fx.ink: { part, kind, text } puts writing or a tattoo on the player. part: ${Object.keys(PARTS).join(', ')}. kind: writing or tattoo. Writing washes off.
@@ -2368,7 +2368,7 @@ const LIFE = {
   loans: [50, 100, 200], interest: 1.2, late: 1.15, cap: 2.5, errand: 40
 };
 const UPGRADES = { bed: ['A better mattress', 40, 'You sleep deeper.'], plate: ['A hot plate', 25, 'You can cook for yourself.'], radio: ['A radio', 20, 'Something to come home to.'] };
-const MOMENTS = { alone: 'Time alone', together: 'Going home with someone', client: 'With a client', stage: 'After a set on stage', locked: 'Giving somebody your key', unlocked: 'Being unlocked', askkey: 'Asking for the key' };
+const MOMENTS = { alone: 'Time alone', together: 'Going home with someone', client: 'With a client', stage: 'After a set on stage', locked: 'Giving somebody your key', unlocked: 'Being unlocked', askkey: 'Getting the key back', refused: 'Being told no' };
 const stress = () => Math.round(State.variables.stress ?? 15), desire = () => State.variables.noDesire ? 0 : Math.round(State.variables.desire ?? 10);
 let addStress = n => { const v = State.variables; if (!(god() && n > 0)) v.stress = limit((v.stress ?? 15) + n); };
 let addDesire = n => { const v = State.variables; if (!v.noDesire && !(god() && n > 0)) v.desire = limit((v.desire ?? 10) + n); };
@@ -2735,7 +2735,7 @@ function showPerson(p) {
     if (!done('night') && (setup.hourOfDay() >= 18 || setup.hourOfDay() < 5 || god())) o += go(`Go home together (until morning)`, () => {
       setNpc(p.id, { night: day }); v.withWho = p.id; if (!setup.pass(8, true)) return; setup.add('energy', 90); v.hygiene = Math.max(v.hygiene, 80); like(p.id, 6); addStress(-20); const free = holder()?.id === p.id || (lockItem() && v.lock.key === 'me'), kept = free && holder(); if (free) v.freed = 1; addDesire(-90); delete v.freed; setNpc(p.id, { seen: v.minutes });
       setup.say(`${v.home && !v.home.locked ? 'Your door closes behind you both' : `${They} ${p.pro === 'they' ? 'have' : 'has'} a key and a narrow bed`}, and the rest belongs to the two of you. In the morning there's a second cup already poured.`); if (kept) setup.say(`The key comes off its chain for the night, and goes back on it in the morning.`); v.pendMoment = kept ? 'unlocked' : 'together'; v.talkBack = v.home && !v.home.locked ? 'Room' : 'Street'; if (v.talkBack === 'Room') v.area = 'flats1'; });
-    o += v.ending === p.id ? go('Yes, end it', () => { delete v.ending; setNpc(p.id, { dating: false }); like(p.id, -25); addStress(12); setup.say(`${They} ${p.pro === 'they' ? 'nod' : 'nods'} for a while. "All right," ${they} ${p.pro === 'they' ? 'say' : 'says'}.`); }) : link('End things', here, () => { v.ending = p.id; }) + '\n';
+    o += v.ending === p.id ? go('Yes, end it', () => { delete v.ending; const key = holder()?.id === p.id; setNpc(p.id, { dating: false }); like(p.id, -25); addStress(12); if (key) { v.likes = { ...v.likes, [p.id]: Math.min(-50, liking(p.id)) }; v.lock = { ...v.lock, key: 'me', until: 0, no: 0 }; addStress(8); setup.say(`You ask for the key, and for everything else back too. ${They} ${p.pro === 'they' ? 'put' : 'puts'} it in your hand without looking at you, and that's the last thing either of you says.`); return; } setup.say(`${They} ${p.pro === 'they' ? 'nod' : 'nods'} for a while. "All right," ${they} ${p.pro === 'they' ? 'say' : 'says'}.`); }) : link(holder()?.id === p.id ? 'End things, and take your key back (they won\'t forgive you)' : 'End things', here, () => { v.ending = p.id; }) + '\n';
   }
   o += rookDeals(p, go) + keyTalk(p, go) + workTalk(p, go);
   if (feel >= 30 && n.favor !== Math.floor(day / 7) && v.hunger < 60) o += go(`Ask for a meal`, () => { setNpc(p.id, { favor: Math.floor(day / 7) }); setup.add('hunger', 45); setup.add('thirst', 15); like(p.id, -2); setup.say(`${They} ${p.pro === 'they' ? 'don\'t' : 'doesn\'t'} make you ask twice.`); });
@@ -2967,19 +2967,32 @@ const unlock = () => { const v = State.variables; delete v.lock; const on = { ..
     return ok;
   };
 }
-/* What a partner can do about the key. They always hand it back if asked. */
+/* The chance, out of 100, that they say no. Finding you attractive makes them want to keep it. Loving you and your charm make them give in, and so does every no before this one.
+   The mood of the day is luck, fixed until tomorrow so the odds shown are the odds rolled. */
+function refusal(p) {
+  if (god()) return 0; const v = State.variables, day = setup.day(), l = v.lock;
+  if (l.moodDay !== day) { l.moodDay = day; l.mood = random(-15, 15); }
+  return Math.round(limit(48 + (looks() - 50) * .6 - (liking(p.id) - 50) * .45 - skill('charm') * .35 + l.mood + (l.until > v.minutes ? 20 : 0) - (l.no || 0) * 8, 5, 90));
+}
+/* What a partner can do about the key. Handing over the key is an act of trust: no means no until they change their mind.
+   The one sure way to get it back is to end the relationship, which leaves them at -50 or lower. Lockpicks are a gamble, and hurt them.
+   The chastity switch under "You" is a setting for the person playing, not part of the story, and always turns it all off. */
 function keyTalk(p, go) {
   const v = State.variables; if (!lockOn() || !lockItem()) return ''; const [, they, , their] = called(p), They = they[0].toUpperCase() + they.slice(1), s = p.pro === 'they' ? '' : 's';
   if (v.lock.key === 'me') return npc(p.id).dating ? [[0, 'until you ask for it back'], [3, 'for three days'], [7, 'for a week']].map(([d, t]) => go(`Give ${PRONOUNS[p.pro][2]} the key ${t}`, () => { v.lock = { ...v.lock, key: p.id, until: d ? v.minutes + d * 1440 : 0 }; like(p.id, 8); addDesire(8); setup.say(`${They} look${s} at the key, and then at you. "You're sure?" You are. It goes on the chain around ${their} neck.`); v.pendMoment = 'locked'; })).join('') : '';
   if (v.lock.key !== p.id) return '';
-  const left = v.lock.until - v.minutes, early = left > 0;
-  if (v.askKey === p.id) return go('Say you mean it', () => { delete v.askKey; v.lock.key = 'me'; v.lock.until = 0; setup.say(`"Of course," ${they} say${s} at once, and the key's in your palm. "Always. You only ever have to ask."`); v.pendMoment = 'askkey'; }) + go('Say you can wait', () => { delete v.askKey; like(p.id, 4); addDesire(6); setup.say(`${They} smile${s}, and tuck${s} the key back under ${their} collar.`); });
-  return (early ? `${They} ha${p.pro === 'they' ? 've' : 's'} your key. The date you picked is ${days(left)}.\n` : `${They} ha${p.pro === 'they' ? 've' : 's'} your key.\n`)
-    + go('Ask for the key', () => { if (early) { v.askKey = p.id; setup.say(`"There's still time on this one," ${they} say${s}, turning it over between two fingers. "Do you want it now? Really? It's yours if you do."`); } else { v.lock.key = 'me'; v.lock.until = 0; setup.say(`${They} hold${s} it out by the chain, and make${s} you reach a little.`); v.pendMoment = 'askkey'; } })
+  const left = v.lock.until - v.minutes, early = left > 0, no = refusal(p), asked = v.lock.asked === setup.day() && !god();
+  return `${They} ha${p.pro === 'they' ? 've' : 's'} your key.${early ? ` The date you picked is ${days(left)}.` : ''}\n`
+    + (asked ? `${They} already said no today. It might be worth asking again tomorrow.\n` : go(`Ask for the key (${100 - no}% yes)`, () => {
+      learn('charm', .8);
+      if (random(1, 100) > no) { v.lock = { ...v.lock, key: 'me', until: 0, no: 0 }; setup.say(`${They} hold${s} it out by the chain, and make${s} you reach a little.`); v.pendMoment = 'askkey'; return; }
+      v.lock = { ...v.lock, asked: setup.day(), no: (v.lock.no || 0) + 1 }; like(p.id, 2); addDesire(10); v.pendMoment = 'refused';
+      setup.say([`"No," ${they} say${s}, very kindly, and button${s} the key back under ${their} collar.`, `${They} pretend${s} to think about it. "Ask me tomorrow."`, `${They} look${s} you up and down, slowly. "Like that? Not a chance."`][random(0, 2)]);
+    }))
     + (npc(p.id).tease === setup.day() ? '' : go('Let them tease you about it', () => { setNpc(p.id, { tease: setup.day() }); like(p.id, 4); addDesire(14); addStress(-4); setup.say(`${They} jingle${s} it, once, in the middle of a sentence about something else entirely.`); }));
 }
-const lockNote = () => { const v = State.variables; if (!lockItem()) return ''; const p = holder(); return `<div class="ev"><strong>Locked</strong><span class="soft">${p ? `${esc(p.name)} has the key.${v.lock.until > v.minutes ? ` Until ${days(v.lock.until - v.minutes)}.` : ''} Ask for it any time.` : 'You have the key.'} Arousal builds faster, and skills grow faster.</span>${p && carrying('picks1') && place !== 'Fight' ? '<button data-picklock>Pick the lock</button>' : ''}</div>`; };
-function pickLock() { const v = State.variables, p = holder(); if (!p || !carrying('picks1')) return; if (random(1, 100) <= helped({ risk: 55, trait: 'handy' })) setup.say('The pick slips. You take a moment.'); else { like(p.id, -5); v.lock.key = 'me'; setup.say('It gives. You\'ll have to explain that.'); } learn('handy', 1); }
+const lockNote = () => { const v = State.variables; if (!lockItem()) return ''; const p = holder(); return `<div class="ev"><strong>Locked</strong><span class="soft">${p ? `${esc(p.name)} has the key.${v.lock.until > v.minutes ? ` Until ${days(v.lock.until - v.minutes)}.` : ''}` : 'You have the key.'} Arousal builds faster, and skills grow faster.</span>${p && carrying('picks1') && place !== 'Fight' ? '<button data-picklock>Pick the lock (it will hurt them)</button>' : ''}</div>`; };
+function pickLock() { const v = State.variables, p = holder(); if (!p || !carrying('picks1')) return; if (random(1, 100) <= helped({ risk: 55, trait: 'handy' })) setup.say('The pick slips. You take a moment.'); else { like(p.id, -14); v.lock.key = 'me'; setup.say(`It gives. ${p.name} still has a key that doesn't open anything, and you'll have to explain that.`); } learn('handy', 1); }
 
 /* ---------- dancing on stage ---------- */
 const SHOW_ORDER = ['hat', 'glasses', 'outer', 'shoes', 'legs', 'upper', 'lower', 'underupper', 'underlower'], LIMITS = { under: ['Stop at underwear', 7], top: ['Stop at the last layer', 8], all: ['No limit', 9] };
@@ -3073,7 +3086,8 @@ PASSAGES.Clinic = () => {
   if (v.money >= cost) o += go(`Get a checkup (${cost ? '$' + cost : 'free'}, 1 hr)`, () => { setup.earn(-cost); if (!setup.pass(1)) return; const was = v.ill || v.illAt; delete v.ill; delete v.illAt; addStress(-5); setup.say(was ? '"Common, boring, and curable," says Imre, writing it down. "You came in. That\'s the whole trick. Take all of these, even once you feel fine."' : '"All clear," says Imre. "See you in a month. I mean that."'); });
   if (hurt() >= 5) o += v.money >= 15 || free ? go(`Get patched up (${free ? 'free' : '$15'})`, () => { setup.earn(free ? 0 : -15); v.hurt = Math.max(0, hurt() - 40); setup.pass(.5); setup.say('Six stitches and a lecture.'); }) : 'Getting patched up costs $15, or nothing on Mondays.\n';
   if (!carrying('condom1')) o += go('Take a handful from the bowl', () => { giveItem('condom1', 5); setup.say('"That\'s what the bowl\'s for," says Imre.'); });
-  if (lockItem()) o += go('Ask them to cut a lock off', () => { unlock(); setup.pass(.25); setup.say('Imre goes and gets the small bolt cutters without being told which size. "Tuesday," he says. "It\'s always a Tuesday."'); });
+  if (holder()) o += `Imre looks at the lock, and then at you. "Whose key?" You tell him. "Then that's between you and ${esc(holder().name)}," he says, and puts the bolt cutters back.\n`;
+  else if (lockItem()) o += go('Ask them to cut the lock off', () => { unlock(); setup.pass(.25); setup.say('Imre goes and gets the small bolt cutters without being told which size. "Tuesday," he says. "It\'s always a Tuesday."'); });
   return o + out;
 };
 { const pass = setup.pass; setup.pass = (h, asleep) => { const ok = pass(h, asleep), v = State.variables; if (v.illAt && v.minutes > v.illAt) { delete v.illAt; v.ill = 1; setup.say('You don\'t feel right. It might be worth seeing the clinic in Old Town.'); } return ok; }; }
