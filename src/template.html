@@ -213,7 +213,7 @@ $('story').addEventListener('click', e => {
   if (foe && place !== 'Collapse') startFight(foe, place);
   else if (tale && !['Collapse', 'Story', 'Fight'].includes(place) && canBegin(tale)) startStory(tale, place);
   else if (moment && !testing && !['Collapse', 'Story', 'Fight'].includes(place) && playMoment(moment, place)) { /* the player's own scene */ }
-  else if (!testing && !['Event', 'Story', 'Fight', 'Collapse', 'Create', 'Start', 'Caught', 'Station', 'House', 'Stage', 'Private', 'Row', 'Client', 'Club'].includes(was) && !['Caught', 'Station', 'House', 'Stage', 'Private', 'Row', 'Client', 'Club'].includes(place) && State.variables.minutes !== since) {   // events only when time has passed
+  else if (!testing && !['Event', 'Story', 'Fight', 'Collapse', 'Create', 'Start', 'Caught', 'Station', 'House', 'Stage', 'Private', 'Row', 'Client', 'Club', 'Dressing'].includes(was) && !['Caught', 'Station', 'House', 'Stage', 'Private', 'Row', 'Client', 'Club', 'Dressing'].includes(place) && State.variables.minutes !== since) {   // events only when time has passed
     if (patrol(place)) { render(); return $('clock').scrollIntoView({ block: 'nearest' }); }
     const tell = storyFor(place), hit = tell ? null : pickEvent(place);
     if (tell) tell();

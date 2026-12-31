@@ -71,7 +71,7 @@ let wearItem = id => {
   giveItem(id, -1); off(x.slot); if (x.slot === 'upper' && x.full) off('lower'); if (x.slot === 'lower' && all.items[on.upper]?.full) off('upper');
   on[x.slot] = id; v.wear = on;
 };
-const canTakeOff = slot => !(slot === 'genitals' && holder()) && (place === 'Room' || (slot === 'genitals' && lockItem()) || ['hat', 'glasses', 'outer', 'legs', 'shoes'].includes(slot));
+const canTakeOff = slot => !(slot === 'genitals' && holder()) && (['Room', 'Dressing'].includes(place) || (slot === 'genitals' && lockItem()) || ['hat', 'glasses', 'outer', 'legs', 'shoes'].includes(slot));
 let takeOff = slot => { if (!canTakeOff(slot)) return; const v = State.variables, on = { ...wear() }; if (all.items[on[slot]]) giveItem(on[slot], 1); delete on[slot]; v.wear = on; };
 /* Nobody walks out undressed: put on whatever is at hand before going outside. */
 function getDressed() {
@@ -81,6 +81,7 @@ function getDressed() {
     const fits = id => all.items[id]?.slot === slot, stash = v.home?.stash || {};
     let id = bagList().find(fits);
     if (!id && (id = Object.keys(stash).find(fits))) { stash[id]--; if (!stash[id]) delete stash[id]; giveItem(id, 1); }
+    if (!id && (id = Object.keys(v.wardrobe || {}).find(fits))) { hang(id, -1); giveItem(id, 1); }
     if (!id) { id = spare; giveItem(id, 1); }
     wearItem(id); setup.say(`You put on ${all.items[id].name.toLowerCase()} before you go out.`);
   }

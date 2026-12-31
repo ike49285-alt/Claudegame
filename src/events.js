@@ -355,7 +355,7 @@ function drawBag() {
 }
 function useItem(id) { const x = all.items[id]; if (!carrying(id)) return; giveItem(id, -1); setup.say(`You use it: ${x.name}.`); resolve({ fx: x.fx, text: '' }); }
 const placeOk = name => !!(own(PASSAGES, name) || customPlace(name) || customArea(name) || personAt(name));
-function signFor(name) { if (name === 'Private') name = 'Club'; if (name === 'Stage' && State.variables.show?.at && State.variables.show.at !== 'club') return signFor(VENUES[State.variables.show.at].back); if (personAt(name)) return signFor(State.variables.talkBack || 'Street'); const p = customPlace(name); return p ? [p.name, COLORS[p.color][1]] : SHOPS[name]; }
+function signFor(name) { if (name === 'Private' || name === 'Dressing') name = 'Club'; if (name === 'Stage' && State.variables.show?.at && State.variables.show.at !== 'club') return signFor(VENUES[State.variables.show.at].back); if (personAt(name)) return signFor(State.variables.talkBack || 'Street'); const p = customPlace(name); return p ? [p.name, COLORS[p.color][1]] : SHOPS[name]; }
 PASSAGES.TestDone = () => '<h2>End of test</h2>\nYour real run hasn\'t changed.\n' + link('Back to the game maker', 'TestDone', () => {});
 
 /* ---------- saving ---------- */
