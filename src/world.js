@@ -5,6 +5,7 @@
    ===================================================================== */
 /* Where the built-in districts sit on the map: [column, row]. The sea is below row 3. */
 const MAP_POS = {
+  uni1: [1, -1],
   pines1: [0, 0], hill1: [1, 0], glass1: [2, 0],
   flats1: [0, 1], park1: [1, 1], old1: [2, 1],
   rail1: [0, 2], home: [1, 2], lantern1: [2, 2],
@@ -15,7 +16,7 @@ const BUS = { cost: 2, hours: 0.25, from: 5, to: 24 }, WALK_HOURS = 1 / 3;
 const WORLD = {
   areas: [
     { id: 'home', name: 'The Grates', scene: 'city', links: ['park1', 'rail1', 'lantern1', 'docks1'], cans: 100, rob: 20, bus: true, text: 'The district is six blocks of pawn shops, shuttered fronts and steam grates.' },
-    { id: 'park1', name: 'Harrow Park', scene: 'park', links: ['hill1', 'flats1', 'old1'], cans: 100, rob: 15, fountain: true, bus: true, text: 'Bare trees, wet benches, and a path worn into the grass by people with nowhere to be.', actions: [
+    { id: 'park1', name: 'Harrow Park', scene: 'park', links: ['hill1', 'flats1', 'old1'], cans: 100, rob: 15, fountain: true, bus: true, text: 'Old trees, older benches, and a path worn into the grass by people with nowhere to be.', actions: [
       { label: 'Check under the benches', trait: 'smarts', text: 'Loose change and a transit token somebody will miss.', fx: { money: 3, hours: 0.5 }, risk: 50, badText: 'Wrappers and wet leaves.', badFx: { hours: 0.5 }, daily: true },
       { label: 'Nap on a bench', text: 'You doze with one arm through your jacket strap.', fx: { energy: 16, hours: 2 }, sleep: true },
       { label: 'Do pull-ups on the climbing frame', text: 'You quit when your arms do.', fx: { hours: 1, energy: -10, hygiene: -5, phys: 2 }, daily: true }] },
@@ -163,10 +164,10 @@ const WORLD = {
       { label: 'Hose down the stalls', trait: 'handy', text: 'They pay you in cash and fish.', fx: { money: 6, hunger: 12, hours: 2, energy: -6, hygiene: -6 }, daily: true }] }
   ],
   events: [
-    { id: 'lock1', name: 'Broken lock', place: 'Room', chance: 4, text: 'The lock on your door comes off in your hand.', choices: [
+    { id: 'lock1', name: 'Broken lock', place: 'Room', cond: { k: 'nohalls' }, chance: 4, text: 'The lock on your door comes off in your hand.', choices: [
       { label: 'Buy a new one', text: 'It clicks shut like it means it.', fx: { money: -15, stress: -2 } },
       { label: 'Fix it yourself', trait: 'handy', risk: 60, text: 'One bent screw and a lot of language.', fx: { hours: 1 }, badText: 'You wedge a chair under the handle and lie there listening.', badFx: { hours: 1, stress: 10 } }] },
-    { id: 'neigh1', name: 'Next door', place: 'Room', chance: 6, text: 'The woman next door is on the landing with her coat on over her nightdress. "I\'m twenty short," she says. "He\'s coming up tomorrow. I hate to ask."', choices: [
+    { id: 'neigh1', name: 'Next door', place: 'Room', cond: { k: 'nohalls' }, chance: 6, text: 'The woman next door is on the landing with her coat on over her nightdress. "I\'m twenty short," she says. "He\'s coming up tomorrow. I hate to ask."', choices: [
       { label: 'Give her twenty dollars', text: 'She cries, and then she\'s furious with herself for crying.', fx: { money: -20, stress: -8, who: 'varga1', like: 2 } },
       { label: 'Say you don\'t have it', text: '"No," she says. "Nobody does."', fx: { stress: 4 } }] },
     { id: 'patrol1', name: 'Hill patrol', place: 'hill1', chance: 20, text: 'A white security car rolls up beside you and the window comes down. "You live around here?"', choices: [

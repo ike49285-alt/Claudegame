@@ -43,7 +43,7 @@ h1,h2,.sign,#clock,#cash{font-family:"Barlow Condensed",Impact,sans-serif;font-w
 .map button:nth-of-type(3n+1)::before{inset:6% 11% 10% 5%;border-radius:16px 8px 22px 8px}.map button:nth-of-type(4n+2)::before{inset:11% 5% 6% 7%;border-radius:8px 24px 8px 14px}.map button:nth-of-type(5n+3)::before{inset:5% 6% 13% 10%;border-radius:22px 10px 12px 26px}
 .map.small button{font-size:13px;overflow-wrap:anywhere;padding:3px 9px}.map.small button::before{inset:7% 5%}
 .map .cur{color:var(--ink)}.map .cur::before{background:#1d1a22}.map .sel::before{outline:3px solid var(--hot)}
-.t-city{--t:#b3a08d}.t-park{--t:#93a67c}.t-woods{--t:#78906d}.t-downtown{--t:#93aebb}.t-rich{--t:#c3b67f}.t-towers{--t:#a99cab}.t-rails{--t:#a3917f}.t-neon{--t:#c98a92}.t-factory{--t:#a59c93}.t-water{--t:#85a0a8}.t-beach{--t:#cdb994}
+.t-campus{--t:#b98d78}.t-city{--t:#b3a08d}.t-park{--t:#93a67c}.t-woods{--t:#78906d}.t-downtown{--t:#93aebb}.t-rich{--t:#c3b67f}.t-towers{--t:#a99cab}.t-rails{--t:#a3917f}.t-neon{--t:#c98a92}.t-factory{--t:#a59c93}.t-water{--t:#85a0a8}.t-beach{--t:#cdb994}
 .sea{background:#4a6672;color:#cfdde0;text-align:center;font-size:14px;padding:9px;border-radius:0 0 10px 10px}
 #story h2{font-size:20px;margin:20px 0 8px;color:var(--soft)}
 #msg{background:var(--panel);padding:12px 14px;border-radius:8px}
@@ -121,21 +121,25 @@ let place = 'Start', saved, links = [], sure = false, testing = null;
 /*MEET*/
 /*BOLD*/
 /*DARK*/
+/*WEATHER*/
+/*UNI*/
 
 /*DEV*/
 
 const SHOPS = {
+  Bursar: ['Bursar', '#c9a05c'], Exam: ['Great hall', '#a8a29a'],
   Market: ['24 hr market', '#d98b4a'], Laundromat: ['Laundromat', '#7fa9b5'], 'Soup Kitchen': ['Soup kitchen', '#c9a05c'],
   'Labor Hall': ['Labor hall', '#a8a29a'], Hostel: ['Hostel', '#b56b6b'], Room: ['Varga Building', '#b3a08d'], Landlord: ['Building office', '#a8a29a'], Lender: ['The Lantern', '#b56b6b'], Parlor: ['Ink', '#8fae82'], Station: ['Police', '#7f93b5'], Jail: ['City jail', '#8d8a90'], House: ['', '#3b3547'], Club: ['Marigold House', '#c9a05c'], Stage: ['Marigold House', '#c9a05c'], Client: ['', '#6a4a52'], Clinic: ['Clinic', '#9db8ac'], Play: ['', '#6a4a52'], Collapse: ['Clinic', '#9db8ac']
 };
 function drawScene() {
   const pair = facing();
-  const shop = signFor(place === 'Event' ? State.variables.ev.back : place === 'Story' ? State.variables.tale?.back : place), h = setup.hourOfDay(), day = h >= 7 && h < 18, edge = (h >= 5 && h < 7) || (h >= 18 && h < 20);
+  const at = place === 'Event' ? State.variables.ev.back : place === 'Story' ? State.variables.tale?.back : place, shop = at === 'Room' && inHalls() ? ['Halls', '#c9a05c'] : signFor(at), h = setup.hourOfDay(), day = h >= 7 && h < 18, edge = (h >= 5 && h < 7) || (h >= 18 && h < 20);
   const [a, b, far, near] = day ? ['#77808f', '#b3a59d', '#69697a', '#3b3644'] : edge ? ['#463d5c', '#c4785a', '#4d4056', '#2b2532'] : ['#15141f', '#352d42', '#262232', '#18151e'];
   const win = day ? '#565063' : '#c9955a';
   let s = `<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="700" height="300" fill="url(#sky)"/>`;
+  const indoors = !!shop || !!pair && !wasOut; if (!indoors) s += skyPaint('back');
   [[0, 90, 80], [75, 130, 70], [140, 70, 95], [230, 115, 80], [305, 60, 70], [370, 100, 100], [465, 55, 75], [535, 120, 85], [615, 80, 90]]
-    .forEach(([x, y, w]) => { s += `<path d="M${x} ${y}h${w}v210h-${w}z" fill="${far}"/>`; });
+    .forEach(([x, y, w], i) => { s += `<path d="M${x} ${y}h${w}v210h-${w}z" fill="${far}"/>`; });
   const scene = shop ? 'city' : all.areas[areaNow()].scene, box = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
   const windows = (x, y, cols, rows, dx, dy, w, h) => { let o = ''; for (let i = 0; i < cols * rows; i++) o += box(x + (i % cols) * dx, y + Math.floor(i / cols) * dy, w, h, i % 4 === 1 || i % 5 === 3 ? win : '#4a4354'); return o; };
   const tree = (x, y, r, c) => `<path d="M${x - 4} ${y}h8v${264 - y}h-8z" fill="#1c181f"/><circle cx="${x}" cy="${y - r / 3}" r="${r}" fill="${c}"/><circle cx="${x + r * .6}" cy="${y + r / 4}" r="${r * .7}" fill="${c}"/>`;
@@ -146,13 +150,14 @@ function drawScene() {
   if (scene === 'downtown') s += box(20, 20, 120, 250, near) + box(150, 70, 90, 200, '#4c5665') + box(480, 40, 100, 230, '#4c5665') + box(590, 10, 110, 260, near) + windows(32, 32, 5, 9, 21, 25, 13, 15) + windows(162, 84, 4, 7, 19, 25, 12, 15) + windows(492, 54, 4, 8, 23, 25, 14, 15) + windows(602, 24, 4, 9, 24, 25, 14, 15);
   if (scene === 'towers') s += [20, 180, 470, 600].map((x, i) => box(x, 40 + (i % 2) * 34, 112, 240, near) + windows(x + 12, 54 + (i % 2) * 34, 4, 7, 24, 28, 15, 12)).join('') + `<path d="M132 120q24 14 48 0M292 150q90 26 178 0" stroke="#8b8290" stroke-width="2" fill="none"/><path d="M345 164h16v20h-16zM372 165h12v16h-12zM396 163h18v22h-18z" fill="#9c7f78"/>`;
   if (scene === 'rich') s += `<path d="M0 200q180-70 360-24t340-30v154H0z" fill="${leaf2}"/>` + [[50, 160], [500, 150]].map(([x, y]) => box(x, y, 140, 102, '#6c6163') + `<path d="M${x - 14} ${y}l84-52 84 52z" fill="#352c35"/>` + windows(x + 18, y + 18, 3, 1, 42, 40, 24, 28) + box(x + 58, y + 58, 24, 44, '#2a2229')).join('') + `<path d="M0 236h230v28H0zM440 236h260v28H440z" fill="${leaf}"/>`;
+  if (scene === 'campus') s += box(0, 150, 700, 114, '#5b3b36') + box(296, 40, 108, 224, '#6b453d') + `<path d="M286 40l64-38 64 38z" fill="#352c35"/><circle cx="350" cy="76" r="25" fill="${day ? '#cfc6b4' : '#d9b677'}"/><path d="M350 76V59M350 76l11 7" stroke="#2a2229" stroke-width="4" stroke-linecap="round"/><path d="M0 150h296v-8H0zM404 150h296v-8H404z" fill="#352c35"/>` + windows(24, 172, 5, 2, 54, 44, 24, 30) + windows(424, 172, 5, 2, 54, 44, 24, 30) + tree(262, 190, 26, leaf) + tree(440, 194, 22, leaf2);
   if (scene === 'factory') s += box(60, 40, 26, 160, near) + box(116, 70, 22, 130, near) + box(600, 30, 28, 170, near) + box(478, 56, 24, 190, near) + `<path d="M0 262v-90l60-34v34l60-34v34l60-34v124zM470 262v-96l76-34v34l76-34v34l78-34v130z" fill="${near}"/><path d="M73 36q-22-20 4-34M614 26q24-14 2-26" stroke="#8b8290" stroke-width="13" stroke-linecap="round" fill="none" opacity=".45"/>` + windows(18, 200, 4, 1, 40, 0, 22, 20) + windows(500, 200, 5, 1, 38, 0, 20, 20);
   if (scene === 'rails') s += [[0, '#6b4a45'], [172, '#4f5660'], [500, '#6a5a48']].map(([x, c]) => box(x, 168, 164, 74, c) + box(x + 60, 176, 44, 60, '#2a242b') + `<circle cx="${x + 30}" cy="248" r="11" fill="#151219"/><circle cx="${x + 134}" cy="248" r="11" fill="#151219"/>`).join('') + `<path d="M430 262V92M408 104h44M414 122h32" stroke="#1a161c" stroke-width="6"/>`;
   if (scene === 'water') s += box(0, 196, 700, 68, sea) + `<path d="M0 214h90M150 226h120M330 210h90M470 232h110M610 216h90" stroke="#a9b7bb" stroke-width="2" opacity=".4"/><path d="M566 262V62M620 262V62M540 66h-170M560 62h140M593 62V34L400 66M593 34l100 28M420 66v62" stroke="${near}" stroke-width="9" fill="none"/>` + box(20, 206, 70, 58, '#7a5a48') + box(94, 222, 56, 42, '#5a6660') + box(38, 156, 60, 50, '#8a6f4c') + box(176, 200, 72, 64, '#7a5a48') + box(190, 158, 54, 42, '#5a6660');
   if (scene === 'beach') s = `<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="700" height="300" fill="url(#sky)"/>` + box(0, 166, 700, 60, sea) + `<path d="M40 186h120M240 198h150M460 180h90M560 206h120" stroke="#a9b7bb" stroke-width="2" opacity=".5"/><path d="M0 222q170-16 350 0t350-4v60H0z" fill="${day ? '#9a8a72' : '#4a4149'}"/><path d="M80 262v-70M150 262v-58M560 262v-66M630 262v-52" stroke="#1c181f" stroke-width="11"/>`;
   if (scene === 'park') s += `<path d="M0 214q170-34 350-8t350-14v72H0z" fill="${leaf2}"/>` + tree(70, 150, 46, leaf) + tree(196, 172, 32, leaf2) + tree(560, 140, 52, leaf) + tree(664, 170, 36, leaf2) + `<path d="M424 226h86M424 240h86M434 240v22M500 240v22" stroke="#6b5344" stroke-width="7"/>`;
   if (scene === 'woods') s = `<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="700" height="300" fill="url(#sky)"/>` + [30, 130, 215, 300, 390, 470, 560, 650].map((x, i) => pine(x, 70 + (i % 3) * 18, 44, far)).join('') + [0, 90, 190, 500, 600, 690].map((x, i) => pine(x, 66 + (i % 2) * 30, 58, i % 2 ? leaf : leaf2)).join('');
-  s += `<rect y="262" width="700" height="38" fill="#24202a"/><rect y="258" width="700" height="6" fill="#57505e"/>`;
+  s += `<rect y="262" width="700" height="38" fill="#24202a"/><rect y="258" width="700" height="6" fill="#57505e"/>` + (indoors ? '' : skyPaint('ground'));
   if (shop) {
     s += `<path d="M205 118h290v142H205z" fill="#302a37"/><rect x="215" y="128" width="270" height="36" rx="3" fill="${shop[1]}"/>
     <text x="350" y="155" text-anchor="middle" font-size="${Math.min(27, 480 / shop[0].length)}" class="sign" fill="#1d1a22">${esc(shop[0])}</text>
@@ -166,6 +171,7 @@ function drawScene() {
     if (!pair) s += standing(myDoll({ off: State.variables.show ? State.variables.show.off : [] }), 342, 1.8, me());
   }
   if (pair) { const scale = 2.35; s += `<rect width="700" height="300" fill="#17141b" opacity=".34"/>` + standing(myDoll({ off: State.variables.close?.off || [] }), 292, scale, me()) + standing(pair[0], 408, scale, pair[1] || {}); }
+  if (!indoors) s += skyPaint('front');
   $('view').innerHTML = s; $('view').style.display = place === 'Map' ? 'none' : '';
 }
 
@@ -186,7 +192,7 @@ function render() {
     return `<section class="${x < 25 ? 'low' : ''}"><div><span>${n[0].toUpperCase() + n.slice(1)}</span><span>${x}</span></div><i><b style="width:${x}%"></b></i></section>`;
   }).join('');
   $('needs').innerHTML += [['Stress', stress()], ...(v.noDesire ? [] : [['Arousal', desire()]])].map(([n, x]) => `<section class="${x > 70 ? 'low' : ''}"><div><span>${n}</span><span>${x}</span></div><i><b style="width:${x}%"></b></i></section>`).join('');
-  $('extra').textContent = testing ? 'Just testing. Your real run is safe.' : [DAYNAMES[weekday()], god() && 'God mode', all.areas[areaNow()].name, 'Can collecting: ' + setup.canLevel().name, v.boots && 'Work boots', v.minutes < v.sickUntil && 'Sick', ...lifeLine()].filter(Boolean).join(' · ');
+  $('extra').textContent = testing ? 'Just testing. Your real run is safe.' : [DAYNAMES[weekday()], skyShort(), god() && 'God mode', all.areas[areaNow()].name, 'Can collecting: ' + setup.canLevel().name, v.boots && 'Work boots', v.minutes < v.sickUntil && 'Sick', ...lifeLine()].filter(Boolean).join(' · ');
   drawJournal(); drawPeople(); drawBag(); drawYou();
   sure = false; $('new').textContent = testing ? 'Stop the test' : 'Start over'; $('make').hidden = $('god').hidden = $('devbtn').hidden = !!testing;
   $('god').textContent = god() ? 'God mode: on (tap to go back to your real stats)' : 'God mode: off'; $('god').setAttribute('aria-pressed', god());
@@ -206,7 +212,7 @@ $('story').addEventListener('click', e => {
   if (testing && place === 'TestDone') return endTest();
   const onMap = place === 'Map', since = State.variables.minutes, was = place;
   run();
-  if (['Create', 'Crime', 'Lift', 'House', 'Caught', 'Station', 'Jail', 'Stage', 'Private', 'Kinks', 'Play', 'Meet', 'Close', 'After', 'Sight', 'Dare', 'Struggle', 'Row', 'Client'].includes(was) && !testing) { /* the creator decides */ }
+  if (['Create', 'Crime', 'Lift', 'House', 'Caught', 'Station', 'Jail', 'Stage', 'Private', 'Kinks', 'Play', 'Meet', 'Close', 'After', 'Sight', 'Dare', 'Struggle', 'Exam', 'Row', 'Client'].includes(was) && !testing) { /* the creator decides */ }
   else if (testing && was === 'Close') place = State.variables.close ? 'Close' : 'TestDone';
   else if (was === 'Fight') place = State.variables.fight ? 'Fight' : place;            // fights and stories decide where they go
   else if (was === 'Story') { /* already set */ }
@@ -223,7 +229,7 @@ $('story').addEventListener('click', e => {
   if (foe && place !== 'Collapse') startFight(foe, place);
   else if (tale && !['Collapse', 'Story', 'Fight'].includes(place) && canBegin(tale)) startStory(tale, place);
   else if (moment && !testing && !['Collapse', 'Story', 'Fight'].includes(place) && playMoment(moment, place)) { /* the player's own scene */ }
-  else if (!testing && !['Event', 'Story', 'Fight', 'Collapse', 'Create', 'Start', 'Caught', 'Station', 'House', 'Stage', 'Private', 'Kinks', 'Play', 'Meet', 'Close', 'After', 'Sight', 'Dare', 'Struggle', 'Row', 'Client', 'Club', 'Dressing'].includes(was) && !['Caught', 'Station', 'House', 'Stage', 'Private', 'Kinks', 'Play', 'Meet', 'Close', 'After', 'Sight', 'Dare', 'Struggle', 'Row', 'Client', 'Club', 'Dressing'].includes(place) && State.variables.minutes !== since) {   // events only when time has passed
+  else if (!testing && !['Event', 'Story', 'Fight', 'Collapse', 'Create', 'Start', 'Caught', 'Station', 'House', 'Stage', 'Private', 'Kinks', 'Play', 'Meet', 'Close', 'After', 'Sight', 'Dare', 'Struggle', 'Exam', 'Row', 'Client', 'Club', 'Dressing'].includes(was) && !['Caught', 'Station', 'House', 'Stage', 'Private', 'Kinks', 'Play', 'Meet', 'Close', 'After', 'Sight', 'Dare', 'Struggle', 'Exam', 'Row', 'Client', 'Club', 'Dressing'].includes(place) && State.variables.minutes !== since) {   // events only when time has passed
     if (spotted(place)) { render(); return $('clock').scrollIntoView({ block: 'nearest' }); }
     if (exposure() && State.variables.boldOK && onStreet(place)) { render(); return $('clock').scrollIntoView({ block: 'nearest' }); }      // nothing else interrupts, and nobody picks a fight
     if (patrol(place)) { render(); return $('clock').scrollIntoView({ block: 'nearest' }); }

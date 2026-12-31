@@ -6,7 +6,7 @@ const limit = (x, a = 0, b = 100) => Math.max(a, Math.min(b, x));
 const phys = () => State.variables.phys ?? 30, hurt = () => State.variables.hurt || 0;
 const skill = k => State.variables.skills?.[k] || 0;
 /* Attractiveness is how good you look. Allure is how much you stand out. Both are worked out fresh each time. */
-const looks = () => { const v = State.variables; return Math.round(limit(14 + v.hygiene * .28 + v.energy * .1 + v.hunger * .06 + phys() * .16 - hurt() * .15 + outfit('looks') + skinScore('looks') + (quality('face') ? 8 : 0))); };
+const looks = () => { const v = State.variables; return Math.round(limit(14 + v.hygiene * .28 + v.energy * .1 + v.hunger * .06 + phys() * .16 - hurt() * .15 + outfit('looks') + skinScore('looks') + (quality('face') ? 8 : 0) - (wet() >= 60 ? 6 : 0))); };
 const allure = () => { const h = setup.hourOfDay(); return Math.round(limit(4 + looks() * .35 + (h >= 18 || h < 5 ? 10 : 0) + outfit('allure') + skinScore('allure') + (quality('loud') ? 10 : 0))); };
 function statOf(k) {
   if (k === 'day') return setup.day();
@@ -26,7 +26,7 @@ let learn = (k, n) => {
   v.skills = { ...v.skills, [k]: now };
   if (Math.floor(now / 10) > Math.floor(was / 10)) setup.say(`${SKILLS[k]} is now ${Math.floor(now / 10) * 10}.`);
 };
-const helped = c => c.risk ? limit(c.risk * (c.trait ? 1 - .6 * statOf(c.trait) / 100 : 1) * strain(), 0, c.risk >= 100 ? 100 : 95) : 0;
+const helped = c => c.risk ? limit(c.risk * (c.trait === 'stealth' && skyHides() ? .85 : 1) * (c.trait ? 1 - .6 * statOf(c.trait) / 100 : 1) * strain(), 0, c.risk >= 100 ? 100 : 95) : 0;
 const tips = (c, cash) => cash > 0 && (c.trait === 'looks' || c.trait === 'allure') ? Math.round(cash * (1 + statOf(c.trait) / 200)) : cash;
 
 /* ---------- how living changes your body ---------- */
@@ -51,7 +51,7 @@ const tips = (c, cash) => cash > 0 && (c.trait === 'looks' || c.trait === 'allur
 }
 
 /* ---------- clothes ---------- */
-const clothesNote = x => [['looks', 'attractiveness'], ['allure', 'allure'], ['guard', 'protection']].filter(([k]) => x[k]).map(([k, w]) => `${x[k] > 0 ? '+' : ''}${x[k]} ${w}`).join(', ');
+const clothesNote = x => [['looks', 'attractiveness'], ['allure', 'allure'], ['guard', 'protection'], ['warm', 'warmth'], ['dry', 'rainproof']].filter(([k]) => x[k]).map(([k, w]) => `${x[k] > 0 ? '+' : ''}${x[k]} ${w}`).join(', ');
 function drawYou() {
   $('you').hidden = !!testing && place !== 'Fight';
   $('ycount').textContent = `You: attractiveness ${looks()}, allure ${allure()}, physique ${Math.round(phys())}${hurt() >= 1 ? `, hurt ${Math.round(hurt())}` : ''}`;
@@ -62,6 +62,6 @@ function drawYou() {
   <button data-desire>Arousal: ${State.variables.noDesire ? 'off' : 'on'}</button>
   <button data-kinks>What you're into: ${kinksOn().length || 'nothing set'}</button><button data-rough>The rough side of the city: ${roughOn() ? 'on' : 'off'}</button><button data-boldok>Going out undressed: ${State.variables.boldOK ? 'on' : 'off'}</button><button data-trade>Sex work: ${tradeOn() ? 'on' : 'off'}</button><button data-lockon>Chastity: ${lockOn() ? 'on' : 'off'}</button>
   <h2>Skills</h2><div class="bars">${Object.keys(SKILLS).map(k => bar(SKILLS[k], skill(k))).join('')}</div>
-  <h2>Wearing</h2>${Object.keys(SLOTS).filter(k => k && worn(k)).map(k => { const x = worn(k); return `<div class="ev"><strong>${SLOTS[k]}: ${esc(x.name)}</strong><span class="soft">${[tearWord(tearOf(x.id)), clothesNote(x), slotShows(k) ? '' : 'covered'].filter(Boolean).join(', ')}</span>${canTakeOff(k) && place !== 'Fight' && place !== 'Collapse' && !testing ? `<button data-off="${k}">Take it off</button>` : ''}</div>`; }).join('')}<p class="soft">Nothing on: ${Object.keys(SLOTS).filter(k => k && !worn(k)).map(k => SLOTS[k].toLowerCase()).join(', ') || 'you\'re wearing something everywhere'}.</p>
+  <h2>Wearing</h2><p class="soft">Warmth ${warmth()}${god() ? '' : `, comfortable down to about ${Math.round(SKY.comfort - SKY.ease - SKY.perWarm * warmth())}°F when it's dry`}.</p>${Object.keys(SLOTS).filter(k => k && worn(k)).map(k => { const x = worn(k); return `<div class="ev"><strong>${SLOTS[k]}: ${esc(x.name)}</strong><span class="soft">${[tearWord(tearOf(x.id)), clothesNote(x), slotShows(k) ? '' : 'covered'].filter(Boolean).join(', ')}</span>${canTakeOff(k) && place !== 'Fight' && place !== 'Collapse' && !testing ? `<button data-off="${k}">Take it off</button>` : ''}</div>`; }).join('')}<p class="soft">Nothing on: ${Object.keys(SLOTS).filter(k => k && !worn(k)).map(k => SLOTS[k].toLowerCase()).join(', ') || 'you\'re wearing something everywhere'}.</p>
   ${lockNote()}${drawSkin()}`;
 }

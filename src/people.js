@@ -4,7 +4,7 @@
    ===================================================================== */
 const weekday = () => (setup.day() - 1) % 7, DAYNAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const isDay = d => d === 'all' || (d === 'end') === (weekday() > 4);
-const whereIs = p => p.week.find(w => isTime(w.when) && isDay(w.days))?.place || '';
+const whereIs = p => p.week.find(w => isTime(w.when) && isDay(w.days) && (w.place !== 'Room' || inHalls()))?.place || '';
 const personAt = name => String(name).startsWith('with:') ? all.people[name.slice(5)] : null;
 const npc = id => State.variables.npc?.[id] || {}, setNpc = (id, o) => { State.variables.npc = { ...State.variables.npc, [id]: { ...npc(id), ...o } }; };
 const like = (id, n) => { State.variables.likes = { ...State.variables.likes, [id]: Math.max(-100, Math.min(100, liking(id) + (n > 0 ? warm(n) : n))) }; };
@@ -48,7 +48,7 @@ function showPerson(p) {
 function goHome(p, q) {
   const v = State.variables, [, they] = called(p), They = they[0].toUpperCase() + they.slice(1);
   v.withWho = p.id; if (!setup.pass(8, true)) return; setup.add('energy', 90); v.hygiene = Math.max(v.hygiene, 80); like(p.id, 2 + q * .08); addStress(-12 - q * .15); const free = holder()?.id === p.id || (lockItem() && v.lock.key === 'me'), kept = free && holder(); if (free) v.freed = 1; addDesire(-60 - q * .5); delete v.freed; setNpc(p.id, { seen: v.minutes });
-  setup.say(`${v.home && !v.home.locked ? 'The rain keeps on at your window' : `${They} ${p.pro === 'they' ? 'have' : 'has'} a narrow bed`}, and the rest belongs to the two of you. In the morning there's a second cup already poured.`); if (kept) setup.say(`The key comes off its chain for the night, and goes back on it in the morning.`); v.pendMoment = kept ? 'unlocked' : 'together'; v.talkBack = v.home && !v.home.locked ? 'Room' : 'Street'; if (v.talkBack === 'Room') v.area = 'flats1';
+  setup.say(`${v.home && !v.home.locked ? 'The city goes on at your window without you' : `${They} ${p.pro === 'they' ? 'have' : 'has'} a narrow bed`}, and the rest belongs to the two of you. In the morning there's a second cup already poured.`); if (kept) setup.say(`The key comes off its chain for the night, and goes back on it in the morning.`); v.pendMoment = kept ? 'unlocked' : 'together'; v.talkBack = v.home && !v.home.locked ? 'Room' : 'Street'; if (v.talkBack === 'Room') v.area = 'flats1';
 }
 /* People who are dating notice being forgotten, and some notice being one of several. */
 function heartTick() {

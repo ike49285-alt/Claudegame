@@ -43,7 +43,7 @@ h1,h2,.sign,#clock,#cash{font-family:"Barlow Condensed",Impact,sans-serif;font-w
 .map button:nth-of-type(3n+1)::before{inset:6% 11% 10% 5%;border-radius:16px 8px 22px 8px}.map button:nth-of-type(4n+2)::before{inset:11% 5% 6% 7%;border-radius:8px 24px 8px 14px}.map button:nth-of-type(5n+3)::before{inset:5% 6% 13% 10%;border-radius:22px 10px 12px 26px}
 .map.small button{font-size:13px;overflow-wrap:anywhere;padding:3px 9px}.map.small button::before{inset:7% 5%}
 .map .cur{color:var(--ink)}.map .cur::before{background:#1d1a22}.map .sel::before{outline:3px solid var(--hot)}
-.t-city{--t:#b3a08d}.t-park{--t:#93a67c}.t-woods{--t:#78906d}.t-downtown{--t:#93aebb}.t-rich{--t:#c3b67f}.t-towers{--t:#a99cab}.t-rails{--t:#a3917f}.t-neon{--t:#c98a92}.t-factory{--t:#a59c93}.t-water{--t:#85a0a8}.t-beach{--t:#cdb994}
+.t-campus{--t:#b98d78}.t-city{--t:#b3a08d}.t-park{--t:#93a67c}.t-woods{--t:#78906d}.t-downtown{--t:#93aebb}.t-rich{--t:#c3b67f}.t-towers{--t:#a99cab}.t-rails{--t:#a3917f}.t-neon{--t:#c98a92}.t-factory{--t:#a59c93}.t-water{--t:#85a0a8}.t-beach{--t:#cdb994}
 .sea{background:#4a6672;color:#cfdde0;text-align:center;font-size:14px;padding:9px;border-radius:0 0 10px 10px}
 #story h2{font-size:20px;margin:20px 0 8px;color:var(--soft)}
 #msg{background:var(--panel);padding:12px 14px;border-radius:8px}
@@ -568,6 +568,7 @@ let place = 'Start', saved, links = [], sure = false, testing = null;
    ===================================================================== */
 /* Where the built-in districts sit on the map: [column, row]. The sea is below row 3. */
 const MAP_POS = {
+  uni1: [1, -1],
   pines1: [0, 0], hill1: [1, 0], glass1: [2, 0],
   flats1: [0, 1], park1: [1, 1], old1: [2, 1],
   rail1: [0, 2], home: [1, 2], lantern1: [2, 2],
@@ -578,7 +579,7 @@ const BUS = { cost: 2, hours: 0.25, from: 5, to: 24 }, WALK_HOURS = 1 / 3;
 const WORLD = {
   areas: [
     { id: 'home', name: 'The Grates', scene: 'city', links: ['park1', 'rail1', 'lantern1', 'docks1'], cans: 100, rob: 20, bus: true, text: 'The district is six blocks of pawn shops, shuttered fronts and steam grates.' },
-    { id: 'park1', name: 'Harrow Park', scene: 'park', links: ['hill1', 'flats1', 'old1'], cans: 100, rob: 15, fountain: true, bus: true, text: 'Bare trees, wet benches, and a path worn into the grass by people with nowhere to be.', actions: [
+    { id: 'park1', name: 'Harrow Park', scene: 'park', links: ['hill1', 'flats1', 'old1'], cans: 100, rob: 15, fountain: true, bus: true, text: 'Old trees, older benches, and a path worn into the grass by people with nowhere to be.', actions: [
       { label: 'Check under the benches', trait: 'smarts', text: 'Loose change and a transit token somebody will miss.', fx: { money: 3, hours: 0.5 }, risk: 50, badText: 'Wrappers and wet leaves.', badFx: { hours: 0.5 }, daily: true },
       { label: 'Nap on a bench', text: 'You doze with one arm through your jacket strap.', fx: { energy: 16, hours: 2 }, sleep: true },
       { label: 'Do pull-ups on the climbing frame', text: 'You quit when your arms do.', fx: { hours: 1, energy: -10, hygiene: -5, phys: 2 }, daily: true }] },
@@ -726,10 +727,10 @@ const WORLD = {
       { label: 'Hose down the stalls', trait: 'handy', text: 'They pay you in cash and fish.', fx: { money: 6, hunger: 12, hours: 2, energy: -6, hygiene: -6 }, daily: true }] }
   ],
   events: [
-    { id: 'lock1', name: 'Broken lock', place: 'Room', chance: 4, text: 'The lock on your door comes off in your hand.', choices: [
+    { id: 'lock1', name: 'Broken lock', place: 'Room', cond: { k: 'nohalls' }, chance: 4, text: 'The lock on your door comes off in your hand.', choices: [
       { label: 'Buy a new one', text: 'It clicks shut like it means it.', fx: { money: -15, stress: -2 } },
       { label: 'Fix it yourself', trait: 'handy', risk: 60, text: 'One bent screw and a lot of language.', fx: { hours: 1 }, badText: 'You wedge a chair under the handle and lie there listening.', badFx: { hours: 1, stress: 10 } }] },
-    { id: 'neigh1', name: 'Next door', place: 'Room', chance: 6, text: 'The woman next door is on the landing with her coat on over her nightdress. "I\'m twenty short," she says. "He\'s coming up tomorrow. I hate to ask."', choices: [
+    { id: 'neigh1', name: 'Next door', place: 'Room', cond: { k: 'nohalls' }, chance: 6, text: 'The woman next door is on the landing with her coat on over her nightdress. "I\'m twenty short," she says. "He\'s coming up tomorrow. I hate to ask."', choices: [
       { label: 'Give her twenty dollars', text: 'She cries, and then she\'s furious with herself for crying.', fx: { money: -20, stress: -8, who: 'varga1', like: 2 } },
       { label: 'Say you don\'t have it', text: '"No," she says. "Nobody does."', fx: { stress: 4 } }] },
     { id: 'patrol1', name: 'Hill patrol', place: 'hill1', chance: 20, text: 'A white security car rolls up beside you and the window comes down. "You live around here?"', choices: [
@@ -1565,6 +1566,225 @@ WORLD.stories.push(
   { id: 'week', name: 'One more week', ending: `One more week`, text: `They walk you back to where they found you, with the umbrella. "Mind how you go," says the one who holds it. He sounds like he means it. He's got a very bent little finger.`, choices: [] },
   { id: 'ran', name: 'Not home', ending: `Not home`, text: `You sleep somewhere you've never slept before. In the morning there's a pistachio shell on the ground next to your head. Just one.`, choices: [] }] });
 
+/* =====================================================================
+   WEATHER DATA: what each garment is worth in the cold and the wet, the shop that sells the good stuff, and events that need a certain sky. Rules are in weather.js.
+   WARM: item id -> [warmth 0 to 12, keeps rain out 0 to 100]
+   SKIES: what an event (sky) or a story condition (k: 'sky', a) can ask for.
+   ===================================================================== */
+const WARM = { jack1: [3, 15], hood1: [4, 10], wool1: [8, 30], leath1: [5, 50], suit1: [3, 10], boa1: [1, 0], rain1: [3, 92], parka1: [11, 55], tee1: [1, 0], shirt1: [1, 0], black1: [1, 0], crop1: [0, 0], dress1: [1, 0], blouse1: [1, 0], waist1: [2, 0], jumper1: [5, 0], linen1: [0, 0],
+  jeans1: [3, 0], cargo1: [4, 10], tight1: [2, 0], skirt1: [1, 0], shorts1: [1, 0], pleat1: [1, 0], slacks1: [2, 0], vest1: [1, 0], lacetop1: [0, 0], softbra1: [0, 0], bind1: [1, 0], pad1: [3, 0], thermal1: [5, 0], pants1: [0, 0], laceund1: [0, 0], boxer1: [0, 0], socks1: [2, 0], tights1: [1, 0], stock1: [1, 0], long1: [4, 0],
+  shoes1: [1, 0], heavy1: [3, 10], shine1: [1, 0], mary1: [0, 0], heels1: [0, 0], rubber1: [2, 20], beanie1: [2, 0], cap1: [1, 5], tophat1: [1, 5], wig1: [1, 0], brim1: [0, 15], scarf2: [3, 0] };
+const SLOT_WARM = { outer: 4, upper: 1, lower: 3, underupper: 1, legs: 1, shoes: 1, hat: 1 };
+const SKIES = { '': 'Any weather', clear: 'Clear skies', grey: 'Grey skies', rain: 'Rain', storm: 'A storm', fog: 'Fog', snow: 'Falling snow', white: 'Snow on the ground', cold: 'Freezing cold', hot: 'A hot day', soaked: 'The player is soaked', autumn: 'Autumn', winter: 'Winter', spring: 'Spring', summer: 'Summer' };
+
+WORLD.items.push(
+  { id: 'rain1', name: 'Oilskin raincoat', text: 'It squeaks when you move, and nothing gets in.', value: 18, slot: 'outer', looks: -1, allure: -6 },
+  { id: 'parka1', name: 'Quilted parka', text: 'Like wearing a bed.', value: 38, slot: 'outer', looks: 1, allure: -9, guard: 3 },
+  { id: 'jumper1', name: 'Fisherman\'s sweater', text: 'It still smells of the boat.', value: 14, slot: 'upper', looks: 4, allure: -2, guard: 1 },
+  { id: 'linen1', name: 'Loose linen shirt', text: 'You can feel every breeze in the city.', value: 11, slot: 'upper', looks: 5, allure: 5 },
+  { id: 'thermal1', name: 'Thermal undershirt', text: 'Waffle knit, up to the neck.', value: 10, slot: 'underupper' },
+  { id: 'long1', name: 'Long wool stockings', text: 'They itch for a week, and then you\'d marry them.', value: 9, slot: 'legs' },
+  { id: 'rubber1', name: 'Rubber boots', text: 'Green, tall, and proud of it.', value: 12, slot: 'shoes', looks: -2, allure: -3 },
+  { id: 'brim1', name: 'Wide straw hat', text: 'Your own small piece of shade.', value: 8, slot: 'hat', looks: 3, allure: 1 },
+  { id: 'umb1', name: 'Black umbrella', text: 'One bent rib. It opens like a bat with somewhere to be.', value: 7, perk: 'dry' });
+WORLD.places.push({ id: 'foul1', area: 'docks1', name: 'Fair & Foul', color: 'teal', when: 'day', text: 'A sailors\' outfitter with a brass barometer in the window. The owner taps it when you come in, and looks at your shoes, and sighs.', actions: [
+  { label: 'Buy an oilskin raincoat', text: '"Stand under the hose," says the owner. You do. You\'re dry.', fx: { money: -18, item: 'rain1', count: 1 } },
+  { label: 'Buy a quilted parka', text: 'You put your arms down, and they don\'t quite go down.', fx: { money: -38, item: 'parka1', count: 1 } },
+  { label: 'Buy a fisherman\'s sweater', text: '"There\'s a pattern on the cuff," he says. "It\'s so they know who you are if you drown." He seems to think that\'s a selling point.', fx: { money: -14, item: 'jumper1', count: 1 } },
+  { label: 'Buy a loose linen shirt', text: '"For the three days a year," says the owner.', fx: { money: -11, item: 'linen1', count: 1 } },
+  { label: 'Buy a thermal undershirt', text: '"Nobody\'ll see it," he says, "and nobody\'ll see you shiver."', fx: { money: -10, item: 'thermal1', count: 1 } },
+  { label: 'Buy long wool stockings', text: 'He folds them as if they were silk.', fx: { money: -9, item: 'long1', count: 1 } },
+  { label: 'Buy rubber boots', text: 'You find a puddle on the way out, on purpose.', fx: { money: -12, item: 'rubber1', count: 1 } },
+  { label: 'Buy a wide straw hat', text: '"Hold on to it," says the owner. "The last one\'s halfway to Spain."', fx: { money: -8, item: 'brim1', count: 1 } },
+  { label: 'Buy a black umbrella', text: '"Inside pocket, not in your hand," he says. "Or you\'ll leave it on a bus."', fx: { money: -7, item: 'umb1', count: 1 } }] });
+const out = (id, name, sky, chance, text, choices, more = {}) => WORLD.events.push({ id, name, sky, chance, place: 'outside', when: 'any', text, choices, ...more });
+out('sky1', 'One awning', 'rain', 14, 'The rain comes down all at once, like something being emptied. Six strangers end up under one small awning. A man in a very good suit has his briefcase on his head.', [
+  { label: 'Start a conversation', trait: 'charm', risk: 35, text: 'By the time it eases off, somebody has shared out a bag of hot nuts, and the man with the briefcase is telling you all about his divorce.', fx: { hours: .5, hunger: 8, stress: -9 }, badText: 'Everybody looks at the rain. It\'s a very British silence, for a city that isn\'t.', badFx: { hours: .5 } },
+  { label: 'Offer to run and get him a cab', trait: 'phys', risk: 30, text: 'You find one. He gives you ten dollars and his newspaper, which is no good to anyone now.', fx: { money: 10, energy: -4 }, badText: 'By the time you\'ve found one, he\'s gone. The driver isn\'t pleased.', badFx: { energy: -5, stress: 4 } },
+  { label: 'Keep walking. It\'s only water', text: 'It\'s a great deal of water.', fx: { stress: -2 } }]);
+out('sky2', 'Umbrella, five dollars', 'rain', 9, 'A crate of umbrellas has fallen off something, or been pushed. The seller has gone round the corner to argue with somebody.', [
+  { label: 'Sell a few for him while he\'s gone', trait: 'charm', risk: 30, text: 'You sell eleven. He comes back, counts, and counts you out your share without a word. Then he gives you one to keep.', fx: { money: 9, hours: 1, item: 'umb1', count: 1 }, badText: 'You sell one, to a man who brings it straight back.', badFx: { hours: 1 } },
+  { label: 'Take one and go', trait: 'stealth', risk: 35, text: 'It opens first time. It\'s practically an invitation.', fx: { item: 'umb1', count: 1, heat: 3 }, badText: '"Oi!" It\'s hard to look innocent under a stolen umbrella.', badFx: { heat: 8, stress: 6 } }, { label: 'Leave them be', text: 'You turn your collar up.', fx: {} }]);
+out('sky3', 'The drain on the corner', 'storm', 16, 'The drain has given up. The whole crossing is a brown lake, and a delivery rider is standing in the middle of it with the water round his shins, holding a cake box over his head.', [
+  { label: 'Wade in and clear the drain', trait: 'handy', risk: 35, text: 'It\'s a boot. It\'s always a boot. The lake goes down with a noise like an old man finishing his soup, and the street applauds.', fx: { hygiene: -10, energy: -6, stress: -8, rep: 2 }, badText: 'You get your arm in up to the shoulder. You don\'t want to talk about what you found.', badFx: { hygiene: -22, energy: -6 } },
+  { label: 'Take the cake off him', text: 'You pass it across like something holy. He makes you eat the corner that got wet.', fx: { hunger: 14, stress: -5 } }, { label: 'Go the long way round', text: 'It\'s a very long way round.', fx: { hours: .5 } }]);
+out('sky4', 'The sign', 'storm', 10, 'The wind has got hold of a shop sign, and it\'s hanging by one bolt over the pavement. A woman with a shopping bag is walking towards it with her head down.', [
+  { label: 'Run at her', trait: 'phys', risk: 30, text: 'You both end up in a doorway in a heap of oranges. The sign comes down where she was. She looks at it for a while. "Have an orange," she says.', fx: { hunger: 10, energy: -5, stress: -4, rep: 3 }, badText: 'You get her clear. You don\'t quite get yourself clear.', badFx: { energy: -12, stress: 6, rep: 4 } },
+  { label: 'Shout', trait: 'charm', risk: 40, text: 'She stops, one step short, to tell you off for shouting. Then the sign comes down.', fx: { stress: -3, rep: 1 }, badText: 'The wind takes it out of your mouth. She walks right under it, and it falls a second later, and she never knows.', badFx: { stress: 8 } }]);
+out('sky5', 'Somebody in the fog', 'fog', 16, 'You can\'t see your own feet. Somebody is walking next to you, exactly in step. When you stop, they stop.', [
+  { label: 'Say good morning', text: '"Oh, thank God," says a voice. "I thought you were following me." He\'s a night porter, he\'s been lost for an hour, and he\'s two doors from home.', fx: { stress: -7, hours: .5 } },
+  { label: 'Stand still and hold your breath', trait: 'stealth', risk: 40, text: 'The steps go on without you. Something small hits the ground. When you get to it, it\'s a wallet, and there\'s nobody to give it to.', fx: { money: 14 }, badText: 'You sneeze. Whoever it is runs one way, and you run the other.', badFx: { stress: 9, energy: -4 } }]);
+out('sky6', 'The wrong door', 'fog', 9, 'Every street looks like every other street. You go up what you\'re sure are the right steps, and open the door on forty people in evening dress, all looking at you.', [
+  { label: 'Take a tray and start serving', trait: 'smarts', risk: 35, text: 'Nobody ever looks at the person with the tray. You leave two hours later with your pockets full of tiny pies.', fx: { hunger: 40, hours: 2, money: 8 }, badText: '"You\'re not one of ours," says the head waiter, kindly, and gives you one tiny pie for the road.', badFx: { hunger: 8 } }, { label: 'Say sorry, and shut the door', text: 'You hear them all start to laugh. It isn\'t an unkind laugh.', fx: {} }]);
+out('sky7', 'First flakes', 'snow', 16, 'It\'s snowing. All along the street, people have stopped what they were doing, and they\'re standing there with their faces turned up.', [
+  { label: 'Stand there too', text: 'Nobody says anything. For about a minute, the city is on the same side.', fx: { stress: -12 } },
+  { label: 'Throw one at the nearest policeman', trait: 'bold', risk: 45, text: 'It\'s a perfect shot. He turns round very slowly. Then he bends down, and you realize that he\'s got a much better arm than you.', fx: { stress: -16, energy: -5, heat: -8 }, badText: 'He doesn\'t see the funny side. He writes the funny side down in a notebook.', badFx: { heat: 10, stress: 5 } }]);
+out('sky8', 'A shovel', 'white', 16, 'The shopkeepers are out, looking at the snow on their steps the way people look at a tax bill. There\'s a shovel leaning on a wall.', [
+  { label: 'Clear the whole row for a few dollars a door', trait: 'phys', risk: 20, text: 'Nine doors. Your back will send you a letter about it tomorrow.', fx: { money: 26, hours: 2, energy: -16, phys: 1 }, badText: 'You get four doors done before the man who owns the shovel comes back.', badFx: { money: 10, hours: 1, energy: -10 } }, { label: 'Clear one, for the old man, for nothing', text: 'He brings you out a cup of something hot, and stands there while you drink it, as if it was the least he could do.', fx: { hours: .5, energy: -4, thirst: 10, stress: -10 } }], { when: 'day' });
+out('sky9', 'Black ice', 'cold', 13, 'The pavement\'s one long sheet of ice. A big man in a big coat comes round the corner, sees you, opens his mouth to say something, and leaves the ground.', [
+  { label: 'Catch him', trait: 'phys', risk: 45, text: 'You stagger about like two people learning to waltz. When it\'s over, he can\'t remember what he was going to say to you. You\'ve a feeling it was going to be "give me your money".', fx: { stress: -6, energy: -4 }, badText: 'You break his fall. It breaks yours.', badFx: { energy: -8, stress: 4 } }, { label: 'Let physics have him', text: 'He slides past you, quite slowly, still pointing.', fx: { stress: -8 } }]);
+out('sky10', 'A fire in a drum', 'cold', 18, 'There are five of them round an oil drum with a fire in it. They\'ve left a gap. It\'s about as wide as you are.', [
+  { label: 'Stand in the gap', text: 'You get your hands back first, and then your face. Someone passes a bottle. Nobody asks you one single thing.', fx: { hours: 1, stress: -12, energy: 4 } }, { label: 'Bring something to burn', trait: 'handy', risk: 20, text: 'You take a broken pallet apart in about a minute. They look at you as if you\'d brought a roast dinner. After that it\'s your gap.', fx: { hours: 1, stress: -16, rep: 2 }, badText: 'It\'s painted. It burns green and smells of fish. Everyone\'s very nice about it.', badFx: { hours: 1, stress: -6 } }], { when: 'late' });
+out('sky11', 'The hydrant', 'hot', 16, 'Somebody\'s got a wrench on the hydrant, and the whole street\'s in the water: porters, card players, a man in full waiter\'s uniform with his arms held out.', [
+  { label: 'Get in', text: 'It\'s so cold that you yell. Everybody yells. The waiter hasn\'t moved.', fx: { hygiene: 18, thirst: 12, stress: -16 } }, { label: 'Hold the wrench, and watch for the police', trait: 'smarts', risk: 25, text: 'You give them eleven good minutes. When the car turns the corner, there\'s nothing in the street but wet people whistling.', fx: { stress: -10, rep: 4 }, badText: 'They come from the other end.', badFx: { heat: 9, stress: 4 } }], { when: 'day' });
+out('sky12', 'Ice', 'hot', 13, 'The ice man\'s truck has broken down in the sun, and it\'s dripping from every corner. He\'s sitting on the step with his head in his hands.', [
+  { label: 'Help him run it door to door', trait: 'phys', risk: 30, text: 'You carry about half a ton of it, at a sprint. He pays you in cash and in ice.', fx: { money: 24, hours: 2, energy: -16, thirst: 6, phys: 1 }, badText: 'You\'re carrying the last block when you look down and find that you\'re carrying a wet sack.', badFx: { money: 6, hours: 2, energy: -16 } }, { label: 'Look at the engine', trait: 'handy', risk: 50, text: 'It\'s a belt. You use yours.', fx: { money: 20, hours: .5 }, badText: 'You find out what the hot bit is.', badFx: { energy: -5, stress: 6 } }], { when: 'day' });
+out('sky13', 'Nobody can sleep', 'summer', 10, 'It\'s too hot to sleep. There are mattresses on every fire escape, and people are talking to each other across the street in low voices, as if it was one big room.', [
+  { label: 'Sit on a step and join in', trait: 'charm', risk: 25, text: 'You end up judging a very serious argument about soup. You find for the soup.', fx: { hours: 1, stress: -14, hunger: 6 }, badText: 'You laugh at the wrong bit. It was a sad story.', badFx: { hours: .5, stress: 2 } }, { label: 'Just listen', text: 'Somebody three floors up is singing, not very well, to somebody who likes it.', fx: { stress: -10 } }], { when: 'night' });
+out('sky14', 'Leaves', 'autumn', 9, 'The street sweeper has spent all morning getting the leaves into one enormous pile. He\'s leaning on his broom now, looking at it. He looks at you. "Go on, then," he says.', [
+  { label: 'Go on, then', text: 'You\'re pulling them out of your hair all day. When you look back, he\'s having a go himself.', fx: { stress: -15, hygiene: -4 } }, { label: 'Help him bag it up', text: 'He finds you five dollars, and a glove. Just the one.', fx: { money: 5, hours: .5, energy: -4 } }], { when: 'day' });
+out('sky15', 'The first warm day', 'spring', 11, 'Overnight, everybody\'s forgotten how to be miserable. The barber has carried his chair out onto the pavement, and there\'s a queue.', [
+  { label: 'Get a haircut in the sun ($6)', text: 'He takes his time. You close your eyes. When he turns the mirror round, it\'s somebody you wouldn\'t mind meeting.', fx: { money: -6, hours: .5, hygiene: 12, stress: -14 } }, { label: 'Sweep up for him', text: 'He pays you in gossip, mostly, and it\'s good gossip.', fx: { money: 6, hours: 1, stress: -5 } }], { when: 'day' });
+out('sky16', 'You\'re dripping', 'soaked', 20, 'You\'ve left a trail of water halfway down the street. A woman at a ground-floor window looks at the trail, and follows it along to you, and opens the window. "For heaven\'s sake," she says.', [
+  { label: 'Take the towel she\'s holding out', text: 'It\'s warm. She\'s had it on the radiator. "Keep it," she says, and shuts the window before you can say anything soft.', fx: { stress: -12, hygiene: 6 } }, { label: 'Say you\'re fine', text: '"You\'re not," she says. She\'s right, too.', fx: { stress: 2 } }]);
+
+/* =====================================================================
+   HAVEN CITY UNIVERSITY: the district, its people, its stories and events. Plain data; the rules (fees, lectures, exams, halls) are in uni.js.
+   Everybody here is an adult, and written as one: students who come late to it, with jobs and histories behind them. Nobody who grades the player can be dated.
+   ===================================================================== */
+WORLD.areas.push({ id: 'uni1', name: 'University Hill', scene: 'campus', links: ['hill1', 'glass1', 'old1'], cans: 105, rob: 5, fountain: true, bus: true, text: 'Haven City University: red brick, a clock that\'s four minutes slow, and grown men and women running because of it.', actions: [
+  { label: 'Sell your notes outside the library', trait: 'smarts', when: 'day', risk: 45, text: 'Two people buy them. One of them comes back to ask what a word says.', fx: { money: 12, hours: 1, energy: -4 }, badText: '"I can\'t read this," says everybody.', badFx: { hours: 1, stress: 3 }, daily: true },
+  { label: 'Lie on the grass and look at the clock', text: 'It\'s four minutes slow. You find that you don\'t mind.', fx: { hours: .5, stress: -7, energy: 3 }, daily: true }] });
+WORLD.places.push(
+  { id: 'union1', area: 'uni1', name: 'The Union', color: 'red', when: 'late', text: 'The student bar. The floor\'s sticky, the ceiling\'s low, and the radio booth in the corner has a light that says ON AIR, whether it is or not.', actions: [
+    { label: 'Pull pints for a shift', trait: 'charm', risk: 25, text: 'You learn eleven names and forget ten.', fx: { money: 32, hours: 4, energy: -13, hygiene: -8 }, badText: 'You drop a tray. The whole room cheers. It comes out of your pay.', badFx: { money: 16, hours: 4, energy: -13, stress: 5 }, daily: true },
+    { label: 'Buy a cheap pint', text: 'It tastes of the pipe it came through. It does the job.', fx: { money: -2, thirst: 8, stress: -8, hours: .5 } },
+    { label: 'Enter the quiz ($3)', trait: 'smarts', risk: 60, text: 'Final question: how slow is the clock? The whole room groans.', fx: { money: 22, hours: 2, stress: -10 }, badText: 'You come second to a team of plumbers.', badFx: { money: -3, hours: 2, stress: -4 }, daily: true }] },
+  { id: 'lib1', area: 'uni1', name: 'The library', color: 'green', when: 'any', text: 'Open all night, warm, and so quiet that you can hear somebody three floors up change their mind.', actions: [
+    { label: 'Shelve books (3 hours)', trait: 'smarts', when: 'day', risk: 15, text: 'There\'s a trolley with a bad wheel. By the end you\'ve got the same one.', fx: { money: 27, hours: 3, energy: -8 }, badText: 'You put the whole of one shelf back in the order of how nice the covers are.', badFx: { money: 14, hours: 3, energy: -8 }, daily: true },
+    { label: 'Sleep on your folded arms', text: 'Somebody puts a sign next to your head. It says: Reference Only.', fx: { hours: 2, energy: 18, stress: -3 }, sleep: true }] },
+  { id: 'pool1', area: 'uni1', name: 'Baths and gym', color: 'teal', when: 'day', text: 'Green tiles, a cold pool, and a rack of weights that somebody\'s painted eyes on.', actions: [
+    { label: 'Swim lengths', text: 'After ten, your head goes quiet. After twenty, so does everything else.', fx: { hours: 1, energy: -11, hygiene: 25, phys: 2, stress: -9 }, daily: true },
+    { label: 'Lift things, and put them down again', text: 'The weights look at you. You look back.', fx: { hours: 1, energy: -11, hygiene: -7, phys: 2.5 }, daily: true }] });
+WORLD.items.push({ id: 'crib1', name: 'Folded answers', text: 'Very small writing on very thin paper. It\'d fit inside a pen.', value: 12 }, { id: 'scarf2', name: 'University scarf', text: 'Two colors that shouldn\'t be next to each other.', value: 9, slot: 'hat', looks: 2, allure: 0 });
+WORLD.people.push(
+  { id: 'mari1', name: 'Marisol Teague', age: 34, pro: 'she', start: 6, romance: true, kinks: { tease: true, praise: true, dress: true, yield: true }, look: { skin: 's5', hair: 'black', style: 'curls', build: 'average', coat: 'rust', shape: 'curved' }, dress: { outer: 'jack1:#6a4a42', upper: 'tee1:#8d7a4c', lower: 'jeans1', shoes: 'heavy1' },
+    about: `Your roommate in halls. Drove a bus for eleven years, and she's studying law so that she can sue the company.`,
+    hello: { cold: `She's put a strip of tape down the middle of the floor.`, neutral: `"Kettle's on," she says, without looking up from a book the size of a step.`, warm: `She throws you half a sandwich. It's got a flag in it, with your name on.`, close: `She's saved you the good chair, the good mug, and a piece of news.` },
+    chat: [`She explains contract law using only bus passengers. It's the first time it's ever made sense.`, `She reads you the worst paragraph in the English language, and does the voice.`, `You test each other until one of you says "liability" and neither of you can stop laughing.`],
+    facts: [{ n: 16, text: `She kept a list, for eleven years, of every time the brakes were reported. It's four hundred lines long. It's why she's here.` }, { n: 40, text: `There was a crash. She wasn't driving. She'd swapped shifts. She's never told the family that, and she writes to them every month.` }],
+    loves: ['coffee2', 'paper1'], hates: ['wire1'], week: [{ when: 'late', days: 'all', place: 'Room' }, { when: 'afternoon', days: 'all', place: 'lib1' }, { when: 'morning', days: 'end', place: 'uni1' }] },
+  { id: 'crewe1', name: 'Anselm Crewe', age: 27, pro: 'he', start: -8, romance: true, jealous: true, keymood: 'into', kinks: { charge: true, tease: true, watched: true, struggle: true }, look: { skin: 's2', hair: 'blond', style: 'long', build: 'slight', coat: 'night', shape: 'straight' }, dress: { outer: 'suit1:#3b2f45', upper: 'shirt1', lower: 'slacks1', shoes: 'shine1' },
+    about: `Top of every list on the board, and he'd like you to know it. Fences. Has never once been on a bus.`,
+    hello: { cold: `"Oh," says Anselm. "They let you back in."`, neutral: `He looks at you as if you were a word he'd been sure he knew how to spell.`, warm: `"You're late," he says. He's kept your seat, and he'll deny it.`, close: `He puts his book down. For Anselm, that's practically a parade.` },
+    chat: [`You argue about a poem for an hour. He's wrong, and he's never enjoyed himself so much.`, `He shows you how to hold a sword. It's mostly about the feet, and not laughing.`, `He asks what a night shift is like. He really asks, and then he listens to all of it.`],
+    facts: [{ n: 18, text: `His father owns half of Cooper Hill, and gets sent the marks. Second place counts as nothing. He tells you that as if it was about the weather.` }, { n: 42, text: `He's failed one exam in his life. He paid for it to go away. He's been waiting ever since for someone to say so.` }],
+    loves: ['paper1', 'tea1'], hates: ['pipe1'], week: [{ when: 'morning', days: 'all', place: 'lib1' }, { when: 'afternoon', days: 'all', place: 'pool1' }, { when: 'evening', days: 'end', place: 'union1' }] },
+  { id: 'dilys1', name: 'Dilys Okoro', age: 30, pro: 'she', start: 2, romance: true, kinks: { charge: true, tied: true, marks: true, cross: true }, look: { skin: 's6', hair: 'red', style: 'short', build: 'broad', coat: 'moss', shape: 'curved' }, dress: { outer: 'leath1', upper: 'black1', lower: 'cargo1', shoes: 'heavy1' },
+    about: `Runs the Union, and the radio show nobody admits to listening to. Studies engineering, in theory.`,
+    hello: { cold: `She points at the sign that says she can refuse to serve anyone.`, neutral: `"What'll it be? The answer's beer. We've only got beer."`, warm: `She dedicates the next record to you, on air, by your full name.`, close: `She climbs over the bar instead of going round it.` },
+    chat: [`She lets you read the weather. You get it wrong. Four people write in to say it was the best part.`, `She takes the jukebox apart to show you why it only plays three songs. Now it plays two.`, `She tells you about every person in the room, and what they drink when they're lying.`],
+    facts: [{ n: 15, text: `She's been in her second year for six years. If she finishes, she has to stop running the bar.` }, { n: 38, text: `There's a letter that comes in to the show every week, unsigned. She's half in love with whoever it is. She thinks it might be a very old man. She doesn't mind.` }],
+    loves: ['marker1', 'coffee2'], hates: ['sand1'], week: [{ when: 'evening', days: 'all', place: 'union1' }, { when: 'night', days: 'all', place: 'union1' }] },
+  { id: 'voss1', name: 'Professor Voss', age: 63, pro: 'he', start: 0, look: { skin: 's3', hair: 'grey', style: 'tied', build: 'slight', coat: 'slate', shape: 'straight', beard: 'beard' }, dress: { outer: 'wool1', upper: 'waist1', lower: 'slacks1', shoes: 'shine1', glasses: 'specs1' },
+    about: `Teaches the big morning lecture. Never uses notes. Never raises his voice. Has made a bishop cry.`,
+    hello: { cold: `"You've been missed," says Voss. "By the register."`, neutral: `"Ah," says Voss. "Row nine."`, warm: `He's got your last paper in his pocket. He's written more on it than you did.`, close: `"Sit," says Voss, moving a pile of books off a chair. The chair's been under there for years.` },
+    chat: [`He asks you one question, and you spend the rest of the day finding out that you don't know the answer.`, `He tells you which of the great books are boring, and that you've still got to read them.`, `He walks you round the courtyard, and it turns out to have been a tutorial.`],
+    facts: [{ n: 20, text: `He left school at the first chance he got, and came here at thirty-one as the night cleaner. He read whatever was in the bins.` }, { n: 40, text: `The clock's slow because he asked for it to be. A student once missed an exam by four minutes. He'd run all the way from the docks.` }],
+    loves: ['tea1', 'fishpie1'], hates: ['wire1'], week: [{ when: 'morning', days: 'week', place: 'uni1' }, { when: 'afternoon', days: 'week', place: 'lib1' }] },
+  { id: 'perrin1', name: 'Perrin Locke', age: 29, pro: 'he', start: 0, look: { skin: 's3', hair: 'brown', style: 'curls', build: 'slight', coat: 'night', shape: 'straight', beard: 'stubble' }, dress: { outer: 'hood1:#3f4a3c', upper: 'tee1', lower: 'jeans1', shoes: 'shoes1' },
+    about: `Always about to leave. Sells things in small folded pieces, by the bike sheds.`,
+    hello: { cold: `He sees you, and becomes very interested in a bicycle.`, neutral: `"Not here," he says, although you hadn't said anything.`, warm: `"For you," he says, "I've got the good stuff. Paper two."`, close: `He actually looks at you when he talks. It takes some getting used to.` },
+    chat: [`He explains the market in exam papers. It's very like the market in fish.`, `He asks you what you'd do if you owed a man something that kept growing. Then he says it's for an essay.`, `He's read all of it, it turns out, every book on the list. He just can't sit in the room with the clock.`],
+    facts: [{ n: 14, text: `He was the best student here for two years. He can't do exams. His hands stop.` }], loves: ['coffee2', 'sand1'], hates: ['blank1'], week: [{ when: 'afternoon', days: 'all', place: 'uni1' }, { when: 'late', days: 'all', place: 'uni1' }] });
+
+WORLD.stories.push(
+{ id: 'arrive1', name: 'Room 14', place: 'linked', when: 'any', chance: 100, scenes: [
+  { id: 'door', name: 'Somebody else\'s sock', text: `Halls smell of toast and floor polish. Room 14 has two beds, two desks, and one window, and there's a woman asleep on your bed with a law book open on her face. A sign on the wall says: NO CANDLES. NO COOKING. NO SAXOPHONES. Underneath, somebody's written: NOT AGAIN.`, choices: [
+    { label: `Cough politely`, text: `She takes the book off her face and looks at you upside down. "You're not a saxophonist, are you?" she says.`, next: 'mari' },
+    { label: `Take the other bed, and say nothing`, text: `You've got as far as your second shoe when a voice says, "That one's got a spring." It has. "That's why I'm on this one."`, mark: 'took the bad bed', next: 'mari' },
+    { label: `Read the page she fell asleep on`, trait: 'smarts', risk: 40, text: `It's about brakes. She's underlined one sentence so hard that it's gone through to the next page. "You read," says the book. "Good."`, fx: { who: 'mari1', like: 6 }, mark: 'read about the brakes', next: 'mari', badText: `You read the first line four times. It's about something. "Same," says the book.`, badNext: 'mari' }] },
+  { id: 'mari', name: 'Marisol', text: `Her name's Marisol. She's thirty-four, and she drove the number nine for eleven years. "Everyone here's something," she says. "There's a bishop on the second floor, doing geology." She points at things as she talks. "Lectures are mornings, Monday to Friday. Exams are every other Friday. Canteen's free once a day. Fees are eighty-five a week, and the first two are on the house, because they want you to get attached." She stops. "So why are you here?"`, choices: [
+    { label: `"To be somebody else"`, text: `"Well, you've come to the right town," says Marisol. She doesn't laugh. You like her for that.`, fx: { who: 'mari1', like: 4, stress: -4 }, mark: 'came to be somebody else', next: 'night' },
+    { label: `"To never do another night shift"`, text: `She puts her hand out, and you shake it. "Eleven years," she says. "Split shifts."`, fx: { who: 'mari1', like: 6 }, mark: 'came to get out', next: 'night' },
+    { label: `"I'm running away from something"`, text: `"Everyone in this corridor is," she says. "It's why the doors are so good."`, fx: { who: 'mari1', like: 4 }, mark: 'came running', next: 'night' },
+    { label: `"I honestly don't know"`, text: `"That's the only one the bishop believed," says Marisol.`, fx: { who: 'mari1', like: 5 }, mark: 'came without a reason', next: 'night' }] },
+  { id: 'night', name: 'First night', place: 'Room', when: 'late', clue: `It's your first night in halls. See who's about, after dark.`, text: `There's a party on the stairs. It isn't anybody's. It's just where people have stopped. Somebody's got a guitar and somebody's trying to get it off him. A young man with a very good coat is sitting on the top step like it was a throne, and he's looking at your shoes.`, choices: [
+    { label: `Sit down next to him anyway`, trait: 'charm', risk: 40, text: `"That's my step," says Anselm Crewe. "It's a big step," you say. There's a silence. He moves over by about an inch, and looks shocked at himself.`, fx: { who: 'crewe1', like: 10, stress: -4 }, mark: 'shared the step', next: 'end_step', badText: `"Did you walk here," says Anselm Crewe, "or were you delivered?" The whole staircase hears it. So does Marisol, and she says something about his coat that you'll treasure all your life.`, badFx: { who: 'mari1', like: 6, stress: 4 }, badNext: 'end_mari' },
+    { label: `Take the guitar off the man who can't play it`, trait: 'dance', risk: 50, text: `You can't play it either, but you can keep time on the back of it. In a minute there are thirty people dancing on nine stairs.`, fx: { stress: -14, rep: 2 }, mark: 'started the party', next: 'end_party', badText: `You both hold it. You both let go. It goes all the way down to the ground floor, one stair at a time, playing something different on each.`, badFx: { stress: -4 }, badNext: 'end_party' },
+    { label: `Go back in, and help Marisol with her list`, text: `It's four hundred lines long. You read them out, and she types. By two in the morning neither of you is reading it as a list any more.`, fx: { who: 'mari1', like: 12 }, mark: 'typed the list', next: 'end_mari' }] },
+  { id: 'end_step', name: 'An inch of step', ending: `An inch of step`, text: `He doesn't say another word to you all night. When you get up to go, he says, "Lecture's at nine. Voss locks the door." Then he looks annoyed, as if someone else had said it.`, choices: [] },
+  { id: 'end_party', name: 'Thirty people, nine stairs', ending: `Thirty people, nine stairs`, text: `In the morning there's a line added to the sign on your wall. NO CANDLES. NO COOKING. NO SAXOPHONES. NO ROOM 14.`, choices: [] },
+  { id: 'end_mari', name: 'Tape on the floor', ending: `Tape on the floor`, text: `She'd put tape down the middle of the room before you came, in case you were awful. You hear her pulling it up in the dark, very slowly, trying not to wake you.`, choices: [] }] },
+
+{ id: 'papers1', name: 'Paper Two', place: 'uni1', when: 'late', chance: 25, cond: { k: 'student', a: '', n: 6 }, scenes: [
+  { id: 'sheds', name: 'By the bike sheds', text: `"You're in row nine," says the man in the hood. "I'm Perrin. I've got Friday's paper." He unfolds a corner of it, just enough. It's real. It's got the crest on, and Voss's handwriting. "Forty dollars. Or do me a favor, and it's free."`, choices: [
+    { label: `Ask what the favor is`, text: `"Leave a window open," says Perrin. "In the registry. You're a student, you can just walk in. It's only a window."`, next: 'window' },
+    { label: `Buy it`, show: { k: 'stat', a: 'money', dir: 'above', n: 40 }, text: `It's still warm from his pocket. You feel sick, and very well prepared.`, fx: { money: -40, item: 'crib1', count: 1, stress: 8 }, mark: 'bought paper two', next: 'after' },
+    { label: `Say no`, text: `"Course," says Perrin. He folds it up again. His hands are shaking. It isn't a cold night.`, mark: 'turned down paper two', next: 'after' },
+    { label: `Ask him who he's so frightened of`, trait: 'charm', risk: 40, text: `He laughs, and then he sits down on the wall. "There's a man with a table at The Lantern," he says. "I borrowed a hundred for books."`, fx: { who: 'perrin1', like: 12 }, mark: 'knows about Perrin', next: 'window', badText: `"I'm not frightened," says Perrin, and drops everything he's holding.`, badNext: 'after' }] },
+  { id: 'window', name: 'The registry', place: 'uni1', when: 'evening', wait: 1, clue: `Perrin wants a window left open in the registry. Be on University Hill in the evening.`, text: `The registry's where they keep everybody: who passed, who didn't, who couldn't pay. There's one clerk, and she's putting her coat on. The window's right there. It's got a brass catch, and it's been polished by a hundred years of thumbs.`, extras: [{ if: { k: 'mark', a: 'knows about Perrin' }, text: `Perrin's across the courtyard, pretending to read. Behind him there's a man with an umbrella. It isn't raining.` }], choices: [
+    { label: `Lift the catch`, text: `It doesn't make a sound. That's the worst thing about it.`, fx: { stress: 10 }, mark: 'opened the window', next: 'gone' },
+    { label: `Leave it shut, and walk away`, text: `You feel Perrin watching you all the way across the grass.`, mark: 'left the window shut', next: 'shut' },
+    { label: `Lift it, and wait inside in the dark`, trait: 'stealth', risk: 35, text: `At ten past one a man climbs in with a sack, and starts on the drawer marked FEES.`, mark: 'waited in the registry', next: 'dark', badText: `You wait behind a cabinet for three hours, and then you sneeze. By the time you get to the window he's a pair of heels, and so's the sack.`, badNext: 'gone' },
+    { label: `Tell the clerk everything`, trait: 'charm', risk: 30, text: `She takes her coat off again. "Voss," she says, into a telephone. "It's happened."`, mark: 'told the registry', next: 'voss', badText: `"A man in a hood," says the clerk. "Well, that narrows it down to all of them."`, badNext: 'gone' }] },
+  { id: 'dark', name: 'The drawer marked FEES', text: `He's photographing the page with everyone who's behind. Names, rooms, how much. You can see what it's for. It's a shopping list. It's every person on this hill who'd say yes to Crane.`, choices: [
+    { label: `Set off the fire bell`, text: `Four hundred people come out onto the grass in their nightclothes. The man goes down the front steps in the middle of them with a sack on his back, and the bishop trips him up.`, fx: { rep: 6, stress: -8 }, mark: 'rang the bell', next: 'voss' },
+    { label: `Swap the page for another one`, trait: 'handy', risk: 45, text: `He leaves with a very clear picture of last year's cricket scores.`, mark: 'swapped the page', next: 'cricket', badText: `The drawer squeaks. You look at each other. He's got a much bigger torch than you.`, badFx: { foe: 'tough1' }, badNext: 'voss' },
+    { label: `Stay where you are, and let him`, text: `You tell yourself there wasn't time. There were nine minutes. You counted.`, fx: { stress: 16 }, mark: 'watched it happen', next: 'gone' }] },
+  { id: 'gone', name: 'A bad week for umbrellas', place: 'uni1', when: 'any', wait: 2, clue: `Something's happened at the registry. Ask around on campus.`, text: `They're all over the hill, in pairs. They know everyone's room number. The man across the corridor's packed up in the night, and the geology bishop's got a black eye and won't say where from. There's a stool at the end of your lecture row with nobody on it.`, extras: [{ if: { k: 'mark', a: 'watched it happen' }, text: `You look at the stool. You think about nine minutes.` }], choices: [
+    { label: `Go to Voss, and tell him it was you`, show: { k: 'nomark', a: 'left the window shut' }, text: `He lets you get to the end. It takes a while. "Sit down," says Voss.`, mark: 'owned up to Voss', next: 'voss' },
+    { label: `Get everyone on the list into one room`, trait: 'charm', risk: 35, text: `There are sixty-one of them. They'd each thought they were the only one.`, mark: 'got them in one room', next: 'sixty', badText: `Nine come. It's a start. Then those nine each go and get somebody.`, badNext: 'sixty' },
+    { label: `Keep your head down until the exam`, next: 'pass' }] },
+  { id: 'shut', name: 'Nothing happened', place: 'uni1', when: 'late', wait: 2, clue: `You left the window shut. Perrin hasn't been by the sheds.`, text: `He's sitting on the wall with two fingers taped together. "It's all right," says Perrin. "It's only the left." There's nothing in his voice at all. "He's getting somebody else to do it."`, choices: [
+    { label: `Take him to Voss, right now`, text: `Perrin walks up those steps like a man going to be hanged. Voss looks at the hand. Then he looks at the face. "Mr. Locke," he says. "You owe me an essay."`, mark: 'took Perrin to Voss', next: 'voss' }, { label: `Give him what you've got for a doctor`, show: { k: 'stat', a: 'money', dir: 'above', n: 25 }, text: `He looks at it. "I sold you out for less," he says. "Room 14. I told them you'd do it."`, fx: { money: -25, who: 'perrin1', like: 15 }, mark: 'paid for the fingers', next: 'pass' }] },
+  { id: 'voss', name: 'Row nine', text: `Voss's study is mostly books, with a path through them. "I cleaned this building for nine years," he says. "I know every window in it." He pours three cups of tea, although there are only two of you. "The third one's for Mr. Locke. He's behind the curtain. He's been there since four o'clock." The curtain says sorry.`, choices: [
+    { label: `Set a trap, with a better list`, text: `It's a beautiful list. Every name on it is a retired policeman.`, mark: 'set the trap', next: 'cricket' },
+    { label: `Ask Voss to let Perrin sit his exam in here, with no clock`, text: `Nobody speaks. The curtain's stopped moving. "I should've thought of that," says Voss, "two years ago."`, fx: { who: 'perrin1', like: 25 }, mark: `asked for a room with no clock`, next: 'noclock' }] },
+  { id: 'after', name: 'Friday, coming', place: 'uni1', when: 'late', wait: 1, clue: `Perrin's still by the sheds, after dark.`, text: `He's there again, and he isn't selling. "They want the fees list," Perrin says, very fast. "From the registry. Everybody who's behind. I said I'd find someone to leave a window open, and I can't, I can't find anyone, and you're the only one who looked at me when I was talking."`, choices: [
+    { label: `Go and look at this window`, next: 'window' }, { label: `Tell him to go to Voss himself`, trait: 'charm', risk: 45, text: `He goes. You watch him get to the top of the steps, and turn round, and come back down, and go up again.`, mark: 'sent Perrin to Voss', next: 'voss', badText: `He nods. He goes the other way.`, badNext: 'gone' }, { label: `Say it isn't your problem`, text: `"No," says Perrin. "It isn't, is it?"`, next: 'gone' }] },
+  { id: 'sixty', name: 'Sixty-one', ending: `Sixty-one`, text: `It's called the Row Nine Fund. Everyone puts in two dollars a week, and if you're short, you take it out, and nobody asks. By the end of the month there's nobody left on the hill for a man with an umbrella to talk to. They stand about for a day or two. One of them asks if he can join.`, choices: [{ label: `Put your two dollars in`, fx: { money: -2, stress: -26, rep: 6, who: 'mari1', like: 10 }, mark: 'started the Row Nine Fund', next: '' }] },
+  { id: 'cricket', name: 'The wrong list', place: 'bar1', when: 'late', wait: 2, clue: `Crane's got his list now. It might be worth seeing his face, at The Lantern, after dark.`, ending: `The wrong list`, text: `He's reading it for the third time. "Who," says Crane, very softly, "is Wicket Keeper?" All round the bar, people are finding things to look at on the ceiling. He'll work it out in the end. You'd give a year of your life to have a photograph of this.`, extras: [{ if: { k: 'mark', a: 'set the trap' }, text: `"They're all coming here," says the man with the umbrella, looking out of the window. "There's about forty of them. They look retired."` }], choices: [{ label: `Finish your drink slowly`, fx: { stress: -24, rep: 8 }, next: '' }] },
+  { id: 'noclock', name: 'No clock', place: 'uni1', when: 'day', wait: 3, clue: `Perrin's sitting his exam in Voss's study.`, ending: `No clock`, text: `It takes him five hours and ten minutes. You sit outside on the floor with Marisol and the bishop. When the door opens, he's got ink all the way up to his elbow. "I finished it," says Perrin. He says it again, to see what it sounds like. Somebody puts the kettle on. It's Voss.`, choices: [{ label: `Make him eat something`, fx: { stress: -28, who: 'voss1', like: 14 }, mark: 'got Perrin through', next: '' }] },
+  { id: 'pass', name: 'A name on a list', ending: `A name on a list`, text: `They take down the lists after exams, and put up new ones. Yours is on it. So's Anselm's, at the top. You look for Perrin's, all the way down, and then all the way up again, in case you'd missed it.`, choices: [] }] },
+
+{ id: 'moth1', name: 'The Moth Club', place: 'lib1', when: 'night', chance: 30, cond: { k: 'student', a: '', n: 14 }, scenes: [
+  { id: 'card', name: 'A card in a book', text: `It falls out of a book you'd only taken down to lean on. It's a black card, with a grey moth on it, and it says, in silver: TONIGHT. THE CLOCK. BRING NOTHING YOU'D MIND LOSING. On the back is the name of the last person who took the book out. It's you. You've never taken it out.`, choices: [
+    { label: `Go up the clock tower`, trait: 'phys', text: `There are two hundred and six steps. Somebody's put a candle on every tenth one.`, next: 'tower' },
+    { label: `Find out who really took the book out`, trait: 'smarts', risk: 40, text: `The ledger's in seven different hands. They're all pretending to be one. You know the last one. You've seen it on the board, at the top of every list.`, mark: 'knew it was Anselm', next: 'tower', badText: `The librarian shuts the ledger on your finger. "Some books," she says, "take people out."`, badNext: 'tower' },
+    { label: `Put the card back, and the book`, text: `You go home. In the morning it's under your pillow.`, next: 'pillow' }] },
+  { id: 'pillow', name: 'Under your pillow', place: 'lib1', when: 'night', wait: 1, clue: `The card came back. The library, at night.`, text: `There's a second card inside the same book. It says: WE DO ADMIRE A NO. ONE MORE NIGHT.`, choices: [{ label: `All right. The clock`, next: 'tower' }, { label: `Write NO on it, in capitals, and leave it there`, text: `You're quite proud of that.`, next: 'no' }] },
+  { id: 'tower', name: 'Behind the clock', text: `Nine people in grey masks are standing behind the big glass face, and the light comes through it, so the numbers are all backwards. "Every student who ever ran this city stood in this room," says one of them. He's got a very good coat. "We find each other work. We find each other's mistakes, and lose them. All we ask for is one secret. Yours. To keep."`, extras: [{ if: { k: 'mark', a: 'knew it was Anselm' }, text: `"Hello, Anselm," you say. The mask doesn't move. Eight other masks turn and look at it.` }], choices: [
+    { label: `Tell them a true one`, text: `You say it out loud. It's strange how small it sounds in a big room. Somebody writes it down, and blots it.`, fx: { stress: 8 }, mark: 'gave the Moths a secret', next: 'inside' },
+    { label: `Tell them a very good lie`, trait: 'charm', risk: 45, text: `By the end, one of the masks is crying. You're nearly crying yourself.`, mark: 'lied to the Moths', next: 'inside', badText: `"That's the plot of a film," says somebody, in the end.`, badNext: 'out' },
+    { label: `Ask to hear one of theirs first`, trait: 'bold', risk: 40, text: `Nobody's ever asked that. The one in the good coat takes a long breath. "I've failed an exam," he says. "I paid for it to go away." It's so quiet that you can hear the clock being wrong.`, fx: { who: 'crewe1', like: 14 }, mark: `heard Anselm's secret`, next: 'inside', badText: `"That isn't how it works," says a mask.`, badNext: 'out' },
+    { label: `"No, thank you," and go back down`, text: `Two hundred and six steps. Nobody says anything until you're on the last one. Then somebody claps, just once.`, next: 'out' }] },
+  { id: 'inside', name: 'The favor', place: 'uni1', when: 'any', wait: 3, clue: `You're a Moth now. They'll ask for something.`, text: `The card's in your shoe this time. It's got a list on it, twelve names, and one line. VOTE TO CLOSE THE NIGHT LIBRARY. THE LAND IS WANTED. There's a vote of all the students on Friday. The night library's where the people with jobs go. It's always full. It's always warm.`, extras: [{ if: { k: 'mark', a: `heard Anselm's secret` }, text: `Someone's written underneath, in pencil, in very good handwriting: I don't want to do this.` }], choices: [
+    { label: `Do as you're asked`, text: `You put your paper in the box. It weighs nothing.`, fx: { stress: 12 }, mark: 'voted with the Moths', next: 'closed' },
+    { label: `Read all nine of their names out, on Dilys's show`, show: { k: 'nomark', a: 'gave the Moths a secret' }, text: `"This is Dilys on the Union hour," says Dilys, "and I've got a guest, and, my friends, you'll want to sit down."`, next: 'air' },
+    { label: `Tell your own secret first, on the air, and then theirs`, show: { k: 'mark', a: 'gave the Moths a secret' }, text: `Once you've said it, there isn't anything they can do with it. It's just a thing about you. Then you turn over the page.`, fx: { stress: -14, rep: 6 }, mark: 'said it out loud', next: 'air' },
+    { label: `Find Anselm, without his mask on`, trait: 'charm', risk: 30, text: `He's on the step. He moves over, without being asked. "It's my father who wants the land," he says.`, fx: { who: 'crewe1', like: 10 }, next: 'anselm', badText: `He's in the pool, going up and down, very fast. You have to walk alongside, and shout. It isn't a good conversation, but by the end of it he's stopped swimming.`, badNext: 'anselm' }] },
+  { id: 'anselm', name: 'The step', text: `"If I vote against it, he'll know," says Anselm. "If I don't, I'll know." He's got the voting paper folded up so small that it looks like a pill. "What would you do? You're the only person I know who's ever actually lost anything."`, choices: [
+    { label: `"Vote. And then come and live in Room 14"`, text: `He laughs. Then he sees that you mean it.`, fx: { who: 'crewe1', like: 16 }, mark: 'offered Anselm the floor', next: 'open' }, { label: `"Tell them all what you told us"`, text: `He goes white. Then he stands up, and buttons his coat, like somebody about to fence.`, mark: 'told Anselm to own up', next: 'open' }, { label: `"I don't know"`, text: `"No," he says. "Thank you. Everyone else always does."`, next: 'closed' }] },
+  { id: 'air', name: 'On air', ending: `On air`, text: `They've all got their windows open. You can hear your own voice coming back at you off the walls of the courtyard, nine names long. By morning somebody's hung nine grey masks on the library railings, very neatly, like washing. The vote's four hundred and two to eight.`, choices: [{ label: `Go to the night library, and fall asleep there`, fx: { stress: -28, rep: 8, who: 'dilys1', like: 14, energy: 15 }, mark: 'saved the night library', next: '' }] },
+  { id: 'open', name: 'All night', ending: `All night`, text: `He gets up in front of the whole hall. He's got notes. He doesn't use them. When he's finished, there isn't any clapping, because everyone's too busy writing NO. He sleeps on your floor for a week, badly. He'd never made toast before. He's very proud of it.`, choices: [{ label: `Eat the toast`, fx: { stress: -26, hunger: 8, who: 'crewe1', like: 18 }, mark: 'saved the night library', next: '' }] },
+  { id: 'closed', name: 'Lights out', ending: `Lights out`, text: `They turn the lamps off at ten now. You see them on the steps sometimes, the ones with jobs, reading under the streetlight with their gloves on. There's an envelope in your shoe. It says, WELL DONE. It's got sixty dollars in it. You can't find anyone to give it back to.`, choices: [{ label: `Spend it`, fx: { money: 60, stress: 14 }, next: '' }, { label: `Buy them a lamp`, fx: { stress: -6, rep: 2 }, next: '' }] },
+  { id: 'out', name: 'Row nine again', ending: `Two hundred and six steps`, text: `Nothing happens to you. That's the strange thing. Nobody's rude, nobody's kind. A few weeks later a man at the back of the lecture leans forward and says, very quietly, "I wish I'd said no." When you turn round, he's writing.`, choices: [] },
+  { id: 'no', name: 'We do admire a no', ending: `We do admire a no`, text: `The next time you take that book down, there's no card in it. There's a moth, though, a real one, asleep on the inside of the cover. You put it back as gently as you've ever done anything.`, choices: [{ label: `Read something else`, fx: { stress: -10 }, next: '' }] }] });
+
+const campus = (id, name, place, chance, text, choices, more = {}) => WORLD.events.push({ id, name, place, chance, when: 'any', text, choices, ...more });
+campus('cam1', 'The fire bell', 'Room', 5, 'It\'s the fire bell. It\'s always the fire bell. The whole building\'s on the lawn in its nightclothes, and the bishop is wearing a very surprising dressing gown.', [
+  { label: 'Hand round your blanket', text: 'It comes back an hour later with six other people\'s warmth in it.', fx: { hours: .5, stress: -7 } }, { label: 'Find out who was cooking', trait: 'smarts', risk: 40, text: 'It was toast. It was Anselm. You keep it to yourself, and he knows you do.', fx: { hours: .5, who: 'crewe1', like: 6 }, badText: 'Everybody points at everybody.', badFx: { hours: .5, stress: 2 } }], { when: 'night' });
+campus('cam2', 'A free lunch', 'uni1', 9, 'The Geology Society is giving away sandwiches. You have to join the Geology Society.', [
+  { label: 'Join the Geology Society', text: 'You\'re the treasurer now. It happened very fast.', fx: { hunger: 26, stress: -4 } }, { label: 'Ask an actual question about rocks', trait: 'charm', risk: 30, text: 'Eleven faces turn to you like flowers. You get the whole tray.', fx: { hunger: 45, hours: 1, stress: -8 }, badText: 'You ask if it\'s a rock. It\'s the chairman\'s lunch.', badFx: { hunger: 10, stress: 2 } }], { when: 'day' });
+campus('cam3', 'The bishop is stuck', 'uni1', 7, 'The bishop from the second floor is halfway up the wall of the chapel with a small hammer. He was looking at a fossil. He can\'t get down.', [
+  { label: 'Talk him down, one foot at a time', trait: 'charm', risk: 30, text: '"Left a bit. No, your other left, your Grace." He gives you the fossil. It\'s a very small snail.', fx: { hours: .5, stress: -9, rep: 1 }, badText: 'He comes down all at once. It turns out that you\'re quite soft.', badFx: { energy: -8, stress: 3 } }, { label: 'Fetch a ladder from the porter', text: 'The porter doesn\'t even ask. He\'s got one marked BISHOP.', fx: { hours: .5, stress: -6 } }], { when: 'day' });
+campus('cam4', 'Somebody\'s asleep in your seat', 'lib1', 12, 'There\'s a man asleep at your desk in a warehouse uniform, with his cheek on chapter six. His alarm clock\'s set for five.', [
+  { label: 'Work next to him, and wake him at five', text: 'You\'ve never seen a person so grateful for a hand on the shoulder. He\'s left you his notes. They\'re excellent.', fx: { hours: 2, stress: -6 } }, { label: 'Swap his cold tea for a hot one', text: 'You don\'t wait to see. That\'s the best bit.', fx: { money: -1, stress: -8 } }], { when: 'late' });
+campus('cam5', 'The man with the leaflets', 'uni1', 8, '"Earn two hundred a week," says the man with the leaflets, "in your own time." He\'s got an umbrella hooked over his arm.', [
+  { label: 'Ask who he works for', trait: 'smarts', risk: 35, text: 'He looks at you a bit longer than he needs to. "A man who likes students," he says. You hand the whole pile to the porter, who\'s got a stove.', fx: { stress: -4, rep: 3 }, badText: '"Read the leaflet," he says. The leaflet says to ask him.', badFx: {} }, { label: 'Take one, politely', text: 'It\'s very good paper. It lights first time.', fx: {} }], { when: 'day' });
+campus('cam6', 'They know you', 'union1', 14, 'You\'re halfway across the Union when somebody you sit next to in lectures looks at you, and looks again, and goes red. "I was at Marigold House on Saturday," he says. "You\'re really good."', [
+  { label: '"Thank you. Did you do the reading?"', trait: 'charm', risk: 20, text: 'He hadn\'t. You tell him what it was about. He says you should be teaching it.', fx: { stress: -8, rep: 1 }, badText: 'It comes out louder than you meant. Now the whole bar\'s talking about it, and they mostly want to know if you get a discount.', badFx: { stress: 4 } }, { label: 'Tell him what you\'re paying your fees with', text: '"Huh," he says. He thinks about it. "I\'m on nights at the fish market. I think you\'ve got the better end of it."', fx: { stress: -10 } }], { cond: { k: 'dancer', a: '' }, when: 'late' });
+campus('cam7', 'The notice board', 'uni1', 8, 'WANTED: ONE PERSON, NOT AFRAID OF HEIGHTS OR GEESE. APPLY PORTER.', [
+  { label: 'Apply to the porter', trait: 'phys', risk: 35, text: 'It\'s the gutter over the library. The goose has been there since Tuesday. You come to an arrangement.', fx: { money: 18, hours: 1, energy: -7 }, badText: 'You\'re not afraid of heights. You find that out while you\'re leaving the goose at speed.', badFx: { money: 6, hours: 1, energy: -10, stress: 5 } }, { label: 'Write underneath: WHICH GEESE?', text: 'By the evening there are eleven replies.', fx: { stress: -6 } }], { when: 'day' });
+WORLD.stories.push({ id: 'grad1', name: 'The Long Robe', place: 'linked', when: 'any', chance: 100, scenes: [
+  { id: 'robe', name: 'Backstage', text: `The robes all come out of one trunk, and they're all the same size, which is Voss's. Four hundred people are waiting in the hall. You've passed six exams. You're going to walk across a stage, and somebody's going to say your name.`, extras: [
+    { if: { k: 'mark', a: 'came to be somebody else' }, text: `You told Marisol that you'd come here to be somebody else. You look in the mirror for them. It's just you, in a robe.` }, { if: { k: 'mark', a: 'came to get out' }, text: `No more night shifts. You told Marisol that, on the first day. She's got the same robe on, and she's crying and pretending that it's the trunk.` }, { if: { k: 'mark', a: 'came running' }, text: `You came here running away from something. You notice that you stopped a good while ago, and you didn't feel it happen.` }, { if: { k: 'mark', a: 'came without a reason' }, text: `You never did work out why you came.` }, { if: { k: 'mark', a: 'got Perrin through' }, text: `Perrin's two ahead of you in the line. He isn't looking at the clock.` }, { if: { k: 'mark', a: 'started the Row Nine Fund' }, text: `Sixty-one people have saved you a seat.` }], choices: [
+      { label: `Walk across slowly, and enjoy every step`, text: `It's eleven steps. You'll be able to count them all your life.`, next: 'slow' }, { label: `Stop in the middle, and say something`, trait: 'charm', risk: 35, text: `You hadn't planned it. It comes out anyway, and it's short, and it's true.`, next: 'speech', badText: `You open your mouth, and what comes out is "Thank you for having me," as if it had been a party.`, badNext: 'speech' }, { label: `Go and stand on the roof instead`, text: `You leave the robe on the hook, and take the stairs.`, next: 'roof' }] },
+  { id: 'slow', name: 'Eleven steps', ending: `Eleven steps`, text: `"Row nine," says Voss, and shakes your hand, and doesn't let go straight away. "I left one of these in a bin, once," he says, so that only you can hear. "Somebody'd thrown it out. I took it home, and read it every night for a year."`, choices: [{ label: `Shake his other hand as well`, fx: { stress: -35, rep: 5, who: 'voss1', like: 15 }, mark: 'has a degree', next: '' }] },
+  { id: 'speech', name: 'In the middle', ending: `In the middle`, text: `There's a moment when nobody does anything. Then somebody at the back starts to clap, in a warehouse uniform, with an alarm clock on his knee. After that, you can't hear a thing.`, choices: [{ label: `Bow`, fx: { stress: -35, rep: 9 }, mark: 'has a degree', next: '' }] },
+  { id: 'roof', name: 'Four minutes slow', ending: `Four minutes slow`, text: `You can hear them read your name out, down there, and the gap after it, and then all of Room 14 and half of the second floor shouting that you're on the roof. The clock strikes. You check it against the harbor. It's right. Somebody's fixed it, just for today.`, choices: [{ label: `Shout back`, fx: { stress: -38 }, mark: 'has a degree', next: '' }] }] });
+
 
 /* =====================================================================
    EVENTS made in the event maker.
@@ -1587,8 +1807,8 @@ const SLOTS = { '': 'Not clothing', hat: 'Hat', glasses: 'Glasses', outer: 'Oute
 const OLD_SLOTS = { top: 'upper', bottom: 'lower', feet: 'shoes' };
 const WANTS = { money: 'Your money', hurt: 'To hurt you', spar: 'A friendly spar' };
 const NEEDS = { '': 'No rule', money: 'Cash', thirst: 'Thirst', hunger: 'Hunger', energy: 'Energy', hygiene: 'Hygiene', looks: 'Attractiveness', allure: 'Allure', phys: 'Physique', brawl: 'Brawling', charm: 'Charm', smarts: 'Street smarts', stealth: 'Stealth', handy: 'Handiwork', dance: 'Dancing', stress: 'Stress', desire: 'Arousal', heat: 'Police attention', rep: 'Street name', day: 'Day number' };
-const PERKS = { '': 'Nothing special', sleep: 'Sleeping rough', safe: 'Not getting robbed', cans: 'Collecting cans', walk: 'Walking faster', fight: 'Hitting harder in fights' };
-const SCENES = { city: 'Old city street', downtown: 'Glass towers', towers: 'Apartment towers', rich: 'Nice houses', neon: 'Nightlife', factory: 'Factories', rails: 'Railyard', water: 'Harbor', beach: 'Beach', park: 'Park', woods: 'Woods' };
+const PERKS = { '': 'Nothing special', sleep: 'Sleeping rough', safe: 'Not getting robbed', cans: 'Collecting cans', dry: 'Staying dry', walk: 'Walking faster', fight: 'Hitting harder in fights' };
+const SCENES = { city: 'Old city street', downtown: 'Glass towers', towers: 'Apartment towers', rich: 'Nice houses', neon: 'Nightlife', factory: 'Factories', rails: 'Railyard', water: 'Harbor', beach: 'Beach', park: 'Park', woods: 'Woods', campus: 'University' };
 const REST = 8 * 60;                      // minutes before a repeating event can come back
 
 const SHAPES = { '': 'In between', straight: 'Straight', curved: 'Curved' }, BEARDS = { '': 'None', stubble: 'Stubble', beard: 'Beard', tache: 'Moustache' }, DRESSED = ['outer', 'upper', 'lower', 'legs', 'shoes', 'hat', 'glasses'];      // for the paper dolls, in doll.js
@@ -1600,7 +1820,7 @@ const KINKS = {      // name, how the player says it, a surprised one-word echo,
   struggle: ['Struggling, as an agreed game', 'putting up a fight, and losing', 'Putting up a fight', 'chasing somebody who wants to be caught']
 };
 const STYLES_F = { '': 'No special style', grappler: 'Grabs and tackles', quick: 'Quick jabs', big: 'Slow, huge swings', careful: 'Waits for an opening' };      // how an opponent fights: the odds are in fight.js
-const COND = { '': 'Always', mark: 'If the game remembers', nomark: 'Unless the game remembers', seen: 'If they went through this scene', noseen: 'Unless they went through this scene', stat: 'If the player\'s stat is', bond: 'If a person\'s feeling is', item: 'If they\'re carrying', noitem: 'Unless they\'re carrying', wears: 'If they\'re wearing', nowears: 'Unless they\'re wearing', shows: 'If a tattoo or writing shows on', noshows: 'Unless a tattoo or writing shows on', dating: 'If they\'re seeing', nodating: 'Unless they\'re seeing', withwho: 'If they just went home with', from: 'If their past is', trait: 'If they have the trait', body: 'If their anatomy is', pro: 'If their pronouns are', record: 'If they\'ve been arrested', norecord: 'Unless they\'ve been arrested', islocked: 'If they\'re locked', holdskey: 'If the key is held by', worker: 'If they\'ve done sex work', dancer: 'If they\'ve danced on stage', into: 'If they\'re into (or curious about)', notinto: 'Unless they\'re into', shares: 'If the person they\'re with is into it too', played: 'If they\'ve just tried', crossed: 'If they\'re crossdressed', madeup: 'If they\'re wearing makeup', madeover: 'If they\'re playing the makeover game', exposed: 'If they\'re undressed', dared: 'If they\'ve ever finished a dare', rough: 'If the rough side is switched on', owes: 'If they\'re late paying Crane' };
+const COND = { '': 'Always', mark: 'If the game remembers', nomark: 'Unless the game remembers', seen: 'If they went through this scene', noseen: 'Unless they went through this scene', stat: 'If the player\'s stat is', bond: 'If a person\'s feeling is', item: 'If they\'re carrying', noitem: 'Unless they\'re carrying', wears: 'If they\'re wearing', nowears: 'Unless they\'re wearing', shows: 'If a tattoo or writing shows on', noshows: 'Unless a tattoo or writing shows on', dating: 'If they\'re seeing', nodating: 'Unless they\'re seeing', withwho: 'If they just went home with', from: 'If their past is', trait: 'If they have the trait', body: 'If their anatomy is', pro: 'If their pronouns are', record: 'If they\'ve been arrested', norecord: 'Unless they\'ve been arrested', islocked: 'If they\'re locked', holdskey: 'If the key is held by', worker: 'If they\'ve done sex work', dancer: 'If they\'ve danced on stage', into: 'If they\'re into (or curious about)', notinto: 'Unless they\'re into', shares: 'If the person they\'re with is into it too', played: 'If they\'ve just tried', crossed: 'If they\'re crossdressed', madeup: 'If they\'re wearing makeup', madeover: 'If they\'re playing the makeover game', exposed: 'If they\'re undressed', dared: 'If they\'ve ever finished a dare', rough: 'If the rough side is switched on', owes: 'If they\'re late paying Crane', sky: 'If the weather is', student: 'If they\'re a student (for this many days)', halls: 'If they live in halls', nohalls: 'Unless they live in halls', degree: 'If they have a degree' };
 const PARTS = { face: 'Face', neck: 'Neck', chest: 'Chest', back: 'Back', arms: 'Arms', hands: 'Hands', belly: 'Belly', hips: 'Hips', butt: 'Backside', groin: 'Groin', thighs: 'Thighs', calves: 'Lower legs', feet: 'Feet' };
 const COLORS = { orange: ['Orange', '#d98b4a'], teal: ['Teal', '#7fa9b5'], gold: ['Gold', '#c9a05c'], red: ['Red', '#b56b6b'], green: ['Green', '#8fae82'], violet: ['Violet', '#a08cba'], grey: ['Grey', '#a8a29a'] };
 const FEELINGS = [[75, 'Devoted to you'], [45, 'Trusts you'], [15, 'Likes you'], [-14, 'Neutral'], [-44, 'Dislikes you'], [-100, 'Hates you']];
@@ -1655,7 +1875,7 @@ const CLEAN = {
     return {
       id: idOf(e.id), name: str(e.name, 80) || text.slice(0, 40) || 'Untitled event',
       place: own(PLACES, e.place) || ID.test(e.place) ? e.place : 'any',
-      when: own(WHENS, e.when) ? e.when : 'any',
+      when: own(WHENS, e.when) ? e.when : 'any', sky: own(SKIES, e.sky) ? e.sky : '', cond: cleanCond(e.cond),
       chance: num(e.chance ?? 15, 1, 100), repeat: e.repeat !== false, on: e.on !== false,
       after: typeof e.after === 'string' && /^[a-z0-9]{3,40}(:\d)?$/i.test(e.after) ? e.after : '',
       need: { stat: own(NEEDS, e.need?.stat) ? e.need.stat : '', dir: e.need?.dir === 'above' ? 'above' : 'below', n: num(e.need?.n, 0, 1000) },
@@ -1677,7 +1897,7 @@ const CLEAN = {
   items(p) {
     p = p && typeof p === 'object' ? p : {};
     return { id: idOf(p.id), name: str(p.name, 40), text: str(p.text, 600), value: num(p.value, 0, 500), use: p.use === true, hot: p.hot === true, locks: p.locks === true, fx: cleanFx(p.fx), perk: own(PERKS, p.perk) ? p.perk : '',
-      slot: own(OLD_SLOTS, p.slot) ? OLD_SLOTS[p.slot] : own(SLOTS, p.slot) ? p.slot : '', short: p.short === true, full: p.full === true, cut: ['f', 'm'].includes(p.cut) ? p.cut : '', tint: own(TINT_IDS, p.tint) ? p.tint : '', like: ID.test(p.like) ? p.like : '', looks: num(p.looks, -40, 40), allure: num(p.allure, -40, 40), guard: num(p.guard, 0, 20) };
+      slot: own(OLD_SLOTS, p.slot) ? OLD_SLOTS[p.slot] : own(SLOTS, p.slot) ? p.slot : '', short: p.short === true, full: p.full === true, cut: ['f', 'm'].includes(p.cut) ? p.cut : '', tint: own(TINT_IDS, p.tint) ? p.tint : '', like: ID.test(p.like) ? p.like : '', looks: num(p.looks, -40, 40), allure: num(p.allure, -40, 40), guard: num(p.guard, 0, 20), warm: num(p.warm ?? (own(WARM, p.id) ? WARM[p.id][0] : SLOT_WARM[p.slot] || 0), 0, 12), dry: num(p.dry ?? (own(WARM, p.id) ? WARM[p.id][1] : 0), 0, 100) };
   },
   foes(p) {
     p = p && typeof p === 'object' ? p : {};
@@ -1804,7 +2024,7 @@ function showArea(a) {
   const d = doors(a.id);
   return `${esc(a.text)}\n${a.cans && setup.isOpen('cans') ? link('Collect cans (2 hours)', 'Street', () => setup.collectCans()) + '\n' : ''}`
     + (a.fountain && setup.isOpen('fountain') ? link('Drink from the fountain (free)', 'Street', () => setup.drinkFountain()) + '\n' : '')
-    + actionList(a, 'Street') + '\n' + mapLink() + (d ? '<h2>Go to</h2>\n' + d : '') + (['old1', 'tide1'].includes(a.id) ? danceDoor('busk', 'Street') : '') + trouble()
+    + (a.id === 'uni1' ? uniLinks() : '') + actionList(a, 'Street') + '\n' + mapLink() + (d ? '<h2>Go to</h2>\n' + d : '') + (['old1', 'tide1'].includes(a.id) ? danceDoor('busk', 'Street') : '') + trouble()
     + '<h2>Rest</h2>\n' + link('Wait 30 minutes', 'Street', () => setup.wait(0.5)) + '\n' + link('Wait 2 hours', 'Street', () => setup.wait(2)) + '\n' + link('Find somewhere to sleep rough', 'Sleep Rough', () => {});
 }
 /* Why a choice can't be picked right now, or ''. */
@@ -1822,7 +2042,7 @@ function canFire(e, dest) {
   const v = State.variables, log = v.evLog || {};
   if (!e.on || !e.text || !happensAt(e.place, dest)) return false;
   if (e.has && !carrying(e.has) && !wearing(e.has)) return false;
-  if (!isTime(e.when)) return false;
+  if (!isTime(e.when) || !holdsSky(e.sky) || !holds(e.cond)) return false;
   if (e.id in log && (!e.repeat || (v.minutes < log[e.id] + REST && !own(MOMENTS, e.place)))) return false;
   if (e.after && !(e.after in log)) return false;
   if (e.need.stat) { const x = statOf(e.need.stat); if (e.need.dir === 'above' ? x <= e.need.n : x >= e.need.n) return false; }
@@ -1911,13 +2131,14 @@ function showPlace(p) {
 /* Text for any place, built in or made by the player. */
 function passage(name) {
   const who = personAt(name); if (who) return showPerson(who);
-  const body = placeText(name);
-  if (['Start', 'Create', 'Kinks', 'Play', 'Meet', 'Close', 'After', 'Sight', 'Dare', 'Struggle', 'Map', 'Event', 'Story', 'Fight', 'Collapse', 'TestDone', 'Sleep Rough'].includes(name) || testing) return body;
+  if (onStreet(name)) wasOut = true; else if (own(SHOPS, name) || customPlace(name) || name === 'Sleep Rough') wasOut = false;
+  let body = placeText(name); if (onStreet(name) && !testing) body = body.replace('\n', () => '\n' + skyLine() + '\n');
+  if (['Start', 'Create', 'Kinks', 'Play', 'Meet', 'Close', 'After', 'Sight', 'Dare', 'Struggle', 'Exam', 'Map', 'Event', 'Story', 'Fight', 'Collapse', 'TestDone', 'Sleep Rough'].includes(name) || testing) return body;
   const lift = liftLink(name), here = hereList(name), text = lift ? body.replace(/(<button data-i="\d+">Back to the street)/, m => lift + m) : body;
   return here ? text.replace('\n', () => '\n' + here) : text;       // right under the description
 }
 function placeText(name) {
-  const p = customPlace(name); if (p) return showPlace(p);
+  const p = customPlace(name); if (p) return p.id === 'lib1' && isTime(p.when) ? showPlace(p).replace('\n', () => '\n' + studyLink(name)) : showPlace(p);
   const a = customArea(name); if (a) return showArea(a);
   const body = PASSAGES[name]();
   if (name === 'Market' && setup.isOpen('market')) {
@@ -2054,7 +2275,7 @@ const area = (p, label, hint) => `<label for="${p}">${label}</label><textarea id
 const line = (p, label, hint) => `<label for="${p}">${label}</label><input id="${p}" data-p="${p}" maxlength="${p === 'name' ? { places: 30, people: 40 }[tab] || 80 : 120}" autocomplete="off" placeholder="${esc(hint)}" value="${esc(get(p) || '')}">`;
 const pick = (p, label, o) => `<label for="${p}">${label}</label><select id="${p}" data-p="${p}">${opts(o, get(p))}</select>`;
 const PCT = { risk: 1, rob: 1, cans: 1, buys: 1 };
-const shown = (k, n) => PCT[k] ? (n || 0) + '%' : (k === 'hours' || k === 'n' || k === 'start' || ['age', 'wait', 'value', 'hp', 'str', 'skill', 'cash', 'guard'].includes(k) || !n) ? String(n || 0) : (n > 0 ? '+' : '') + n;
+const shown = (k, n) => PCT[k] ? (n || 0) + '%' : (k === 'hours' || k === 'n' || k === 'start' || ['age', 'wait', 'value', 'hp', 'str', 'skill', 'cash', 'guard', 'warm', 'dry'].includes(k) || !n) ? String(n || 0) : (n > 0 ? '+' : '') + n;
 const tick = (p, label) => `<label class="tick"><input type="checkbox" id="${p}" data-p="${p}"${get(p) ? ' checked' : ''}> ${label}</label>`;
 const names = (kind, none, skip) => ({ ...(none ? { '': none } : {}), ...Object.fromEntries(byName(kind).filter(x => x.id !== skip).map(x => [x.id, x.name])) });
 const step = (p, label) => { const k = p.split('.').pop(); return `<div class="step"><span>${label}</span><div><button type="button" data-s="${p}" data-d="-1" aria-label="${label} down">&minus;</button><output id="o-${p}">${shown(k, get(p))}</output><button type="button" data-s="${p}" data-d="1" aria-label="${label} up">+</button></div></div>`; };
@@ -2123,7 +2344,7 @@ const FORMS = {
     const sides = { above: 'above', below: 'below' };
     return `${line('name', 'Name (only you see this)', 'Night courier')}
     ${area('text', 'What the player reads', 'A man in a parked car rolls his window down.')}
-    ${pick('place', 'Where', where)}${pick('when', 'When', WHENS)}${pick('chance', 'How often', ch)}
+    ${pick('place', 'Where', where)}${pick('when', 'When', WHENS)}${pick('sky', 'In what weather', SKIES)}${pick('chance', 'How often', ch)}
     <label class="tick"><input type="checkbox" id="repeat" data-p="repeat"${draft.repeat ? ' checked' : ''}> It can happen more than once</label>
     <details${draft.after || draft.need.stat || draft.has || draft.bond.who ? ' open' : ''}><summary>Extra rules</summary>
       ${pick('after', 'Does it follow another event?', afters)}
@@ -2161,7 +2382,7 @@ const FORMS = {
     ${pick('perk', 'Carrying it helps with', PERKS)}
     ${tick('hot', 'It\'s stolen goods: only Rook buys it, and the police take it')}${tick('use', 'The player can use it up')}
     ${pick('slot', 'Can it be worn?', SLOTS)}
-    <div id="slotbox"${draft.slot ? '' : ' hidden'}>${step('looks', 'Attractiveness')}${step('allure', 'Allure')}${step('guard', 'Protection in fights')}${tick('short', 'Short: leaves the belly or legs bare')}${tick('locks', 'Genitals only: it locks, and has a key')}${tick('full', 'Upper only: covers the lower body too, like a dress')}${pick('cut', 'Whose clothes are these? (for crossdressing)', { '': 'Anybody\'s', f: 'Women\'s', m: 'Men\'s' })}<div class="two"><div>${pick('tint', 'Color', TINT_IDS)}</div><div>${pick('like', 'Drawn like', { '': 'Go by the name', ...Object.fromEntries(byName('items').filter(x => x.slot === draft.slot && x.slot && DRAWN[x.id]).map(x => [x.id, x.name])) })}</div></div><div id="dollprev"></div></div>
+    <div id="slotbox"${draft.slot ? '' : ' hidden'}>${step('looks', 'Attractiveness')}${step('allure', 'Allure')}${step('guard', 'Protection in fights')}${step('warm', 'Warmth')}${step('dry', 'Keeps the rain out (0 to 100)')}${tick('short', 'Short: leaves the belly or legs bare')}${tick('locks', 'Genitals only: it locks, and has a key')}${tick('full', 'Upper only: covers the lower body too, like a dress')}${pick('cut', 'Whose clothes are these? (for crossdressing)', { '': 'Anybody\'s', f: 'Women\'s', m: 'Men\'s' })}<div class="two"><div>${pick('tint', 'Color', TINT_IDS)}</div><div>${pick('like', 'Drawn like', { '': 'Go by the name', ...Object.fromEntries(byName('items').filter(x => x.slot === draft.slot && x.slot && DRAWN[x.id]).map(x => [x.id, x.name])) })}</div></div><div id="dollprev"></div></div>
     <div id="usebox"${draft.use ? '' : ' hidden'}><h2>What using it does</h2>${steps('fx')}</div>`,
   foes: () => { const after = { '': 'The usual' }; for (const e of byName('events')) after[e.id] = `Play "${e.name}"`; for (const e of byName('stories')) after[e.id] = `Start the story "${e.name}"`;
     return `${line('name', 'Name (starts a sentence, like "The mugger")', 'The mugger')}${area('text', 'What the player reads when it starts', 'He steps out from between two parked cars.')}
@@ -2259,7 +2480,7 @@ Rules:
 - fx.heat is police attention in that district (5 to 30 for a crime) and fx.rep is street name. Items with hot: true are stolen goods. Conditions record and norecord check whether the player has been arrested. An event with the place Jail happens behind bars.
 - More conditions: islocked, worker and dancer need no a, and holdskey takes a person's id. Clothing in the genitals slot with locks: true is a chastity device. fx.moment can be alone, together, client, onstage, stage, private, locked, unlocked, askkey, refused, play, madeover or dare. into, notinto, shares and played take a kink id (${Object.keys(KINKS).join(' ')}); crossed, madeup, madeover, exposed, dared, rough and owes need no a. Clothing can have cut: f or m, and tint: ${Object.keys(TINT_IDS).filter(Boolean).join(' ')}. Everyone in a scene is an adult who has agreed to it.
 - fx.phys changes physique. Exercise is 1 to 3, junk food is -1.
-- Clothing is an item with slot: ${Object.keys(SLOTS).filter(k => k).join(', ')}, plus looks and allure (-20 to 20) and guard (0 to 10). short: true leaves the belly or legs bare. full: true on an upper item covers the lower body too. Under layers only count when nothing covers them.
+- Clothing is an item with slot: ${Object.keys(SLOTS).filter(k => k).join(', ')}, plus looks and allure (-20 to 20) and guard (0 to 10), warm (0 to 12) and dry (0 to 100, how well it keeps rain out). An event can have sky: ${Object.keys(SKIES).filter(k => k).join(', ')}. short: true leaves the belly or legs bare. full: true on an upper item covers the lower body too. Under layers only count when nothing covers them.
 - fx.ink: { part, kind, text } puts writing or a tattoo on the player. part: ${Object.keys(PARTS).join(', ')}. kind: writing or tattoo. Writing washes off.
 - Conditions can also use wears or nowears (a is an item's id) and shows or noshows (a is a body part, for a tattoo or writing people can see).
 - foes are opponents for turn-by-turn fights. area: none, any, or a district's id. wants: money, hurt or spar. hp 30 to 90, str 5 to 14, skill 0 to 60. onWin, onLose and onFlee: empty, or the id of an event to play after. Give that event the place linked.
@@ -2312,8 +2533,8 @@ $('maker').addEventListener('click', ev => {
   const d = b.dataset;
   if (d.s) {
     const k = d.s.split('.').pop(), now = get(d.s) || 0, dir = +d.d;
-    const big = /(need|min)\.n$/.test(d.s), cond = /(^cond|show|if)\.n$/.test(d.s), size = k === 'hours' ? 0.5 : ['count', 'wait', 'age', 'str', 'guard', 'phys', 'looks', 'allure'].includes(k) ? 1 : (k === 'money' || k === 'value' || big) && Math.abs(now + dir) <= 10 ? 1 : 5;
-    const max = big || cond ? 1000 : k === 'wait' ? 60 : { value: 500, count: 20, cans: 200, hp: 200, str: 40, cash: 500, guard: 20, looks: 40, allure: 40 }[k] || FX[k]?.[1] || 100, min = k === 'hp' ? 10 : k === 'age' ? 18 : k === 'str' ? 1 : PCT[k] || big || ['value', 'hours', 'skill', 'cash', 'guard', 'wait'].includes(k) ? 0 : cond ? -100 : -max;
+    const big = /(need|min)\.n$/.test(d.s), cond = /(^cond|show|if)\.n$/.test(d.s), size = k === 'hours' ? 0.5 : ['count', 'wait', 'age', 'str', 'guard', 'phys', 'looks', 'allure', 'warm'].includes(k) ? 1 : (k === 'money' || k === 'value' || big) && Math.abs(now + dir) <= 10 ? 1 : 5;
+    const max = big || cond ? 1000 : k === 'wait' ? 60 : { value: 500, count: 20, cans: 200, hp: 200, str: 40, cash: 500, guard: 20, warm: 12, dry: 100, looks: 40, allure: 40 }[k] || FX[k]?.[1] || 100, min = k === 'hp' ? 10 : k === 'age' ? 18 : k === 'str' ? 1 : PCT[k] || big || ['value', 'hours', 'skill', 'cash', 'guard', 'wait', 'warm', 'dry'].includes(k) ? 0 : cond ? -100 : -max;
     const x = Math.max(min, Math.min(max, now + dir * size)); put(d.s, x); $('o-' + d.s).textContent = shown(k, x);
     if (k === 'risk') for (const id of ['bad-', 'alt-']) { const box = $(id + d.s.slice(0, -5)); if (box) box.hidden = !x; }
   } else if (tab === 'stories' && storyClick(d)) return;
@@ -2350,7 +2571,7 @@ const limit = (x, a = 0, b = 100) => Math.max(a, Math.min(b, x));
 const phys = () => State.variables.phys ?? 30, hurt = () => State.variables.hurt || 0;
 const skill = k => State.variables.skills?.[k] || 0;
 /* Attractiveness is how good you look. Allure is how much you stand out. Both are worked out fresh each time. */
-const looks = () => { const v = State.variables; return Math.round(limit(14 + v.hygiene * .28 + v.energy * .1 + v.hunger * .06 + phys() * .16 - hurt() * .15 + outfit('looks') + skinScore('looks') + (quality('face') ? 8 : 0))); };
+const looks = () => { const v = State.variables; return Math.round(limit(14 + v.hygiene * .28 + v.energy * .1 + v.hunger * .06 + phys() * .16 - hurt() * .15 + outfit('looks') + skinScore('looks') + (quality('face') ? 8 : 0) - (wet() >= 60 ? 6 : 0))); };
 const allure = () => { const h = setup.hourOfDay(); return Math.round(limit(4 + looks() * .35 + (h >= 18 || h < 5 ? 10 : 0) + outfit('allure') + skinScore('allure') + (quality('loud') ? 10 : 0))); };
 function statOf(k) {
   if (k === 'day') return setup.day();
@@ -2370,7 +2591,7 @@ let learn = (k, n) => {
   v.skills = { ...v.skills, [k]: now };
   if (Math.floor(now / 10) > Math.floor(was / 10)) setup.say(`${SKILLS[k]} is now ${Math.floor(now / 10) * 10}.`);
 };
-const helped = c => c.risk ? limit(c.risk * (c.trait ? 1 - .6 * statOf(c.trait) / 100 : 1) * strain(), 0, c.risk >= 100 ? 100 : 95) : 0;
+const helped = c => c.risk ? limit(c.risk * (c.trait === 'stealth' && skyHides() ? .85 : 1) * (c.trait ? 1 - .6 * statOf(c.trait) / 100 : 1) * strain(), 0, c.risk >= 100 ? 100 : 95) : 0;
 const tips = (c, cash) => cash > 0 && (c.trait === 'looks' || c.trait === 'allure') ? Math.round(cash * (1 + statOf(c.trait) / 200)) : cash;
 
 /* ---------- how living changes your body ---------- */
@@ -2395,7 +2616,7 @@ const tips = (c, cash) => cash > 0 && (c.trait === 'looks' || c.trait === 'allur
 }
 
 /* ---------- clothes ---------- */
-const clothesNote = x => [['looks', 'attractiveness'], ['allure', 'allure'], ['guard', 'protection']].filter(([k]) => x[k]).map(([k, w]) => `${x[k] > 0 ? '+' : ''}${x[k]} ${w}`).join(', ');
+const clothesNote = x => [['looks', 'attractiveness'], ['allure', 'allure'], ['guard', 'protection'], ['warm', 'warmth'], ['dry', 'rainproof']].filter(([k]) => x[k]).map(([k, w]) => `${x[k] > 0 ? '+' : ''}${x[k]} ${w}`).join(', ');
 function drawYou() {
   $('you').hidden = !!testing && place !== 'Fight';
   $('ycount').textContent = `You: attractiveness ${looks()}, allure ${allure()}, physique ${Math.round(phys())}${hurt() >= 1 ? `, hurt ${Math.round(hurt())}` : ''}`;
@@ -2406,7 +2627,7 @@ function drawYou() {
   <button data-desire>Arousal: ${State.variables.noDesire ? 'off' : 'on'}</button>
   <button data-kinks>What you're into: ${kinksOn().length || 'nothing set'}</button><button data-rough>The rough side of the city: ${roughOn() ? 'on' : 'off'}</button><button data-boldok>Going out undressed: ${State.variables.boldOK ? 'on' : 'off'}</button><button data-trade>Sex work: ${tradeOn() ? 'on' : 'off'}</button><button data-lockon>Chastity: ${lockOn() ? 'on' : 'off'}</button>
   <h2>Skills</h2><div class="bars">${Object.keys(SKILLS).map(k => bar(SKILLS[k], skill(k))).join('')}</div>
-  <h2>Wearing</h2>${Object.keys(SLOTS).filter(k => k && worn(k)).map(k => { const x = worn(k); return `<div class="ev"><strong>${SLOTS[k]}: ${esc(x.name)}</strong><span class="soft">${[tearWord(tearOf(x.id)), clothesNote(x), slotShows(k) ? '' : 'covered'].filter(Boolean).join(', ')}</span>${canTakeOff(k) && place !== 'Fight' && place !== 'Collapse' && !testing ? `<button data-off="${k}">Take it off</button>` : ''}</div>`; }).join('')}<p class="soft">Nothing on: ${Object.keys(SLOTS).filter(k => k && !worn(k)).map(k => SLOTS[k].toLowerCase()).join(', ') || 'you\'re wearing something everywhere'}.</p>
+  <h2>Wearing</h2><p class="soft">Warmth ${warmth()}${god() ? '' : `, comfortable down to about ${Math.round(SKY.comfort - SKY.ease - SKY.perWarm * warmth())}°F when it's dry`}.</p>${Object.keys(SLOTS).filter(k => k && worn(k)).map(k => { const x = worn(k); return `<div class="ev"><strong>${SLOTS[k]}: ${esc(x.name)}</strong><span class="soft">${[tearWord(tearOf(x.id)), clothesNote(x), slotShows(k) ? '' : 'covered'].filter(Boolean).join(', ')}</span>${canTakeOff(k) && place !== 'Fight' && place !== 'Collapse' && !testing ? `<button data-off="${k}">Take it off</button>` : ''}</div>`; }).join('')}<p class="soft">Nothing on: ${Object.keys(SLOTS).filter(k => k && !worn(k)).map(k => SLOTS[k].toLowerCase()).join(', ') || 'you\'re wearing something everywhere'}.</p>
   ${lockNote()}${drawSkin()}`;
 }
 
@@ -2639,6 +2860,11 @@ function holds(c) {
     case 'notinto': return !kinkLevel(c.a);
     case 'shares': return kinkLevel(c.a) > 0 && !!all.people[v.withWho]?.kinks[c.a];
     case 'played': return v.lastPlay?.kink === c.a;
+    case 'student': return student() && uniDay() + 1 >= (c.n || 0);
+    case 'halls': return inHalls();
+    case 'nohalls': return !inHalls();
+    case 'degree': return !!v.marks?.['has a degree'];
+    case 'sky': return holdsSky(own(SKIES, c.a) ? c.a : '');
     case 'rough': return roughOn() && setup.day() >= (c.n || 0) && !(c.a === 'crane' && crimeBossGone());
     case 'owes': return roughOn() && !!v.loan && !crimeBossGone() && lateDays() >= (c.n || 0);
     case 'exposed': return exposure() > 0;
@@ -2757,10 +2983,10 @@ const sceneOpts = none => ({ ...(none === undefined ? {} : { '': none }), ...Obj
 function condRow(p, title) {
   const c = get(p) || blankCond(); if (!get(p)) put(p, c);
   const seen = {}; for (const s of [draft, ...byName('stories').filter(s => s.id !== draft.id)]) for (const x of s.scenes) seen[`${s.id}:${x.id}`] = (s === draft ? '' : s.name + ': ') + sceneName(s, x);
-  const from = { mark: allMarks(), nomark: allMarks(), seen, noseen: seen, stat: NEEDS, bond: names('people'), item: names('items'), noitem: names('items'), wears: names('items'), nowears: names('items'), shows: PARTS, noshows: PARTS, dating: names('people'), nodating: names('people'), holdskey: names('people'), withwho: names('people'), from: FROM, trait: TRAITLIST, body: BODIES, pro: PRONOUNS, ...Object.fromEntries(['into', 'notinto', 'shares', 'played'].map(k => [k, Object.fromEntries(Object.keys(KINKS).map(x => [x, KINKS[x][0]]))])) }[c.k];
+  const from = { mark: allMarks(), nomark: allMarks(), seen, noseen: seen, stat: NEEDS, bond: names('people'), item: names('items'), noitem: names('items'), wears: names('items'), nowears: names('items'), shows: PARTS, noshows: PARTS, dating: names('people'), nodating: names('people'), holdskey: names('people'), withwho: names('people'), from: FROM, trait: TRAITLIST, body: BODIES, pro: PRONOUNS, sky: SKIES, ...Object.fromEntries(['into', 'notinto', 'shares', 'played'].map(k => [k, Object.fromEntries(Object.keys(KINKS).map(x => [x, KINKS[x][0]]))])) }[c.k];
   let o = pick(p + '.k', title, COND);
   if (from) { const list = { '': 'Pick one', ...from }; delete list['No rule']; if (c.a && !(c.a in list)) list[c.a] = c.a; list[''] = 'Pick one'; o += pick(p + '.a', 'Which one?', list); }
-  if (c.k === 'stat' || c.k === 'bond') o += `<div class="two"><div>${pick(p + '.dir', 'is', { above: 'at least', below: 'below' })}</div>${step(p + '.n', 'This number')}</div>`;
+  if (c.k === 'student') o += step(p + '.n', 'Days'); if (c.k === 'stat' || c.k === 'bond') o += `<div class="two"><div>${pick(p + '.dir', 'is', { above: 'at least', below: 'below' })}</div>${step(p + '.n', 'This number')}</div>`;
   if ((c.k === 'mark' || c.k === 'nomark') && !Object.keys(allMarks()).length) o += '<p class="soft">Nothing to remember yet. Fill in "Remember this" on a choice first.</p>';
   return o;
 }
@@ -2876,7 +3102,7 @@ function lifeTick(hours, asleep) {
     while (v.minutes >= h.dueAt) {
       h.dueAt += LIFE.week; h.owed += h.rent; h.jobs = 0;
       if (!h.lateSince) { h.lateSince = h.dueAt - LIFE.week; h.fee = false; h.talked = false; }
-      setup.say(`Rent is due: ${cashText(h.owed)}. Pay at the building office in Eastflats.`);
+      setup.say(`${h.dorm ? 'Your fees are' : 'Rent is'} due: ${cashText(h.owed)}. Pay at ${h.dorm ? 'the bursar\'s office on University Hill' : 'the building office in Eastflats'}.`);
       if (h.dueAt - h.since > 365 * 1440) { h.since += 365 * 1440; h.rent += LIFE.raise; setup.say(`A polite note under the door says rent goes up $${LIFE.raise} from next week.`); }
     }
     if (h.owed && !h.fee && v.minutes > h.lateSince + LIFE.grace + (h.talked ? 4 * 1440 : 0)) { h.owed += LIFE.fee; h.fee = true; setup.say(`A $${LIFE.fee} late fee goes on your rent.`); }
@@ -2921,7 +3147,7 @@ PASSAGES.Landlord = () => {
   if (!setup.isOpen('office')) return 'The shutter is down. Office hours are 8 AM to 8 PM.' + back();
   let o = 'Mr. Varga sits behind a desk covered in other people\'s keys. A small television is on with the sound off.\n';
   if (!h) {
-    LIFE.rooms.forEach((r, i) => { const cost = r.rent * 2; o += `${esc(r.name[0].toUpperCase() + r.name.slice(1))}: ${cashText(r.rent)} a week. ${esc(r.text)}\n` + (v.money >= cost ? go(`Rent ${r.name} (${cashText(cost)}: first week and deposit)`, () => {
+    LIFE.rooms.slice(0, 2).forEach((r, i) => { const cost = r.rent * 2; o += `${esc(r.name[0].toUpperCase() + r.name.slice(1))}: ${cashText(r.rent)} a week. ${esc(r.text)}\n` + (v.money >= cost ? go(`Rent ${r.name} (${cashText(cost)}: first week and deposit)`, () => {
       setup.earn(-cost); v.home = { tier: i, rent: r.rent, dueAt: v.minutes + LIFE.week, owed: 0, lateSince: 0, fee: false, talked: false, locked: false, stash: {}, cash: 0, up: {}, since: v.minutes };
       varga(3); addStress(-15); setup.say('He slides a key across the desk. "Don\'t lose it. The last one lost it." It\'s the first door you\'ve been able to lock since you got here.'); }) : `You need ${cashText(cost)} to move in.\n`); });
     return o + back();
@@ -2957,7 +3183,7 @@ const canAlone = () => !State.variables.noDesire;
 PASSAGES.Room = () => {
   const v = State.variables, h = v.home; if (!h || h.locked) return 'The lock has been changed.' + back();
   const go = (l, f, d = 'Room') => link(l, d, f) + '\n', room = LIFE.rooms[h.tier];
-  let o = esc(room.text) + '\n' + (h.owed ? `There's a note under the door. You owe ${cashText(h.owed)}.\n` : `Rent is due ${days(h.dueAt - v.minutes)}.\n`);
+  let o = esc(room.text) + '\n' + (h.owed ? `There's a note under the door. You owe ${cashText(h.owed)}.\n` : `${h.dorm ? 'Your fees are' : 'Rent is'} due ${days(h.dueAt - v.minutes)}.\n`);
   const rest = h.up.bed ? 15 : 13;
   for (const n of [4, 8]) o += go(`Sleep ${n} hours`, () => { if (!setup.pass(n, true)) return; setup.add('energy', rest * n); addStress(-n * (h.up.bed ? 2.4 : 1.8)); setup.say(random(0, 1) ? 'Nobody wakes you.' : 'You sleep with your shoes off.'); });
   o += go(h.tier ? 'Take a hot shower' : 'Wash at the sink', () => { if (!setup.pass(.5)) return; setup.add('hygiene', h.tier ? 80 : 40); addDesire(h.tier ? -8 : 0); addStress(h.tier ? -6 : -1); });
@@ -2998,7 +3224,7 @@ PASSAGES.Lender = () => {
 };
 const EXTRA_DOORS = { flats1: () => [['Landlord', 'Building office'], ...(State.variables.home && !State.variables.home.locked ? [['Room', 'Your room']] : [])], old1: () => [['Clinic', 'Walk-in clinic']], lantern1: () => [['Club', 'Marigold House'], ['Lender', 'Crane\'s table'], ['Parlor', 'Tattoo parlor']] };
 const extraDoors = id => (EXTRA_DOORS[id]?.() || []).map(([p, n]) => link(n, p, () => { if (p === 'Club') cameIn(); setup.walk(); }) + '\n').join('');
-function lifeLine() { const v = State.variables, h = v.home; return [h && (h.locked ? 'Locked out' : h.owed ? `Rent owed ${cashText(h.owed)}` : `Rent due ${days(h.dueAt - v.minutes)}`), v.loan && `You owe Crane ${cashText(v.loan.owed)}`, crimeLine(), nightLine()]; }
+function lifeLine() { const v = State.variables, h = v.home; return [h && (h.locked ? 'Locked out' : h.owed ? `${h.dorm ? 'Fees' : 'Rent'} owed ${cashText(h.owed)}` : `${h.dorm ? 'Fees' : 'Rent'} due ${days(h.dueAt - v.minutes)}`), uniLine(), v.loan && `You owe Crane ${cashText(v.loan.owed)}`, crimeLine(), nightLine()]; }
 
 
 /* =====================================================================
@@ -3137,6 +3363,7 @@ const TINTS = { black: '#23212a', white: '#c9c3ba', grey: '#6f6d75', brown: '#5f
 const DRAWN = {
   beanie1: { k: 'beanie', c: '#4b5a55' }, cap1: { k: 'cap', c: '#5d5347' }, wig1: { k: 'wig', c: '#6d3f35' }, tophat1: { k: 'tophat', c: '#1f1c26' },
   shades1: { k: 'shades', c: '#15131a' }, specs1: { k: 'specs', c: '#a79a85' },
+  scarf2: { k: 'beanie', c: '#7c5a2e' }, rain1: { k: 'coat', c: '#8f7a3c', to: 292 }, parka1: { k: 'coat', c: '#4a5a52', to: 250 }, jumper1: { k: 'top', c: '#8b8069', sleeve: 208, neck: 'crew' }, linen1: { k: 'shirt', c: '#b9ae98', sleeve: 150 }, thermal1: { k: 'vest', c: '#a39a8e' }, long1: { k: 'socks', c: '#5a5560', from: 214 }, rubber1: { k: 'boots', c: '#4c5d3f' }, brim1: { k: 'cap', c: '#b09a68' },
   jack1: { k: 'jacket', c: '#46506a', to: 200 }, hood1: { k: 'hoodie', c: '#2b2f3a', to: 206 }, wool1: { k: 'coat', c: '#5b4c40', to: 300 }, leath1: { k: 'jacket', c: '#2a2026', to: 188, collar: 1, shine: 1 }, suit1: { k: 'suit', c: '#30364a', to: 212 }, boa1: { k: 'boa', c: '#7d4458' },
   tee1: { k: 'top', c: '#6c6a70', sleeve: 128, neck: 'crew' }, shirt1: { k: 'shirt', c: '#a9adb5', sleeve: 206 }, black1: { k: 'top', c: '#1f1c26', sleeve: 200, neck: 'scoop', fit: 1 }, crop1: { k: 'top', c: '#8a5560', sleeve: 116, neck: 'scoop', to: 146, fit: 1 }, dress1: { k: 'dress', c: '#35564a', neck: 'strap', to: 292, flare: 9 }, blouse1: { k: 'blouse', c: '#b8a9a4', sleeve: 204 }, waist1: { k: 'waistcoat', c: '#b9b4ac', c2: '#3a3630', sleeve: 168 },
   jeans1: { k: 'trousers', c: '#3a4560', to: 384, ease: 3 }, cargo1: { k: 'trousers', c: '#4d5140', to: 380, ease: 5, pockets: 1 }, tight1: { k: 'trousers', c: '#201f27', to: 380, ease: .8 }, skirt1: { k: 'skirt', c: '#5a3a4a', to: 256, flare: 7 }, shorts1: { k: 'trousers', c: '#74684f', to: 278, ease: 5 }, pleat1: { k: 'skirt', c: '#3b3f55', to: 286, flare: 20, pleats: 1 }, slacks1: { k: 'trousers', c: '#33323d', to: 386, ease: 3.5, crease: 1 },
@@ -3404,7 +3631,7 @@ $('story').addEventListener('input', e => {
    ===================================================================== */
 const weekday = () => (setup.day() - 1) % 7, DAYNAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const isDay = d => d === 'all' || (d === 'end') === (weekday() > 4);
-const whereIs = p => p.week.find(w => isTime(w.when) && isDay(w.days))?.place || '';
+const whereIs = p => p.week.find(w => isTime(w.when) && isDay(w.days) && (w.place !== 'Room' || inHalls()))?.place || '';
 const personAt = name => String(name).startsWith('with:') ? all.people[name.slice(5)] : null;
 const npc = id => State.variables.npc?.[id] || {}, setNpc = (id, o) => { State.variables.npc = { ...State.variables.npc, [id]: { ...npc(id), ...o } }; };
 const like = (id, n) => { State.variables.likes = { ...State.variables.likes, [id]: Math.max(-100, Math.min(100, liking(id) + (n > 0 ? warm(n) : n))) }; };
@@ -3448,7 +3675,7 @@ function showPerson(p) {
 function goHome(p, q) {
   const v = State.variables, [, they] = called(p), They = they[0].toUpperCase() + they.slice(1);
   v.withWho = p.id; if (!setup.pass(8, true)) return; setup.add('energy', 90); v.hygiene = Math.max(v.hygiene, 80); like(p.id, 2 + q * .08); addStress(-12 - q * .15); const free = holder()?.id === p.id || (lockItem() && v.lock.key === 'me'), kept = free && holder(); if (free) v.freed = 1; addDesire(-60 - q * .5); delete v.freed; setNpc(p.id, { seen: v.minutes });
-  setup.say(`${v.home && !v.home.locked ? 'The rain keeps on at your window' : `${They} ${p.pro === 'they' ? 'have' : 'has'} a narrow bed`}, and the rest belongs to the two of you. In the morning there's a second cup already poured.`); if (kept) setup.say(`The key comes off its chain for the night, and goes back on it in the morning.`); v.pendMoment = kept ? 'unlocked' : 'together'; v.talkBack = v.home && !v.home.locked ? 'Room' : 'Street'; if (v.talkBack === 'Room') v.area = 'flats1';
+  setup.say(`${v.home && !v.home.locked ? 'The city goes on at your window without you' : `${They} ${p.pro === 'they' ? 'have' : 'has'} a narrow bed`}, and the rest belongs to the two of you. In the morning there's a second cup already poured.`); if (kept) setup.say(`The key comes off its chain for the night, and goes back on it in the morning.`); v.pendMoment = kept ? 'unlocked' : 'together'; v.talkBack = v.home && !v.home.locked ? 'Room' : 'Street'; if (v.talkBack === 'Room') v.area = 'flats1';
 }
 /* People who are dating notice being forgotten, and some notice being one of several. */
 function heartTick() {
@@ -4562,6 +4789,251 @@ PASSAGES.Struggle = () => {
 };
 const startStruggle = id => { const v = State.variables; v.str = { who: id, ok: { chase: true, hold: true, talk: true }, fight: 85, fun: 10, n: 0 }; place = 'Struggle'; };
 
+/* =====================================================================
+   WEATHER, WARMTH AND WEAR
+   The sky is worked out from the clock and v.skySeed, so nothing about it is stored, and looking at the forecast can't change it.
+   v.wet = 0 to 100   v.chill = -100 freezing to 100 overheating   v.skyShift = days the calendar has been moved (dev mode)   v.skyForce = { k, until } (dev mode)
+   ===================================================================== */
+const SKY = { season: 28, warmest: 80, coldest: 30, swing: 8, drift: 9,            // four seasons of 28 days, degrees Fahrenheit
+  comfort: 75, ease: 12, perWarm: 2.2, coldRate: 3.2, hotRate: 2.2, soak: { drizzle: 16, rain: 45, storm: 85, snow: 12 }, grate: 20, freeze: 30, collapse: 92 };
+const SEASONS = ['autumn', 'winter', 'spring', 'summer'];
+const roll = (a, b) => { let x = Math.imul((a | 0) ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul((b | 0) + 0x7f4a7c15, 0xc2b2ae35); x ^= x >>> 15; x = Math.imul(x, 0x2c1b3c6d); x ^= x >>> 12; x = Math.imul(x, 0x297a2d39); return ((x ^ x >>> 15) >>> 0) / 4294967296; };
+/* A smooth line through one random point every `gap` hours. */
+const wave = (h, gap, salt) => { const s = (State.variables.skySeed || 7) + salt, i = Math.floor(h / gap), t = h / gap - i, e = t * t * (3 - 2 * t); return roll(s, i) * (1 - e) + roll(s, i + 1) * e; };
+const skyHour = m => m / 60 + (State.variables.skyShift || 0) * 24;
+const seasonAt = m => SEASONS[Math.floor(skyHour(m) / 24 / SKY.season) % 4];
+function skyAt(m = State.variables.minutes) {
+  const h = skyHour(m), day = h / 24, hour = h % 24, season = seasonAt(m), f = State.variables.skyForce, forced = f && m < f.until ? f.k : '';
+  const x = wave(h, 9, 11) * .55 + wave(h, 31, 23) * .45 + { autumn: .05, winter: .03, spring: .04, summer: -.06 }[season];
+  let k = x < .42 ? 'clear' : x < .53 ? 'cloud' : x < .62 ? 'grey' : x < .69 ? 'drizzle' : x < .79 ? 'rain' : 'storm';
+  const mid = (SKY.warmest + SKY.coldest) / 2; let t = mid - (SKY.warmest - SKY.coldest) / 2 * Math.cos(2 * Math.PI * (day - SKY.season * 1.5) / (SKY.season * 4)) + (wave(h, 70, 37) - .5) * 2 * SKY.drift + SKY.swing * Math.cos(2 * Math.PI * (hour - 15) / 24) - (x >= .62 ? 4 : 0);
+  if (forced) { k = { snow: 'rain', cold: 'clear', hot: 'clear', fog: 'grey' }[forced] || forced; if (forced === 'snow') t = Math.min(t, 27); if (forced === 'cold') t = 12; if (forced === 'hot') t = 95; if (['rain', 'storm', 'drizzle', 'fog'].includes(forced)) t = Math.max(t, 42); }
+  const falls = ['drizzle', 'rain', 'storm'].includes(k), snow = falls && t <= 33;
+  const fog = forced === 'fog' || (!forced && !falls && hour >= 4 && hour < 10 && season !== 'summer' && roll((State.variables.skySeed || 7) + 51, Math.floor(day)) < .22);
+  return { k: snow ? 'snow' : fog ? 'fog' : k, hard: k === 'storm', t: Math.round(t), season, hour };
+}
+/* How much snow is lying: what fell over the last two days, less what melted. */
+let snowMemo = [];
+function lying() {
+  const v = State.variables, key = [v.skySeed, v.skyShift, Math.floor(v.minutes / 60), v.skyForce?.k, v.skyForce?.until].join(); if (snowMemo[0] === key) return snowMemo[1];
+  let n = 0; for (let m = Math.max(0, v.minutes - 2880); m <= v.minutes; m += 120) { const s = skyAt(m); n = limit(n + (s.k === 'snow' ? (s.hard ? 16 : 9) : s.t > 35 ? -(s.t - 34) : 0)); }
+  snowMemo = [key, n]; return n;
+}
+const wet = () => State.variables.wet || 0, chill = () => State.variables.chill || 0;
+const warmth = () => Object.keys(SLOTS).reduce((n, s) => n + (s && worn(s) ? worn(s).warm : 0), 0);
+const keepsDry = () => { const s = skyAt(), coat = (worn('outer')?.dry || 0) / 100, u = perk('dry') ? (s.hard ? .4 : .75) : 0; return 1 - (1 - coat) * (1 - u) * (1 - (worn('hat')?.dry || 0) / 100); };
+const holdsSky = k => { const s = skyAt(); switch (k) { case '': return true; case 'clear': return s.k === 'clear' || s.k === 'cloud'; case 'grey': return s.k === 'grey'; case 'rain': return ['drizzle', 'rain', 'storm'].includes(s.k); case 'storm': return s.k === 'storm'; case 'fog': case 'snow': return s.k === k; case 'white': return lying() >= 20; case 'cold': return s.t <= SKY.freeze; case 'hot': return s.t >= 84; case 'soaked': return wet() >= 60; } return s.season === k; };
+/* Is the player out in it? Events, fights and stories happen wherever they started. */
+let wasOut = false, sheltered = 0;
+const outNow = () => { if (sheltered) return false; if (onStreet(place) || place === 'Sleep Rough' || place === 'Map') return true; return ['Event', 'Story', 'Fight', 'Meet', 'Crime', 'After', 'Sight', 'Dare'].includes(place) && wasOut; };
+const inside = f => { sheltered++; try { return f(); } finally { sheltered--; } };
+const aim = (t, extra = 0) => { const eff = t + extra + SKY.perWarm * warmth() * (1 - wet() * .006) - wet() * .1, d = eff - SKY.comfort; return d < -SKY.ease ? limit((d + SKY.ease) * SKY.coldRate, -100, 0) : d > SKY.ease && t > 70 ? limit((d - SKY.ease) * SKY.hotRate) : 0; };
+function skyTick(hours, asleep) {
+  const v = State.variables; if (v.skySeed === undefined) v.skySeed = random(1, 1e6); if (god() || testing) { v.wet = 0; v.chill = 0; return; }
+  const from = v.minutes - Math.round(hours * 60), isOut = outNow(), doorway = asleep && place === 'Sleep Rough'; let left = hours, coldest = 0;
+  while (left > .001) {
+    const h = Math.min(left, 1), s = skyAt(from + (hours - left) * 60); left -= h;
+    const fall = SKY.soak[s.k === 'snow' && s.hard ? 'drizzle' : s.k] || 0, warmAir = isOut ? Math.max(0, s.t - 40) / 4 : 40;
+    v.wet = limit(wet() + (isOut && fall ? fall * h * (1 - keepsDry()) * (doorway ? .3 : 1) : -(6 + warmAir) * h));
+    let goal = isOut ? aim(s.t, doorway && areaNow() === 'home' && s.t < 50 ? SKY.grate : 0) : 0; if (doorway) goal = Math.min(goal, 45);      // asleep in the heat, you kick things off
+     v.chill = chill() + (goal - chill()) * (1 - Math.exp(-h * (isOut ? .5 : 1.4))); coldest = Math.min(coldest, chill());
+    const k = Math.max(0, Math.abs(chill()) - 30) / 70; if (!k) continue;
+    addStress(k * 2 * h); if (!asleep) setup.add('energy', -k * 2.4 * h); if (chill() > 0) { setup.add('thirst', -k * 4 * h); setup.add('hygiene', -k * 2 * h); }
+    if (isOut && Math.abs(chill()) >= SKY.collapse && !v.collapsed) { v.collapsed = chill() < 0 ? 'the cold' : 'the heat'; break; }
+  }
+  if (coldest < -55 && v.minutes > (v.sickUntil || 0) && random(1, 100) <= hours * (wet() > 40 ? 7 : 3)) { v.sickUntil = v.minutes + 1440; setup.say('You can\'t stop sneezing. You\'ve caught a cold.'); }
+  if (isOut && !asleep) wearDown(hours * (wet() > 40 ? .3 : .15));
+}
+/* Being out in all weathers slowly scuffs what you've got on. It never gets worse than scuffed without a fight. */
+function wearDown(chance) { if (Math.random() >= chance) return; const on = ['shoes', 'shoes', 'lower', 'outer', 'upper'].filter(s => worn(s) && (s !== 'upper' || !worn('outer'))); if (!on.length) return; const x = worn(on[random(0, on.length - 1)]), was = tearOf(x.id); if (was >= 40) return; setTear(x.id, was + 2); if (was < 15 && was + 2 >= 15) setup.say(`Your ${x.name.toLowerCase()} could do with some mending.`); }
+
+/* ---------- saying it ---------- */
+const SKY_NAME = { clear: 'Clear', cloud: 'Some cloud', grey: 'Overcast', drizzle: 'Drizzle', rain: 'Rain', storm: 'Storm', snow: 'Snow', fog: 'Fog' };
+const SKY_TEXT = {
+  clear: { day: ['The sky\'s so blue that people keep looking at it.', 'Hard, bright light. Every window\'s got a sun in it.', 'Not a cloud. Somebody\'s hung their bedding out over the street.'], night: ['It\'s a clear night, and there are actual stars, if you stand between the lamps.', 'The moon\'s up over the rooftops, minding its business.'] },
+  cloud: { day: ['The sun comes and goes, like somebody thinking about it.', 'Big slow clouds, all going the same way.'], night: ['The moon keeps ducking behind things.', 'There\'s a bit of cloud, lit up orange from underneath.'] },
+  grey: { day: ['The sky\'s the color of an old saucepan.', 'It hasn\'t rained yet. Everyone\'s carrying themselves as if it had.'], night: ['No stars tonight. The cloud\'s right down on the roofs.'] },
+  drizzle: { day: ['It isn\'t raining, exactly. You\'re just getting wet.', 'A fine rain, the kind that gets into sleeves.'], night: ['Every lamp has a halo of fine rain.'] },
+  rain: { day: ['It\'s raining, steadily, like it\'s being paid by the hour.', 'Rain runs down the gutters with leaves and bus tickets in it.'], night: ['The street\'s all wet light. The rain hasn\'t let up.', 'It\'s raining, and the whole city sounds like frying.'] },
+  storm: { day: ['The rain\'s coming in sideways. The pigeons are walking.', 'Water\'s jumping up off the road. Thunder, somewhere over the docks.'], night: ['The storm\'s got the street to itself, and it\'s throwing the bins about.'] },
+  snow: { day: ['It\'s snowing. Everything\'s gone quiet, and a bit closer together.', 'Snow, in big soft pieces, taking its time.'], night: ['Snow\'s coming down through the lamplight, and there\'s nobody else\'s footprints but yours.'] },
+  fog: { day: ['Fog. The far side of the street is just a rumor.', 'The fog\'s so thick that you can hear people before they happen.'], night: ['Fog, and a foghorn, and your own footsteps.'] }
+};
+const hourIsDay = h => h >= 6 && h < 19;
+function skyLine() {
+  const s = skyAt(), L = SKY_TEXT[s.k][hourIsDay(s.hour) ? 'day' : 'night'], bits = [L[Math.floor(State.variables.minutes / 240) % L.length]];
+  if (s.k !== 'snow' && lying() >= 20) bits.push('There\'s snow on the ground, going grey at the edges.');
+  if (s.t <= 20) bits.push('It\'s so cold that it hurts to breathe in.'); else if (s.t <= SKY.freeze) bits.push('It\'s freezing.'); else if (s.t >= 90) bits.push('The heat comes up off the pavement like a hand.'); else if (s.t >= 84) bits.push('It\'s hot.');
+  const me = feelLine(); if (me) bits.push(me); return bits.join(' ');
+}
+function feelLine() {
+  if (god()) return ''; const c = chill(), w = wet(), g = outNow() ? aim(skyAt().t) : 0;
+  if (c <= -70) return 'You can\'t feel your hands. You need to get indoors, now.'; if (c >= 70) return 'Your head\'s swimming. You need shade and water, now.';
+  if (w >= 60) return c < -30 ? 'You\'re soaked through, and shivering.' : 'You\'re soaked through.'; if (c <= -30) return 'You\'re shivering.'; if (c >= 30) return 'You\'re far too hot.';
+  return g <= -45 ? 'You aren\'t dressed for this. It won\'t take long to feel it.' : g >= 45 ? 'You\'re wearing too much for this.' : w >= 25 ? 'You\'re damp.' : '';
+}
+const skyShort = () => { const s = skyAt(); return `${s.season[0].toUpperCase() + s.season.slice(1)} · ${SKY_NAME[s.k]}, ${s.t}°F${wet() >= 60 ? ' · Soaked' : wet() >= 25 ? ' · Damp' : ''}${chill() <= -30 ? ' · Cold' : chill() >= 30 ? ' · Hot' : ''}`; };
+/* Tomorrow, honestly: it reads the same sky you'll be standing under. */
+function forecast() {
+  const v = State.variables, start = (Math.floor(v.minutes / 1440) + 1) * 1440, all8 = [8, 11, 14, 17, 20].map(h => skyAt(start + h * 60)), order = ['clear', 'cloud', 'grey', 'fog', 'drizzle', 'rain', 'snow', 'storm'], worst = all8.map(s => s.k).sort((a, b) => order.indexOf(b) - order.indexOf(a))[0], ts = all8.map(s => s.t), cold = skyAt(start + 28 * 60).t;
+  return `Tomorrow: ${{ clear: 'clear all day', cloud: 'fair, with some cloud', grey: 'overcast', fog: 'fog early on', drizzle: 'drizzle at times', rain: 'rain', snow: 'snow', storm: 'storms' }[worst]}, up to ${Math.max(...ts)}°F, and down to ${cold}°F overnight.`;
+}
+
+/* ---------- where it touches the rest of the game ---------- */
+{
+  const init = PASSAGES.StoryInit, pass = setup.pass, recover = setup.recover, here = setup.here, rough = PASSAGES['Sleep Rough'], market = PASSAGES.Market, wash = PASSAGES.Laundromat, room = PASSAGES.Room, sleepOut = setup.sleepStreet;
+  PASSAGES.StoryInit = () => { const o = init(); State.variables.skySeed = random(1, 1e6); return o; };
+  setup.pass = (h, asleep) => { const was = State.variables.collapsed, ok = pass(h, asleep); skyTick(h, asleep); return ok && (State.variables.collapsed || '') === (was || ''); };
+  setup.recover = () => { recover(); State.variables.wet = 0; State.variables.chill = 0; };
+  setup.here = () => { const o = here(), s = skyAt(); return { ...o, cans: o.cans * (s.k === 'storm' ? .7 : s.k === 'rain' || s.k === 'snow' ? .85 : 1), rob: o.rob * (s.k === 'storm' || s.t <= 20 ? .5 : 1) }; };
+  const second = (text, line) => { const i = text.indexOf('\n'); return i < 0 ? text + '\n' + line + '\n' : text.slice(0, i + 1) + line + '\n' + text.slice(i + 1); };
+  PASSAGES['Sleep Rough'] = () => {
+    const v = State.variables, lows = [0, 2, 4, 6, 8].map(h => skyAt(v.minutes + h * 60)), low = Math.min(...lows.map(s => s.t)), risk = aim(low, areaNow() === 'home' ? SKY.grate : 0), falls = lows.some(s => SKY.soak[s.k]), h = setup.hourOfDay();
+    let line = `It'll get down to ${low}°F.${falls ? ' There\'s rain or snow on the way, and only so much doorway.' : ''}${areaNow() === 'home' && low < 50 ? ' There\'s a steam grate here, and it\'s better than a blanket.' : ''}${god() ? '' : risk <= -SKY.collapse ? ' Dressed like this, you won\'t wake up here. You\'ll wake up at the clinic.' : risk <= -45 ? ' You\'ll be cold.' : ''}`;
+    if (low <= SKY.freeze + 2 && (h >= 18 || h < 4)) line += '\n' + link('Go to the soup kitchen hall. Bea puts out cots on freezing nights (7 hr, free)', 'Soup Kitchen', () => inside(() => { setup.pass(.3); if (!setup.pass(7, true)) return; setup.add('energy', 58); addStress(-6); setup.say('Forty cots, one stove, and somebody who snores like a ferry. Bea walks up and down with a flashlight, tucking in grown men. You\'re warm. That\'s all it is, and it\'s everything.'); })) + '\n';
+    return second(rough(), line);
+  };
+  PASSAGES.Market = () => second(market(), `There's a small television over the counter. "${forecast()}"`);
+  PASSAGES.Laundromat = () => second(wash(), wet() >= 15 ? State.variables.money >= 2 || god() ? link('Put everything through the dryer ($2, 30 min)', 'Laundromat', () => { setup.earn(-2); inside(() => setup.pass(.5)); State.variables.wet = 0; State.variables.chill = Math.max(0, chill()); addStress(-4); setup.say('You sit in a borrowed robe and watch your trousers go round. When you put them back on, it\'s like being forgiven.'); }) : 'The dryer costs $2. You don\'t have it, but it\'s warm in here.' : 'It\'s warm in here, and it smells of soap.');
+  PASSAGES.Room = () => { const h = State.variables.home, o = room(); if (!h || h.locked) return o; return second(o, `Outside the window: ${SKY_NAME[skyAt().k].toLowerCase()}, ${skyAt().t}°F.${h.up.radio ? ` The radio says: "${forecast()}"` : ''}` + (wet() >= 15 ? '\n' + link('Hang your clothes by the pipe and get dry (30 min)', 'Room', () => { setup.pass(.5); State.variables.wet = 0; addStress(-3); setup.say('They steam. So do you, a bit.'); }) : '')); };
+}
+/* Rain and fog are good to anyone who doesn't want to be seen. */
+const skyHides = () => wasOut && ['rain', 'storm', 'fog', 'snow'].includes(skyAt().k);
+REMARKS.unshift([() => wet() >= 60, 'They look at the puddle you\'re making. "Is it raining?" they say.', 3], [() => wasOut && skyAt().t <= SKY.freeze && !worn('outer'), '"Where\'s your coat?" they say, before they say anything else.', 4]);
+
+/* ---------- drawing it: still, muted, and never a flash ---------- */
+function skyPaint(part) {
+  const s = skyAt(), day = hourIsDay(s.hour); let o = '';
+  if (part === 'back') { if (['grey', 'drizzle', 'rain', 'storm', 'snow', 'fog'].includes(s.k)) o += `<rect width="700" height="300" fill="${day ? '#7b7d86' : '#1b1b24'}" opacity="${s.k === 'storm' ? .75 : s.k === 'rain' ? .6 : .45}"/>`; else { o += day ? '' : `<path d="M90 34h2v2h-2zM210 22h2v2h-2zM352 40h2v2h-2zM470 18h2v2h-2zM640 46h2v2h-2zM290 66h2v2h-2z" fill="#cfc6bd" opacity=".6"/>`; if (s.k === 'cloud') o += `<path d="M80 62q24-26 56-8q34-16 52 10q22 0 22 14H62q0-14 18-16zM430 44q22-20 46-6q28-12 42 8q20 2 20 13H414q0-13 16-15z" fill="${day ? '#c3bcbd' : '#3b3547'}" opacity=".55"/>`; } }
+  if (part === 'ground' && lying() >= 20) o += `<path d="M0 262q90-9 180-4t180-3 180 3 160-4v14H0z" fill="${day ? '#c5c6cd' : '#7f8292'}"/>`;
+  if (part === 'front') {
+    if (['drizzle', 'rain', 'storm'].includes(s.k)) { const n = { drizzle: 26, rain: 52, storm: 86 }[s.k], lean = s.k === 'storm' ? 13 : 4; let d = ''; for (let i = 0; i < n; i++) d += `M${Math.floor(roll(i, 3) * 720)} ${Math.floor(roll(i, 5) * 270)}l-${lean} ${s.k === 'drizzle' ? 9 : 19}`; o += `<path d="${d}" stroke="#aab4c0" stroke-width="1.6" opacity=".38" fill="none"/>`; }
+    if (s.k === 'snow') for (let i = 0; i < 60; i++) o += `<circle cx="${Math.floor(roll(i, 3) * 700)}" cy="${Math.floor(roll(i, 5) * 275)}" r="${1.4 + roll(i, 9) * 1.8}" fill="#d7d8de" opacity=".6"/>`;
+    if (s.k === 'fog') o += `<rect width="700" height="300" fill="${day ? '#a5a5ab' : '#3a3a46'}" opacity=".42"/><rect y="150" width="700" height="150" fill="${day ? '#b0afb4' : '#41414e'}" opacity=".3"/>`;
+  }
+  return o;
+}
+
+/* =====================================================================
+   HAVEN CITY UNIVERSITY: how a run begins, halls, fees, lectures, exams and the degree. The people and stories are in campus.js.
+   v.uni = { major, from: the Monday it started, know: 0 to 100, heard: day of last lecture, read: [day, times], ate: day, sat: last exam period dealt with, passes, fails in a row, caught, result: { score, day }, best, out, done }
+   A room in halls is v.home with dorm: true, so storage, lateness and lockouts work the same way as anywhere else.
+   ===================================================================== */
+const UNI = { fee: 85, free: 14, guest: 110, back: 40, join: 60, passes: 6, exam: 11, period: 14, grades: [['A', 80, 45], ['B', 65, 65], ['C', 50, 85], ['D', 40, 85], ['F', 0, 85]] };
+const MAJORS = { law: ['Law', 'smarts', 'Reading the small print, and then the smaller print.'], trade: ['Business', 'charm', 'Shaking hands, and knowing what it costs.'], eng: ['Engineering', 'handy', 'Why it fell down, and whose fault it was.'], stage: ['Performing arts', 'dance', 'Standing where the light is.'], crime: ['Criminology', 'stealth', 'How they did it. The class takes notes very carefully.'], sport: ['Sports science', 'brawl', 'What a body can do, and how to make it stop.'] };
+LIFE.rooms.push({ name: 'your half of Room 14', rent: UNI.fee, text: 'Two beds, two desks, one window, and Marisol\'s law books holding up most of it. The showers are down the hall, and they\'re hot.' });
+const uni = () => State.variables.uni, student = () => !!uni() && !uni().out, inHalls = () => !!State.variables.home?.dorm;
+const uniDay = () => setup.day() - uni().from, examIn = () => { const d = uniDay(), c = Math.floor(d / UNI.period), at = c * UNI.period + UNI.exam; return d < 0 ? at - d : (d > at || uni().sat >= c ? at + UNI.period : at) - d; };
+const period = () => Math.floor(uniDay() / UNI.period);
+const gradeOf = n => UNI.grades.find(g => n >= g[1]);
+const hallsHome = v => ({ dorm: true, tier: 2, rent: UNI.fee, dueAt: v.minutes + UNI.free * 1440, owed: 0, lateSince: 0, fee: false, talked: false, locked: false, stash: {}, cash: 0, up: {}, since: v.minutes });
+const nextMonday = () => setup.day() + (7 - weekday()) % 7;
+const enroll = (major, from) => { State.variables.uni = { ...(uni() || { know: 0, passes: 0 }), major, from, fails: 0, caught: 0, sat: -1, out: false, read: [0, 0] }; delete uni().result; };
+const focus = () => { const v = State.variables; return (v.energy < 30 ? .55 : 1) * (stress() > 70 ? .7 : 1) * (v.hunger < 20 ? .75 : 1); };
+const learnt = n => { uni().know = limit(uni().know + n); };
+MARK_FX['has a degree'] = v => { if (v.uni) v.uni.done = true; };
+
+/* ---------- how it begins ---------- */
+PASSAGES.Start = () => {
+  State.variables.area = 'uni1';
+  let o = `The bus stops at the top of University Hill, and sighs, and lets you off. You have a jacket, what's in your pockets, and a letter that says you've got a place.\nThis is Haven City. People come here grown, on buses like yours. Nobody here is under eighteen, and at the university most of them are a good way past it: bus drivers, bakers, a bishop, all starting again. The ones who stay are men and trans women, every last one, and nobody remembers who started it. It's just who the city is for.\nYour needs run from 0 to 100, and higher is better. If thirst, hunger or energy hits zero, you collapse.\n"Name," says the porter. "And what are you here to study?"\n`;
+  for (const k in MAJORS) o += link(`${MAJORS[k][0]} (${SKILLS[MAJORS[k][1]].toLowerCase()})`, 'Room', () => { const v = State.variables; enroll(k, 1); v.home = hallsHome(v); v.area = 'uni1'; v.pendStory = 'arrive1'; learn(MAJORS[k][1], 5); setup.say(`"${MAJORS[k][0]}," says the porter, writing it down. "${MAJORS[k][2]}" He slides a key across. "Room 14. You're sharing. Mind the third stair."`); }) + '\n';
+  return o + 'Or you could give him back the letter.\n' + link('"I\'m not here to study." Walk down into the city with nothing', 'Street', () => { State.variables.area = 'home'; });
+};
+
+/* ---------- days passing ---------- */
+function uniTick() {
+  const v = State.variables, u = v.uni; if (!u || !student()) return; const day = setup.day();
+  if (u.tick === undefined) u.tick = day; if (u.tick < day) { u.know = limit(u.know - (day - u.tick) * .6); u.tick = day; }
+  if (u.result && day >= u.result.day) results();
+  if (u.done || u.out) return;
+  const c = period(), d = uniDay(); if (d < 0) return; const due = d % UNI.period > UNI.exam ? c : c - 1;
+  if ((u.sat ?? -1) < due) { u.sat = due; setup.say('The exam\'s been and gone, and there was an empty chair in row nine.'); settle(0); }
+}
+function results() { const u = uni(), r = u.result; delete u.result; if (r.caught) return settle(0, true); settle(r.score); }
+function settle(score, caught) {
+  const v = State.variables, u = uni(), g = gradeOf(score), h = v.home; if (!g || !u) return; u.last = g[0]; u.know = limit(u.know * .55);
+  if (g[0] === 'F') { u.fails++; addStress(14); if (caught) u.caught++; if (u.fails >= 2 || u.caught >= 2) { u.out = true; if (h?.dorm) h.rent = UNI.guest; setup.say(`There's a letter with the crest on it. You're off the course. ${h?.dorm ? `You can stay in halls as a guest, at ${cashText(UNI.guest)} a week. ` : ''}The bursar can let you back on.`); } else setup.say(`The lists are up. ${caught ? 'Next to your name it says VOID.' : 'You failed.'} You're on probation: fail the next one and you're off the course.`); return; }
+  u.fails = 0; u.passes++; addStress(g[0] === 'A' ? -18 : -8); learn(MAJORS[u.major][1], g[0] === 'A' ? 5 : 3);
+  if (h?.dorm) h.rent = g[2]; else if (g[0] === 'A') setup.earn(40);
+  setup.say(`The lists are up. You got ${g[0] === 'A' ? 'an A' : 'a ' + g[0]}. ${h?.dorm ? (g[2] < UNI.fee ? `That's a scholarship: fees are ${cashText(g[2])} a week until the next one.` : `Fees stay at ${cashText(g[2])} a week.`) : g[0] === 'A' ? 'There\'s a $40 prize with it.' : ''} That's ${u.passes} of ${UNI.passes} for your degree.`);
+  if (u.passes >= UNI.passes && !u.done) { u.done = true; v.pendStory = 'grad1'; }
+}
+{
+  const pass = setup.pass, land = PASSAGES.Landlord, doors = EXTRA_DOORS.flats1;
+  setup.pass = (h, asleep) => { const ok = pass(h, asleep); uniTick(); return ok; };
+  PASSAGES.Landlord = () => inHalls() && setup.isOpen('office') ? 'Mr. Varga sits behind a desk covered in other people\'s keys. A small television is on with the sound off.\n"You\'ve got a bed on the hill," he says. "One bed at a time. Give theirs up first, and then come and see me."' + back() : land();
+  EXTRA_DOORS.flats1 = () => doors().filter(d => d[0] !== 'Room' || !inHalls());
+  EXTRA_DOORS.uni1 = () => [...(inHalls() && !State.variables.home.locked ? [['Room', 'Your room in halls']] : []), ['Bursar', 'The bursar\'s office']];
+}
+const uniLine = () => { const u = uni(); if (!u) return ''; if (u.done) return 'Graduate'; if (u.out) return 'Off the course'; const n = examIn(); return n === 0 ? 'Exam today' : `Exam in ${n} day${n > 1 ? 's' : ''}`; };
+
+/* ---------- on the hill ---------- */
+function uniLinks() {
+  const v = State.variables, u = uni(), h = setup.hourOfDay(), go = (l, f, d = 'Street', c) => link(l, d, f, c) + '\n'; let o = '<h2>Your day</h2>\n', eat = '';
+  if (h >= 7 && h < 21) eat = inHalls() && !v.home.locked && u?.ate !== setup.day() ? go('Eat in the canteen (free once a day)', () => { if (u) u.ate = setup.day(); canteen(); }) : v.money >= 4 || god() ? go('Eat in the canteen ($4)', () => { setup.earn(-4); canteen(); }) : '';
+  if (!u) return o + 'You\'re not a student here. The bursar could change that.\n' + eat;
+  if (u.out) return o + 'You\'re off the course. The bursar\'s the one to see.\n' + eat;
+  if (u.done) return o + eat;
+  const n = examIn(), work = weekday() < 5;
+  if (n === 0) o += h < 9 ? 'The exam\'s at nine, in the great hall.\n' : h < 12 ? go('Go in and sit the exam (3 hr)', startExam, 'Exam', 'main') : 'The doors of the great hall are shut. You can hear pens.\n';
+  else if (work && uniDay() >= 0) o += u.heard === setup.day() ? 'You\'ve had today\'s lecture.\n' : h >= 7 && h < 11 ? go(h < 9.1 ? `Go to the ${MAJORS[u.major][0].toLowerCase()} lecture (2 hr)` : 'Slip into the lecture late (2 hr)', lecture, 'Street', 'main') : h < 7 ? 'Lectures start at nine.\n' : 'Lectures are over for today.\n';
+  else o += uniDay() < 0 ? `Your course starts in ${-uniDay()} day${uniDay() < -1 ? 's' : ''}.\n` : 'No lectures at the weekend.\n';
+  return o + `<p class="soft">Ready for the exam: ${u.know >= 80 ? 'as you\'ll ever be' : u.know >= 60 ? 'nearly' : u.know >= 40 ? 'shaky' : u.know >= 20 ? 'not very' : 'not at all'}. ${u.passes} of ${UNI.passes} exams passed.${u.fails ? ' You\'re on probation.' : ''}</p>\n` + eat;
+}
+function canteen() { inside(() => { setup.add('hunger', 42); setup.add('thirst', 14); setup.pass(.5); }); addStress(-2); setup.say(['It\'s pie. It\'s nearly always pie.', 'Soup, bread, and a very strong opinion about both from the man with the ladle.', 'Eggs on something. You sit with the second floor, and they argue about whether the something is toast.'][random(0, 2)]); }
+const LECTURES = {
+  law: ['A man bought a horse, in 1811, and it was dead. You spend two hours on whose fault that was.', 'It all turns on one comma. Voss lets it hang there for a full minute.'], trade: ['You sell a pen to the person next to you. They sell it back to you for more.', 'Today it\'s how to say no so that they thank you for it.'], eng: ['It\'s a film of a bridge falling down. You watch it eleven times. By the end, you can see it wanting to.', 'You build a tower out of paper. Yours holds up a shoe.'],
+  stage: ['Two hours on how to walk into a room. You\'ve been doing it wrong all your life.', 'You\'re a tree. Then you\'re a tree with a secret. It\'s harder than it sounds.'], crime: ['The guest speaker\'s a retired burglar. Nobody can find the projector afterwards.', 'It\'s the art of not being remembered. You can\'t remember who taught it.'], sport: ['You learn the names of eleven things in your shoulder, and then how each one goes wrong.', 'It\'s balance today. You spend an hour finding out where your middle is.'] };
+function lecture() {
+  const u = uni(), late = setup.hourOfDay() >= 9.1, f = focus(); u.heard = setup.day(); const wait = Math.max(0, 9 - setup.hourOfDay()); if (!inside(() => setup.pass(wait + 2))) return; setup.add('energy', -3);
+  learnt((late ? 4.5 : 7.5) * f); learn(MAJORS[u.major][1], late ? .9 : 1.5); setup.say(LECTURES[u.major][random(0, 1)] + (f < .8 ? ' Your eyes keep closing. Not much of it goes in.' : late ? ' "Good afternoon," says the lecturer, as you climb over eleven people.' : ''));
+}
+function studyLink(back) {
+  const u = uni(); if (!u || u.out || u.done) return ''; const done = u.read?.[0] === setup.day() ? u.read[1] : 0; if (done >= 3 && !god()) return 'You\'ve read the same line nine times. That\'s enough for today.\n';
+  const mari = back === 'Room' && whereIs(all.people.mari1) === 'Room' && liking('mari1') >= 15; return link(mari ? 'Study with Marisol (2 hr)' : 'Study (2 hr)', back, () => { const f = focus(); u.read = [setup.day(), done + 1]; if (!setup.pass(2)) return; setup.add('energy', -5); addStress(mari ? 0 : 4); if (mari) like('mari1', 1); learnt((6.5 - done * 1.3) * f * (mari ? 1.15 : 1)); learn('smarts', .5); setup.say(f < .8 ? 'You turn the pages. The pages turn back.' : mari ? 'She asks, you answer. You ask, she answers. You both look it up, and you were both wrong.' : ['It makes sense. You check that it still makes sense when you look away.', 'You fill four pages. Two of them are even about it.'][random(0, 1)]); }) + '\n';
+}
+{ const room = PASSAGES.Room; PASSAGES.Room = () => { const o = room(); if (!inHalls() || State.variables.home.locked) return o; const s = studyLink('Room'), i = o.indexOf('\n'); return s ? o.slice(0, i + 1) + s + o.slice(i + 1) : o; }; }
+
+/* ---------- the exam ---------- */
+const QUESTIONS = ['1. "It depends." Discuss.', '2. Explain it to somebody who was asleep.', '3. What went wrong, and when should they have noticed?', '4. Compare the two diagrams. One of them is a mistake.', '5. "Everybody knows that." Do they?', '6. Draw it. Marks will not be given for the horse.', '7. Which of these is the odd one out, and does it know?', '8. In your own words. Not Voss\'s.', '9. Argue against yourself, and lose.', '10. What would you have done?', '11. Give three reasons. The third one should be good.', '12. Say what the question should have been, and answer that.'];
+function startExam() { const v = State.variables; const q = QUESTIONS.map((_, i) => i).sort(() => Math.random() - .5).slice(0, 5).sort((a, b) => a - b); v.exam = { q, i: 0, left: 180, score: 0, bluffs: 0, peeks: 0 }; place = 'Exam'; setup.say('Four hundred desks, four hundred people, and one clock. "You may turn over your papers," says Voss, "whenever you feel brave enough."'); }
+function endExam(caught) {
+  const v = State.variables, e = v.exam, u = uni(), mins = 180 - Math.max(0, e.left); delete v.exam; place = 'area:uni1'; u.sat = period(); u.result = { score: caught ? 0 : Math.round(e.score), day: setup.day() + 1, caught: !!caught }; if (e.crib) giveItem('crib1', -1); setup.add('energy', -6); inside(() => setup.pass(Math.max(.5, mins / 60)));
+  if (caught) { addStress(20); setup.say('Voss doesn\'t shout. He lifts the paper off your desk by one corner, as if it was wet, and writes one word on it. The whole hall listens to you walk out.'); } else { addStress(-6); setup.say('Pens down. Outside, everybody\'s asking everybody what they put for the one with the horse. The lists go up tomorrow.'); }
+}
+PASSAGES.Exam = () => {
+  const v = State.variables, e = v.exam; if (!e) return link('Go on', 'Exam', () => { place = 'area:uni1'; });
+  const u = uni(), go = (l, mins, pts) => link(l, 'Exam', () => { place = 'Exam'; const got = pts(); if (!v.exam) return; e.left -= mins; e.score += limit(got, 0, 20); e.i++; if (e.i >= 5 || e.left <= 0) endExam(); }) + '\n';
+  const fog = (v.energy < 25 ? 3 : 0) + (stress() > 70 ? 2.5 : 0), caught = risk => { if (random(1, 100) > helped({ risk, trait: 'stealth' })) return false; endExam(true); return true; };
+  let o = `<div class="intent">${esc(QUESTIONS[e.q[e.i]])}</div>\nQuestion ${e.i + 1} of 5. ${e.left} minutes left.${fog ? ' Your head\'s full of wool.' : ''}\n`;
+  o += go('Write down what you know (30 min)', 30, () => { setup.say(u.know > 55 ? 'You know this one. Your hand can\'t keep up.' : 'You know some of it. You write that bit twice.'); return u.know * .2 + random(-2, 4) - fog; });
+  if (e.left >= 50) o += go('Take your time over it (55 min)', 55, () => { setup.say('You make a plan. You\'ve never made a plan before. It\'s wonderful.'); return u.know * .2 + random(3, 7) - fog; });
+  o += go('Write beautifully about nothing (15 min, charm helps)', 15, () => { const n = 5 + skill('charm') * .1 + random(0, 4) - e.bluffs * 3; e.bluffs++; setup.say(e.bluffs > 1 ? 'There\'s only so much of this a person can read, and Voss has read it all.' : 'It says nothing at all, in lovely long sentences.'); return n; });
+  o += go('Look at the paper next to you (stealth helps)', 25, () => { if (caught(34 + e.peeks * 12)) return 0; e.peeks++; learn('stealth', .8); setup.say('The man next to you has enormous handwriting. It\'s practically his fault.'); return random(11, 17); });
+  if (carrying('crib1')) o += go('Unfold the answers inside your pen (stealth helps)', 20, () => { e.crib = 1; if (caught(22 + e.peeks * 8)) return 0; e.peeks++; setup.say('It\'s all there, in tiny writing. Your heart\'s so loud that you\'re sure he can hear it.'); return random(16, 20); });
+  return o + link('Put your pen down and leave', 'Exam', () => endExam()) + '\n';
+};
+
+/* ---------- the bursar ---------- */
+PASSAGES.Bursar = () => {
+  const v = State.variables, u = uni(), h = v.home, hall = inHalls(), go = (l, f) => link(l, 'Bursar', f) + '\n', hr = setup.hourOfDay(); if ((hr < 8 || hr >= 18) && !god()) return 'The shutter\'s down. A card says: 8 TO 6. IF YOU\'RE CRYING, KNOCK.' + back();
+  let o = 'The bursar is a small round man with a big square ledger. He looks sorry before you\'ve said anything.\n';
+  if (u?.out) o += v.money >= UNI.back || god() ? go(`Get back on the course (${cashText(UNI.back)})`, () => { setup.earn(-UNI.back); enroll(u.major, nextMonday()); if (hall) h.rent = UNI.fee; setup.say('"Everybody gets a second go," he says. "I had four." You start again on Monday.'); }) : `It's ${cashText(UNI.back)} to get back on the course.\n`;
+  if (!u) { o += `"It's ${cashText(UNI.join)} to register," he says. "${h ? 'You\'d keep your own place in the city.' : 'There\'s a bed in halls with it, and the first two weeks are free.'}"\n`; for (const k in MAJORS) o += v.money >= UNI.join || god() ? go(`Register for ${MAJORS[k][0]}`, () => { setup.earn(-UNI.join); enroll(k, nextMonday()); if (!v.home) v.home = hallsHome(v); setup.say(`"${MAJORS[k][2]}" He stamps something. ${v.home.dorm ? 'He slides you the key to Room 14. ' : ''}You start on Monday.`); if (v.home.dorm && !v.tales?.arrive1) v.pendStory = 'arrive1'; }) : ''; }
+  if (hall) {
+    o += h.owed ? h.locked ? `"You're ${cashText(h.owed)} behind," he says, "and I've had to change the lock. I'm so sorry. Your things are quite safe."\n` : `"You're ${cashText(h.owed)} behind," he says. If it isn't settled ${days(h.lateSince + LIFE.lockout - v.minutes)}, he has to change the lock.\n` : `Your fees are paid up. They're ${cashText(h.rent)} a week, due ${days(h.dueAt - v.minutes)}.\n`;
+    if (h.owed && v.money >= h.owed) o += go(`Pay what you owe (${cashText(h.owed)})`, () => { setup.earn(-h.owed); h.owed = 0; h.lateSince = 0; addStress(-12); if (h.locked) { h.locked = false; h.dueAt = Math.max(h.dueAt, v.minutes + LIFE.week); setup.say('He gives you the key back with both hands.'); } else setup.say('He draws a line in the ledger, and looks as if he\'d like to hug you.'); });
+    if (v.money >= 20 && h.owed > 20) o += go('Pay $20 toward it', () => { setup.earn(-20); h.owed -= 20; addStress(-2); });
+    if (h.owed && !h.talked && !h.locked) o += go('Ask for a few more days', () => { h.talked = true; h.lateSince += 4 * 1440; addStress(-5); setup.say('"Four days," he says straight away. "I\'d say more, but I\'ve got a bursar."'); });
+    if (h.owed && v.worked !== setup.day()) o += v.energy < 30 ? 'You could work some off in the kitchens, but you\'re too tired.\n' : go(`Scrub pans in the kitchens (4 hr, ${cashText(Math.min(30, h.owed))} off what you owe)`, () => { v.worked = setup.day(); setup.add('energy', -10); setup.add('hygiene', -10); if (!inside(() => setup.pass(4))) return; h.owed = Math.max(0, h.owed - 30); if (!h.owed) { h.lateSince = 0; if (h.locked) { h.locked = false; h.dueAt = Math.max(h.dueAt, v.minutes + LIFE.week); setup.say('That\'s all of it. He gives you your key back.'); } } setup.add('hunger', 20); setup.say('There\'s one pan that\'s been soaking since before the war. You leave it for the next person. That\'s the tradition.'); });
+    if (!h.owed && v.money >= h.rent) o += go(`Pay the next week now (${cashText(h.rent)})`, () => { setup.earn(-h.rent); h.dueAt += LIFE.week; addStress(-4); setup.say('"Early!" he says. He shows the man at the next desk.'); });
+    if (!h.locked) o += v.leaving ? go('Yes, give up the room', () => { delete v.leaving; for (const id in h.stash) giveItem(id, h.stash[id]); setup.earn(h.cash); delete v.home; setup.say('You hand in your key. You can still go to lectures. Marisol\'s left the light on, which doesn\'t help.'); }) + go('No, keep it', () => { delete v.leaving; }) : go('Give up your room in halls', () => { v.leaving = true; });
+  }
+  if (u?.done || v.marks?.['has a degree']) o += '<h2>Careers</h2>\n' + (weekday() > 4 ? 'The firms on Glass Row are shut at the weekend.\n' : v.temped === setup.day() ? 'You\'ve done your day.\n' : hr > 11 ? 'Office work starts in the morning.\n' : v.hygiene < 45 ? 'You\'d need to be cleaner than that for an office.\n' : go('Take a day\'s work at a firm on Glass Row (8 hr, $115)', () => { v.temped = setup.day(); setup.add('energy', -10); if (!inside(() => setup.pass(8))) return; setup.earn(115); learn('smarts', 1); addStress(4); setup.say('You sit in a tall blue building, and people bring you coffee, and ask you what you think.'); }));
+  return o + back();
+};
+
 
 /* =====================================================================
    DEV MODE: change anything and force any encounter. It edits the real run.
@@ -4571,7 +5043,7 @@ let devOpen = {};
 function devDo(f, leave) {
   State.variables = JSON.parse(JSON.stringify(saved.vars)); place = saved.place;
   const v = State.variables; v.msg = '';
-  if (leave || place === 'Collapse' || place === 'Start') { for (const k of ['fight', 'tale', 'pend', 'pendStory', 'pendMoment', 'afterFight', 'caught', 'arrest', 'jail', 'job', 'show', 'priv', 'play', 'meet', 'close', 'after', 'sight', 'dare', 'str', 'client', 'goTo']) delete v[k]; v.collapsed = ''; if (!placeOk(place) || ['Collapse', 'Start', 'Fight', 'Event', 'Story', 'Map', 'Create', 'Crime', 'Lift', 'House', 'Caught', 'Station', 'Jail', 'Stage', 'Private', 'Kinks', 'Play', 'Meet', 'Close', 'After', 'Sight', 'Dare', 'Struggle', 'Row', 'Client'].includes(place) || personAt(place)) place = streetOf(areaNow()); }
+  if (leave || place === 'Collapse' || place === 'Start') { for (const k of ['fight', 'tale', 'pend', 'pendStory', 'pendMoment', 'afterFight', 'caught', 'arrest', 'jail', 'job', 'show', 'priv', 'play', 'meet', 'close', 'after', 'sight', 'dare', 'str', 'exam', 'client', 'goTo']) delete v[k]; v.collapsed = ''; if (!placeOk(place) || ['Collapse', 'Start', 'Fight', 'Event', 'Story', 'Map', 'Create', 'Crime', 'Lift', 'House', 'Caught', 'Station', 'Jail', 'Stage', 'Private', 'Kinks', 'Play', 'Meet', 'Close', 'After', 'Sight', 'Dare', 'Struggle', 'Exam', 'Row', 'Client'].includes(place) || personAt(place)) place = streetOf(areaNow()); }
   f(v); render();
 }
 const devGo = f => { devDo(f, true); show('game'); };
@@ -4592,6 +5064,8 @@ function drawDev() {
     + box('people', 'People', byName('people').map(p => slide('like-' + p.id, p.name, liking(p.id), -100, 100)).join('') + choose('dn', names('people'), 'Person') + act('talk', 'Talk to them now') + act('date', 'Start or stop dating them') + act('newday', 'Let me talk, give and flirt again today') + act('me', 'Remake my character from scratch'))
     + box('mem', 'Story memories', choose('dk', memories, 'Memory') + act('mark', 'Turn it on or off') + act('forget', 'Forget all stories and memories'))
     + box('life', 'Rent and debt', act('room', v.home ? 'Give up the room' : 'Give me the back room') + (v.home ? act('due', 'Make rent due now') + act('lock', v.home.locked ? 'Let me back in' : 'Lock me out') : '') + act('late', 'Be a week later paying Crane') + act('loan', v.loan ? 'Clear my debt to Crane' : 'Owe Crane $120, already late') + act('clinic', 'Collapse and wake at the clinic'))
+    + box('uni', 'University', choose('dum', Object.fromEntries(Object.entries(MAJORS).map(([k, m]) => [k, m[0]])), 'Course') + act('enroll', 'Put me on this course, in halls') + (v.uni ? slide('know', 'Ready for the exam', v.uni.know) + act('exam', 'Sit an exam now') + act('grade', 'Pass one with an A') + act('gradf', 'Fail one') : ''))
+    + box('sky', 'Weather and seasons', choose('dsk', { clear: 'Clear', grey: 'Overcast', rain: 'Rain', storm: 'Storm', snow: 'Snow', fog: 'Fog', cold: 'Bitter cold', hot: 'Heatwave' }, 'Weather') + act('sky', 'Make it so for 12 hours') + act('skyoff', 'Back to the real weather') + choose('dse', { autumn: 'Autumn', winter: 'Winter', spring: 'Spring', summer: 'Summer' }, 'Season') + act('season', 'Move to that season') + slide('wet', 'Wet', wet()) + slide('chill', 'Cold to hot', chill(), -100, 100))
     + box('crime', 'Crime and police', slide('heat', 'Police attention here', heatIn(areaNow())) + slide('rep', 'Street name', rep()) + act('stop', 'Get stopped by the police') + act('arrest', 'Get arrested') + act('jail', 'Go to jail for 3 days') + act('house', 'Start a break-in here') + act('loot', 'Give me one of each stolen thing') + act('wipe', 'Clear my record and all heat'))
     + box('night', 'Marigold House and chastity', act('stage', 'Go on stage') + act('bardance', 'Dance on the bar') + act('busk', 'Dance on the street') + choose('dturn', Object.fromEntries(Object.keys(TURNS).map(k => [k, k])), 'What happens') + act('turn', 'Make it happen in a set') + act('private', 'Give a private dance') + act('client', 'Meet a client on the street') + act('client2', 'Meet a client in the house') + act('lockme', lockItem() ? 'Unlock me' : 'Lock me') + choose('dl', names('people'), 'Who holds the key') + act('givekey', 'Give them the key') + act('ill', v.ill ? 'Cure me' : 'Make me ill') + act('again', 'Let me work and dance again tonight'))
     + box('meet', 'Encounters', choose('dms', Object.fromEntries(STRANGERS.map(s => [s.id, s.name])), 'Stranger') + choose('dmn', { 0: 'First meeting', 1: 'Second meeting', 2: 'Third, if you helped', 4: 'Third, if you didn\'t', 3: 'After that' }, 'Which meeting') + act('meet', 'Meet them') + choose('dmc', Object.fromEntries(byName('people').filter(p => p.romance).map(p => [p.id, p.name])), 'Somebody') + act('close', 'Be close with them') + act('rip', 'Tear my clothes') + act('strangers', 'Make every stranger forget me'))
@@ -4617,7 +5091,7 @@ const DEV = {
 };
 /* These leave dev mode and drop you straight into the scene. */
 const DEV_GO = {
-  go: v => { const w = $('dw').value, a = customArea(w), p = customPlace(w); v.area = a ? a.id : p ? p.area : { Landlord: 'flats1', Room: 'flats1', Lender: 'lantern1', Parlor: 'lantern1', Club: 'lantern1', Clinic: 'old1' }[w] || 'home'; place = w; },
+  go: v => { const w = $('dw').value, a = customArea(w), p = customPlace(w); v.area = a ? a.id : p ? p.area : { Landlord: 'flats1', Room: inHalls() ? 'uni1' : 'flats1', Bursar: 'uni1', Lender: 'lantern1', Parlor: 'lantern1', Club: 'lantern1', Clinic: 'old1' }[w] || 'home'; place = w; },
   event: v => { const e = all.events[$('de').value]; v.ev = { event: e, back: place }; place = 'Event'; },
   scene: v => { const [id, x] = $('ds').value.split(':'), s = all.stories[id]; if (!v.tales?.[id] || v.tales[id].done) setTale(id, { seen: {} }); enterScene(s, sceneOf(s, x), place); },
   fight: () => startFight(all.foes[$('df').value], place),
@@ -4629,6 +5103,8 @@ const DEV_GO = {
   stop: () => caught('patrol', 1), arrest: () => arrest(2), jail: v => { v.jail = { left: 3, full: 3 }; place = 'Jail'; },
   house: v => { v.job = { area: areaNow(), name: 'A dark house', rich: 1, noise: 0, limit: 100, rooms: Object.keys(CRIME.rooms).slice(0, 4).map(k => ({ k, left: 2 })), inside: false, took: 0 }; place = 'House'; },
   late: v => { if (!v.loan) v.loan = { owed: 120, cap: 250, dueAt: v.minutes - 1440 }; v.loan.lateAt = (v.loan.lateAt || v.minutes) - 7 * 1440; v.loan.dueAt = Math.min(v.loan.dueAt, v.minutes - 1440); },
+  enroll: v => { enroll($('dum').value, nextMonday()); if (v.home && !v.home.dorm) for (const id in v.home.stash) giveItem(id, v.home.stash[id]); v.home = hallsHome(v); v.area = 'uni1'; place = 'Room'; }, exam: () => { State.variables.area = 'uni1'; startExam(); }, grade: () => settle(90), gradf: () => settle(0),
+  sky: v => { v.skyForce = { k: $('dsk').value, until: v.minutes + 720 }; }, skyoff: v => { delete v.skyForce; }, season: v => { const want = SEASONS.indexOf($('dse').value), now = SEASONS.indexOf(seasonAt(v.minutes)); v.skyShift = (v.skyShift || 0) + ((want - now + 4) % 4) * SKY.season; },
   boldok: v => { v.boldOK = !v.boldOK; }, strip: v => { v.boldOK = true; for (const s of Object.keys(wear())) if (s !== 'genitals') { giveItem(wear()[s], 1); const w = { ...wear() }; delete w[s]; v.wear = w; } },
   sight: v => { v.boldOK = true; const k = $('dsi').value; if (SIGHTS[k].at) v.area = SIGHTS[k].at[0]; v.sight = { k }; place = 'Sight'; }, dare: v => { v.boldOK = true; const k = $('dda').value; if (DARES[k].at) v.area = DARES[k].at; if (DARES[k].wear === 'coat' && !hasCoat()) giveItem('wool1', 1); startDare(k, ''); },
   meet: v => { const s = strangerOf($('dms').value), n = +$('dmn').value; v.known = { ...v.known, [s.id]: n ? { stage: n === 4 ? 2 : n, choice: n === 4 ? 'no' : 'yes', day: 0, tale: 1 } : {} }; if (s.foe) noteFoe(s.foe, { spared: 1 }); talkTo(s, streetOf(areaNow())); },
@@ -4653,6 +5129,7 @@ $('dev').addEventListener('change', e => {
   devDo(v => {
     if (k === 'money') v.money = Math.max(0, Math.round(n * 100) / 100);
     else if (k === 'heat') v.heat = { ...v.heat, [areaNow()]: n };
+    else if (k === 'know') v.uni.know = n;
     else if (k === 'cans') v.canHours = n;
     else if (k.startsWith('skill-')) v.skills = { ...v.skills, [k.slice(6)]: n };
     else if (k.startsWith('like-')) v.likes = { ...v.likes, [k.slice(5)]: n };
@@ -4664,17 +5141,19 @@ $('devbtn').addEventListener('click', () => { if (testing) return; show('dev'); 
 
 
 const SHOPS = {
+  Bursar: ['Bursar', '#c9a05c'], Exam: ['Great hall', '#a8a29a'],
   Market: ['24 hr market', '#d98b4a'], Laundromat: ['Laundromat', '#7fa9b5'], 'Soup Kitchen': ['Soup kitchen', '#c9a05c'],
   'Labor Hall': ['Labor hall', '#a8a29a'], Hostel: ['Hostel', '#b56b6b'], Room: ['Varga Building', '#b3a08d'], Landlord: ['Building office', '#a8a29a'], Lender: ['The Lantern', '#b56b6b'], Parlor: ['Ink', '#8fae82'], Station: ['Police', '#7f93b5'], Jail: ['City jail', '#8d8a90'], House: ['', '#3b3547'], Club: ['Marigold House', '#c9a05c'], Stage: ['Marigold House', '#c9a05c'], Client: ['', '#6a4a52'], Clinic: ['Clinic', '#9db8ac'], Play: ['', '#6a4a52'], Collapse: ['Clinic', '#9db8ac']
 };
 function drawScene() {
   const pair = facing();
-  const shop = signFor(place === 'Event' ? State.variables.ev.back : place === 'Story' ? State.variables.tale?.back : place), h = setup.hourOfDay(), day = h >= 7 && h < 18, edge = (h >= 5 && h < 7) || (h >= 18 && h < 20);
+  const at = place === 'Event' ? State.variables.ev.back : place === 'Story' ? State.variables.tale?.back : place, shop = at === 'Room' && inHalls() ? ['Halls', '#c9a05c'] : signFor(at), h = setup.hourOfDay(), day = h >= 7 && h < 18, edge = (h >= 5 && h < 7) || (h >= 18 && h < 20);
   const [a, b, far, near] = day ? ['#77808f', '#b3a59d', '#69697a', '#3b3644'] : edge ? ['#463d5c', '#c4785a', '#4d4056', '#2b2532'] : ['#15141f', '#352d42', '#262232', '#18151e'];
   const win = day ? '#565063' : '#c9955a';
   let s = `<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="700" height="300" fill="url(#sky)"/>`;
+  const indoors = !!shop || !!pair && !wasOut; if (!indoors) s += skyPaint('back');
   [[0, 90, 80], [75, 130, 70], [140, 70, 95], [230, 115, 80], [305, 60, 70], [370, 100, 100], [465, 55, 75], [535, 120, 85], [615, 80, 90]]
-    .forEach(([x, y, w]) => { s += `<path d="M${x} ${y}h${w}v210h-${w}z" fill="${far}"/>`; });
+    .forEach(([x, y, w], i) => { s += `<path d="M${x} ${y}h${w}v210h-${w}z" fill="${far}"/>`; });
   const scene = shop ? 'city' : all.areas[areaNow()].scene, box = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
   const windows = (x, y, cols, rows, dx, dy, w, h) => { let o = ''; for (let i = 0; i < cols * rows; i++) o += box(x + (i % cols) * dx, y + Math.floor(i / cols) * dy, w, h, i % 4 === 1 || i % 5 === 3 ? win : '#4a4354'); return o; };
   const tree = (x, y, r, c) => `<path d="M${x - 4} ${y}h8v${264 - y}h-8z" fill="#1c181f"/><circle cx="${x}" cy="${y - r / 3}" r="${r}" fill="${c}"/><circle cx="${x + r * .6}" cy="${y + r / 4}" r="${r * .7}" fill="${c}"/>`;
@@ -4685,13 +5164,14 @@ function drawScene() {
   if (scene === 'downtown') s += box(20, 20, 120, 250, near) + box(150, 70, 90, 200, '#4c5665') + box(480, 40, 100, 230, '#4c5665') + box(590, 10, 110, 260, near) + windows(32, 32, 5, 9, 21, 25, 13, 15) + windows(162, 84, 4, 7, 19, 25, 12, 15) + windows(492, 54, 4, 8, 23, 25, 14, 15) + windows(602, 24, 4, 9, 24, 25, 14, 15);
   if (scene === 'towers') s += [20, 180, 470, 600].map((x, i) => box(x, 40 + (i % 2) * 34, 112, 240, near) + windows(x + 12, 54 + (i % 2) * 34, 4, 7, 24, 28, 15, 12)).join('') + `<path d="M132 120q24 14 48 0M292 150q90 26 178 0" stroke="#8b8290" stroke-width="2" fill="none"/><path d="M345 164h16v20h-16zM372 165h12v16h-12zM396 163h18v22h-18z" fill="#9c7f78"/>`;
   if (scene === 'rich') s += `<path d="M0 200q180-70 360-24t340-30v154H0z" fill="${leaf2}"/>` + [[50, 160], [500, 150]].map(([x, y]) => box(x, y, 140, 102, '#6c6163') + `<path d="M${x - 14} ${y}l84-52 84 52z" fill="#352c35"/>` + windows(x + 18, y + 18, 3, 1, 42, 40, 24, 28) + box(x + 58, y + 58, 24, 44, '#2a2229')).join('') + `<path d="M0 236h230v28H0zM440 236h260v28H440z" fill="${leaf}"/>`;
+  if (scene === 'campus') s += box(0, 150, 700, 114, '#5b3b36') + box(296, 40, 108, 224, '#6b453d') + `<path d="M286 40l64-38 64 38z" fill="#352c35"/><circle cx="350" cy="76" r="25" fill="${day ? '#cfc6b4' : '#d9b677'}"/><path d="M350 76V59M350 76l11 7" stroke="#2a2229" stroke-width="4" stroke-linecap="round"/><path d="M0 150h296v-8H0zM404 150h296v-8H404z" fill="#352c35"/>` + windows(24, 172, 5, 2, 54, 44, 24, 30) + windows(424, 172, 5, 2, 54, 44, 24, 30) + tree(262, 190, 26, leaf) + tree(440, 194, 22, leaf2);
   if (scene === 'factory') s += box(60, 40, 26, 160, near) + box(116, 70, 22, 130, near) + box(600, 30, 28, 170, near) + box(478, 56, 24, 190, near) + `<path d="M0 262v-90l60-34v34l60-34v34l60-34v124zM470 262v-96l76-34v34l76-34v34l78-34v130z" fill="${near}"/><path d="M73 36q-22-20 4-34M614 26q24-14 2-26" stroke="#8b8290" stroke-width="13" stroke-linecap="round" fill="none" opacity=".45"/>` + windows(18, 200, 4, 1, 40, 0, 22, 20) + windows(500, 200, 5, 1, 38, 0, 20, 20);
   if (scene === 'rails') s += [[0, '#6b4a45'], [172, '#4f5660'], [500, '#6a5a48']].map(([x, c]) => box(x, 168, 164, 74, c) + box(x + 60, 176, 44, 60, '#2a242b') + `<circle cx="${x + 30}" cy="248" r="11" fill="#151219"/><circle cx="${x + 134}" cy="248" r="11" fill="#151219"/>`).join('') + `<path d="M430 262V92M408 104h44M414 122h32" stroke="#1a161c" stroke-width="6"/>`;
   if (scene === 'water') s += box(0, 196, 700, 68, sea) + `<path d="M0 214h90M150 226h120M330 210h90M470 232h110M610 216h90" stroke="#a9b7bb" stroke-width="2" opacity=".4"/><path d="M566 262V62M620 262V62M540 66h-170M560 62h140M593 62V34L400 66M593 34l100 28M420 66v62" stroke="${near}" stroke-width="9" fill="none"/>` + box(20, 206, 70, 58, '#7a5a48') + box(94, 222, 56, 42, '#5a6660') + box(38, 156, 60, 50, '#8a6f4c') + box(176, 200, 72, 64, '#7a5a48') + box(190, 158, 54, 42, '#5a6660');
   if (scene === 'beach') s = `<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="700" height="300" fill="url(#sky)"/>` + box(0, 166, 700, 60, sea) + `<path d="M40 186h120M240 198h150M460 180h90M560 206h120" stroke="#a9b7bb" stroke-width="2" opacity=".5"/><path d="M0 222q170-16 350 0t350-4v60H0z" fill="${day ? '#9a8a72' : '#4a4149'}"/><path d="M80 262v-70M150 262v-58M560 262v-66M630 262v-52" stroke="#1c181f" stroke-width="11"/>`;
   if (scene === 'park') s += `<path d="M0 214q170-34 350-8t350-14v72H0z" fill="${leaf2}"/>` + tree(70, 150, 46, leaf) + tree(196, 172, 32, leaf2) + tree(560, 140, 52, leaf) + tree(664, 170, 36, leaf2) + `<path d="M424 226h86M424 240h86M434 240v22M500 240v22" stroke="#6b5344" stroke-width="7"/>`;
   if (scene === 'woods') s = `<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="700" height="300" fill="url(#sky)"/>` + [30, 130, 215, 300, 390, 470, 560, 650].map((x, i) => pine(x, 70 + (i % 3) * 18, 44, far)).join('') + [0, 90, 190, 500, 600, 690].map((x, i) => pine(x, 66 + (i % 2) * 30, 58, i % 2 ? leaf : leaf2)).join('');
-  s += `<rect y="262" width="700" height="38" fill="#24202a"/><rect y="258" width="700" height="6" fill="#57505e"/>`;
+  s += `<rect y="262" width="700" height="38" fill="#24202a"/><rect y="258" width="700" height="6" fill="#57505e"/>` + (indoors ? '' : skyPaint('ground'));
   if (shop) {
     s += `<path d="M205 118h290v142H205z" fill="#302a37"/><rect x="215" y="128" width="270" height="36" rx="3" fill="${shop[1]}"/>
     <text x="350" y="155" text-anchor="middle" font-size="${Math.min(27, 480 / shop[0].length)}" class="sign" fill="#1d1a22">${esc(shop[0])}</text>
@@ -4705,6 +5185,7 @@ function drawScene() {
     if (!pair) s += standing(myDoll({ off: State.variables.show ? State.variables.show.off : [] }), 342, 1.8, me());
   }
   if (pair) { const scale = 2.35; s += `<rect width="700" height="300" fill="#17141b" opacity=".34"/>` + standing(myDoll({ off: State.variables.close?.off || [] }), 292, scale, me()) + standing(pair[0], 408, scale, pair[1] || {}); }
+  if (!indoors) s += skyPaint('front');
   $('view').innerHTML = s; $('view').style.display = place === 'Map' ? 'none' : '';
 }
 
@@ -4725,7 +5206,7 @@ function render() {
     return `<section class="${x < 25 ? 'low' : ''}"><div><span>${n[0].toUpperCase() + n.slice(1)}</span><span>${x}</span></div><i><b style="width:${x}%"></b></i></section>`;
   }).join('');
   $('needs').innerHTML += [['Stress', stress()], ...(v.noDesire ? [] : [['Arousal', desire()]])].map(([n, x]) => `<section class="${x > 70 ? 'low' : ''}"><div><span>${n}</span><span>${x}</span></div><i><b style="width:${x}%"></b></i></section>`).join('');
-  $('extra').textContent = testing ? 'Just testing. Your real run is safe.' : [DAYNAMES[weekday()], god() && 'God mode', all.areas[areaNow()].name, 'Can collecting: ' + setup.canLevel().name, v.boots && 'Work boots', v.minutes < v.sickUntil && 'Sick', ...lifeLine()].filter(Boolean).join(' · ');
+  $('extra').textContent = testing ? 'Just testing. Your real run is safe.' : [DAYNAMES[weekday()], skyShort(), god() && 'God mode', all.areas[areaNow()].name, 'Can collecting: ' + setup.canLevel().name, v.boots && 'Work boots', v.minutes < v.sickUntil && 'Sick', ...lifeLine()].filter(Boolean).join(' · ');
   drawJournal(); drawPeople(); drawBag(); drawYou();
   sure = false; $('new').textContent = testing ? 'Stop the test' : 'Start over'; $('make').hidden = $('god').hidden = $('devbtn').hidden = !!testing;
   $('god').textContent = god() ? 'God mode: on (tap to go back to your real stats)' : 'God mode: off'; $('god').setAttribute('aria-pressed', god());
@@ -4745,7 +5226,7 @@ $('story').addEventListener('click', e => {
   if (testing && place === 'TestDone') return endTest();
   const onMap = place === 'Map', since = State.variables.minutes, was = place;
   run();
-  if (['Create', 'Crime', 'Lift', 'House', 'Caught', 'Station', 'Jail', 'Stage', 'Private', 'Kinks', 'Play', 'Meet', 'Close', 'After', 'Sight', 'Dare', 'Struggle', 'Row', 'Client'].includes(was) && !testing) { /* the creator decides */ }
+  if (['Create', 'Crime', 'Lift', 'House', 'Caught', 'Station', 'Jail', 'Stage', 'Private', 'Kinks', 'Play', 'Meet', 'Close', 'After', 'Sight', 'Dare', 'Struggle', 'Exam', 'Row', 'Client'].includes(was) && !testing) { /* the creator decides */ }
   else if (testing && was === 'Close') place = State.variables.close ? 'Close' : 'TestDone';
   else if (was === 'Fight') place = State.variables.fight ? 'Fight' : place;            // fights and stories decide where they go
   else if (was === 'Story') { /* already set */ }
@@ -4762,7 +5243,7 @@ $('story').addEventListener('click', e => {
   if (foe && place !== 'Collapse') startFight(foe, place);
   else if (tale && !['Collapse', 'Story', 'Fight'].includes(place) && canBegin(tale)) startStory(tale, place);
   else if (moment && !testing && !['Collapse', 'Story', 'Fight'].includes(place) && playMoment(moment, place)) { /* the player's own scene */ }
-  else if (!testing && !['Event', 'Story', 'Fight', 'Collapse', 'Create', 'Start', 'Caught', 'Station', 'House', 'Stage', 'Private', 'Kinks', 'Play', 'Meet', 'Close', 'After', 'Sight', 'Dare', 'Struggle', 'Row', 'Client', 'Club', 'Dressing'].includes(was) && !['Caught', 'Station', 'House', 'Stage', 'Private', 'Kinks', 'Play', 'Meet', 'Close', 'After', 'Sight', 'Dare', 'Struggle', 'Row', 'Client', 'Club', 'Dressing'].includes(place) && State.variables.minutes !== since) {   // events only when time has passed
+  else if (!testing && !['Event', 'Story', 'Fight', 'Collapse', 'Create', 'Start', 'Caught', 'Station', 'House', 'Stage', 'Private', 'Kinks', 'Play', 'Meet', 'Close', 'After', 'Sight', 'Dare', 'Struggle', 'Exam', 'Row', 'Client', 'Club', 'Dressing'].includes(was) && !['Caught', 'Station', 'House', 'Stage', 'Private', 'Kinks', 'Play', 'Meet', 'Close', 'After', 'Sight', 'Dare', 'Struggle', 'Exam', 'Row', 'Client', 'Club', 'Dressing'].includes(place) && State.variables.minutes !== since) {   // events only when time has passed
     if (spotted(place)) { render(); return $('clock').scrollIntoView({ block: 'nearest' }); }
     if (exposure() && State.variables.boldOK && onStreet(place)) { render(); return $('clock').scrollIntoView({ block: 'nearest' }); }      // nothing else interrupts, and nobody picks a fight
     if (patrol(place)) { render(); return $('clock').scrollIntoView({ block: 'nearest' }); }

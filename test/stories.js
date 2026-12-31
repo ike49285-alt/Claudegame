@@ -29,7 +29,8 @@ for (const s of Object.values(all.stories)) {
   if (ends['NEVER ENDED']) oops(s.name + ': did not end ' + ends['NEVER ENDED'] + ' times'); if (ends['The end']) oops(s.name + ': an ending has no name (' + ends['The end'] + ')');
   console.log(s.name + ': ' + s.scenes.length + ' scenes, ' + paths.size + ' different routes, about ' + (len.reduce((a, b) => a + b) / len.length).toFixed(1) + ' scenes each'); console.log(ends);
 }
-// everyone in the cast can actually be met, and their gifts and places exist
-for (const p of Object.values(all.people)) { if (!p.week.length) oops(p.name + ' is never anywhere'); for (const w of p.week) { if (!own(PLACES, w.place) && !all.places[w.place] && !all.areas[w.place]) oops(p.name + ': unknown place ' + w.place); const pl = all.places[w.place]; let ok = false; for (let m = 0; m < 7 * 1440; m += 30) { State.variables = { minutes: m }; if (whereIs(p) === w.place && (!pl || isTime(pl.when))) ok = true; } if (!ok) oops(p.name + ' can never be found at ' + w.place + ' (' + w.when + ')'); } for (const i of [...p.loves, ...p.hates]) if (!all.items[i]) oops(p.name + ': unknown item ' + i); }
+// everyone in the cast can actually be met, and their gifts and places exist (as somebody living in halls)
+State.variables.home = { dorm: true };
+for (const p of Object.values(all.people)) { if (!p.week.length) oops(p.name + ' is never anywhere'); for (const w of p.week) { if (!own(PLACES, w.place) && !all.places[w.place] && !all.areas[w.place]) oops(p.name + ': unknown place ' + w.place); const pl = all.places[w.place]; let ok = false; for (let m = 0; m < 7 * 1440; m += 30) { State.variables = { minutes: m, home: { dorm: true } }; if (whereIs(p) === w.place && (!pl || isTime(pl.when))) ok = true; } if (!ok) oops(p.name + ' can never be found at ' + w.place + ' (' + w.when + ')'); } for (const i of [...p.loves, ...p.hates]) if (!all.items[i]) oops(p.name + ': unknown item ' + i); }
 console.log(bad ? bad + ' problems' : 'All stories fine');`;
 (0, eval)(stub + x + body + '\n}');
