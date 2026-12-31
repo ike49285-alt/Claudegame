@@ -37,5 +37,17 @@ for (const style of ['reads the mood', 'presses anything', 'rushes']) for (const
   }
   console.log(style.padEnd(18), t.padEnd(7), 'went', (q / n).toFixed(0), 'of 100 | turns', (len / n).toFixed(1), '| asked to slow down', (waits / n).toFixed(2), '| stopped early', (stops / n * 100).toFixed(0) + '%', t === 'home' ? '| liking +' + (like0 / n).toFixed(1) : '| paid $' + (tips / n).toFixed(0) + ' of $13');
 }
+// the struggling game: every limit, and the word at every point
+{ let n = 0, turns = 0, fun = 0; for (const id of ['ilse1', 'rook1', 'priya1']) for (let i = 0; i < 600; i++) {
+  reset({ kinks: { struggle: true } }); startStruggle(id); const ok = State.variables.str.ok = { chase: !!random(0, 1), hold: !!random(0, 1), talk: !!random(0, 1) }; let k = 0;
+  draw('Struggle').find(l => /see you try/.test(l[0]))[1](); const stopAt = i % 3 ? 99 : random(1, 7);
+  while (State.variables.str && k++ < 60) {
+    State.variables.msg = ''; const l = draw('Struggle'), s = State.variables.str, need = STR_CUES[s.cue].need, word = l.find(z => /lamplighter/.test(z[0]));
+    if (!word) oops('no way to say the word'); if (need && !ok[need]) oops('off the table, but it happened: ' + s.cue); fun = Math.max(fun, s.fun);
+    if (k >= stopAt) { word[1](); if (State.variables.str) oops('the word did not stop it'); break; }
+    const m = l.filter(z => !/lamplighter|yourself lose/.test(z[0])); m[random(0, m.length - 1)][1](); turns++;
+  }
+  n++; if (k >= 60) oops('struggling never ends'); if (/undefined|NaN/.test(State.variables.msg || '')) oops('broken text after struggling: ' + State.variables.msg);
+} console.log('struggling'.padEnd(20), 'turns', (turns / n).toFixed(1)); }
 console.log(bad ? bad + ' problems' : 'All encounters fine');`;
 (0, eval)(stub + x + body + '\n}');

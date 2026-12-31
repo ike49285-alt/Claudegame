@@ -10,6 +10,7 @@ A text survival game that runs as one self-contained HTML page. No framework, no
 - `node test/night.js` plays a month of dancing and sex work. Run it after changing pay, tips or risk.
 - `node test/meet.js` plays every stranger both ways and thousands of intimate encounters, and checks for broken text and dead ends. Run it after changing `strangers.js`, `moves.js` or `meet.js`.
 - `node test/bold.js` plays every dare at several levels of boldness, and every way of being spotted. Run it after changing `bold.js`.
+- `node test/dark.js` ignores, works off and switches off a debt to Crane, and checks what each rough memory takes. Run it after changing `dark.js` or `rough.js`.
 - `node test/run-balance.js` simulates fights, attack odds and physique over time. Run it after changing any numbers.
 
 ## Files
@@ -34,6 +35,7 @@ A text survival game that runs as one self-contained HTML page. No framework, no
 - `src/night.js`: Marigold House, sex work, chastity, and the clinic. Numbers are in `NIGHT`.
 - `src/kinks.js`: what the player and other people are into, talking about it, trying it together (`PLAY`), crossdressing, makeup, and the makeover game (`ORDERS`). The list itself is `KINKS` in `src/events.js`.
 - `src/bold.js`: going out undressed: the Boldness skill, being spotted (`SIGHTS`) and dares (`DARES`). Numbers are in `BOLD`.
+- `src/rough.js` and `src/dark.js`: the rough side: being taken, blackmailed and betrayed, and what Crane does about late debts. Stories are in the first, rules in the second. Struggling, the agreed kink, is in `dark.js` too.
 - `src/template.html`: layout, styles, scenery drawings, and the click handler that moves the player around.
 
 - `android/`: the Android app, a WebView around `index.html`. `app-page.js` adds an updater that downloads `index.html` from `main`, so **anything pushed to `main` reaches the player's phone**: only push there when the tests pass. The app falls back to its built-in copy if an update doesn't start. A new APK is only needed when `android/` changes. `debug.keystore` is a public test key: don't use it for a store release, and don't replace it, or updates won't install over older builds.
@@ -54,6 +56,7 @@ A text survival game that runs as one self-contained HTML page. No framework, no
 - Sex work and chastity are always chosen: the player can say no, stop, or switch either off, and giving a partner the key is an act of trust, so they can say no when asked for it. The only sure way to get it back in the story is a breakup, which leaves them at -50 or lower. The player can work while locked, and the keyholder's `keymood` decides how they take it. The switch under "You" is a setting for the person playing: keep it. Never add forced versions. Nothing explicit goes in this repo.
 - Encounters can shift: talk to fight, fight to talk, talk to a drink, a drink to being close. A fight never leads to anything intimate, being close never turns into a fight, and clothes get torn but never come off in a fight. In `Close`, "Stop here" is always on screen and costs nothing, and if the other person asks to slow down, the player can't push past it. The player's own moves can be explicit, so they must never be sent online or put in this repo.
 - In text about somebody else, verbs follow the name ("Cass laughs") or the pronoun ("they laugh"), so use the helpers.
+- The rough side is things done to the character that they didn't choose. It's never sexual: not what happens, not what's threatened, not what's hinted at, and it has no private-moment slots. The player can switch it off, and there's always a way out that doesn't need money. Struggling is separate: two people agree to it on screen first, limits are respected, the word is always on screen, and it always works.
 - Kinks are off until the player turns them on, and anything that's off never comes up. Both people have to have said yes, a stop word or "not today" always works and never costs anything, and a mismatch is a kind conversation. Forcefem is a game two people agreed to: keep the agreement and the way out on screen. No real coercion, no age play.
 - Going out undressed is off until the player switches it on. Covering up always works, for free, at any moment. Nobody touches or follows the player, and no fight starts while they're undressed. People who mind are allowed to mind: backing off from them is the good answer.
 - Dancing has no set length: every move takes one minute, tips land as it goes, and dry up (`stale`) when the player stays on too long. The player sets the limit. Refusing a request, a private dance or a touch never costs them, and nobody lays a hand on them.

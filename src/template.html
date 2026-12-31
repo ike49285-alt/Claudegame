@@ -120,6 +120,7 @@ let place = 'Start', saved, links = [], sure = false, testing = null;
 /*KINKS*/
 /*MEET*/
 /*BOLD*/
+/*DARK*/
 
 /*DEV*/
 
@@ -205,7 +206,7 @@ $('story').addEventListener('click', e => {
   if (testing && place === 'TestDone') return endTest();
   const onMap = place === 'Map', since = State.variables.minutes, was = place;
   run();
-  if (['Create', 'Crime', 'Lift', 'House', 'Caught', 'Station', 'Jail', 'Stage', 'Private', 'Kinks', 'Play', 'Meet', 'Close', 'After', 'Sight', 'Dare', 'Row', 'Client'].includes(was) && !testing) { /* the creator decides */ }
+  if (['Create', 'Crime', 'Lift', 'House', 'Caught', 'Station', 'Jail', 'Stage', 'Private', 'Kinks', 'Play', 'Meet', 'Close', 'After', 'Sight', 'Dare', 'Struggle', 'Row', 'Client'].includes(was) && !testing) { /* the creator decides */ }
   else if (testing && was === 'Close') place = State.variables.close ? 'Close' : 'TestDone';
   else if (was === 'Fight') place = State.variables.fight ? 'Fight' : place;            // fights and stories decide where they go
   else if (was === 'Story') { /* already set */ }
@@ -222,7 +223,7 @@ $('story').addEventListener('click', e => {
   if (foe && place !== 'Collapse') startFight(foe, place);
   else if (tale && !['Collapse', 'Story', 'Fight'].includes(place) && canBegin(tale)) startStory(tale, place);
   else if (moment && !testing && !['Collapse', 'Story', 'Fight'].includes(place) && playMoment(moment, place)) { /* the player's own scene */ }
-  else if (!testing && !['Event', 'Story', 'Fight', 'Collapse', 'Create', 'Start', 'Caught', 'Station', 'House', 'Stage', 'Private', 'Kinks', 'Play', 'Meet', 'Close', 'After', 'Sight', 'Dare', 'Row', 'Client', 'Club', 'Dressing'].includes(was) && !['Caught', 'Station', 'House', 'Stage', 'Private', 'Kinks', 'Play', 'Meet', 'Close', 'After', 'Sight', 'Dare', 'Row', 'Client', 'Club', 'Dressing'].includes(place) && State.variables.minutes !== since) {   // events only when time has passed
+  else if (!testing && !['Event', 'Story', 'Fight', 'Collapse', 'Create', 'Start', 'Caught', 'Station', 'House', 'Stage', 'Private', 'Kinks', 'Play', 'Meet', 'Close', 'After', 'Sight', 'Dare', 'Struggle', 'Row', 'Client', 'Club', 'Dressing'].includes(was) && !['Caught', 'Station', 'House', 'Stage', 'Private', 'Kinks', 'Play', 'Meet', 'Close', 'After', 'Sight', 'Dare', 'Struggle', 'Row', 'Client', 'Club', 'Dressing'].includes(place) && State.variables.minutes !== since) {   // events only when time has passed
     if (spotted(place)) { render(); return $('clock').scrollIntoView({ block: 'nearest' }); }
     if (exposure() && State.variables.boldOK && onStreet(place)) { render(); return $('clock').scrollIntoView({ block: 'nearest' }); }      // nothing else interrupts, and nobody picks a fight
     if (patrol(place)) { render(); return $('clock').scrollIntoView({ block: 'nearest' }); }
@@ -233,7 +234,7 @@ $('story').addEventListener('click', e => {
   }
   render(); if (!onMap || place !== 'Map') $('clock').scrollIntoView({ block: 'nearest' });
 });
-$('ylist').addEventListener('click', e => { if (e.target.closest('[data-editme]')) { if (place !== 'Create') State.variables.meBack = place; meDraft = null; place = 'Create'; $('you').open = false; render(); return $('story').scrollIntoView({ block: 'start' }); } if (e.target.closest('[data-kinks]')) { if (place !== 'Kinks') State.variables.kinkBack = place; place = 'Kinks'; $('you').open = false; render(); return $('story').scrollIntoView({ block: 'start' }); } if (e.target.closest('[data-boldok]')) { const v = State.variables; v.boldOK = !v.boldOK; if (!v.boldOK && onStreet(place)) getDressed(); return render(); } if (e.target.closest('[data-trade]')) { State.variables.noTrade = !State.variables.noTrade; return render(); } if (e.target.closest('[data-lockon]')) { const v = State.variables; v.noLock = !v.noLock; if (v.noLock) unlock(); return render(); } if (e.target.closest('[data-picklock]')) { pickLock(); return render(); } if (e.target.closest('[data-desire]')) { const v = State.variables; v.noDesire = !v.noDesire; render(); } const off = e.target.closest('[data-off]'); if (off) { takeOff(off.dataset.off); render(); } else if (e.target.closest('[data-write]')) { const t = str($('wtext').value, 60); if (t) { addMark($('wpart').value, 'writing', t); render(); } } });
+$('ylist').addEventListener('click', e => { if (e.target.closest('[data-editme]')) { if (place !== 'Create') State.variables.meBack = place; meDraft = null; place = 'Create'; $('you').open = false; render(); return $('story').scrollIntoView({ block: 'start' }); } if (e.target.closest('[data-kinks]')) { if (place !== 'Kinks') State.variables.kinkBack = place; place = 'Kinks'; $('you').open = false; render(); return $('story').scrollIntoView({ block: 'start' }); } if (e.target.closest('[data-rough]')) { State.variables.rough = !roughOn(); return render(); } if (e.target.closest('[data-boldok]')) { const v = State.variables; v.boldOK = !v.boldOK; if (!v.boldOK && onStreet(place)) getDressed(); return render(); } if (e.target.closest('[data-trade]')) { State.variables.noTrade = !State.variables.noTrade; return render(); } if (e.target.closest('[data-lockon]')) { const v = State.variables; v.noLock = !v.noLock; if (v.noLock) unlock(); return render(); } if (e.target.closest('[data-picklock]')) { pickLock(); return render(); } if (e.target.closest('[data-desire]')) { const v = State.variables; v.noDesire = !v.noDesire; render(); } const off = e.target.closest('[data-off]'); if (off) { takeOff(off.dataset.off); render(); } else if (e.target.closest('[data-write]')) { const t = str($('wtext').value, 60); if (t) { addMark($('wpart').value, 'writing', t); render(); } } });
 $('bare').addEventListener('click', e => { if (!e.target.closest('[data-cover]')) return; getDressed(1); setup.say('You get your clothes on.'); render(); });
 $('blist').addEventListener('click', e => {
   const w = e.target.closest('[data-wear]'); if (w) { wearItem(w.dataset.wear); return render(); }

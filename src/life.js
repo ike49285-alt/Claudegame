@@ -54,10 +54,10 @@ function lifeAfterFight(how, foe) { if (foe.wants !== 'spar') addStress({ win: 2
 /* Crane's collector turns up when a loan is late, at most once a day. */
 function collector(dest) {
   const v = State.variables, l = v.loan;
-  if (!l || god() || !onStreet(dest) || v.minutes < l.dueAt + 1440 || v.minutes < (l.seen || 0) + 1440 || random(1, 100) > 25) return null;
+  if (!l || god() || !onStreet(dest) || (l.lateAt ? lateDays() < 1 : v.minutes < l.dueAt + 1440) || v.minutes < (l.seen || 0) + 1440 || random(1, 100) > (roughOn() ? Math.min(50, 22 + lateDays() * 2) : 25)) return null;
   l.seen = v.minutes; return all.foes.collect1;
 }
-function payLoan(n) { const v = State.variables; if (!v.loan) return; v.loan.owed = Math.max(0, Math.round((v.loan.owed - n) * 100) / 100); if (v.loan.owed < 1) { delete v.loan; setup.say('You\'re square with Crane.'); } }
+function payLoan(n) { const v = State.variables; if (!v.loan) return; v.loan.owed = Math.max(0, Math.round((v.loan.owed - n) * 100) / 100); if (n >= 20 && v.loan.lateAt) v.loan.lateAt = Math.min(v.minutes, v.loan.lateAt + 2 * 1440); if (v.loan.owed < 1) { delete v.loan; setup.say('You\'re square with Crane.'); } }
 
 /* ---------- private moments: blank unless the player has written something for them ---------- */
 function playMoment(name, back) {
@@ -143,9 +143,10 @@ PASSAGES.Lender = () => {
     o += '"I don\'t do paperwork," he says. "I do memory. You bring back a fifth on top, inside a week. After that it gets heavier."\n';
     for (const n of LIFE.loans) o += go(`Borrow $${n} (pay back $${n * LIFE.interest} within a week)`, () => { setup.earn(n); v.loan = { owed: Math.round(n * LIFE.interest), cap: Math.round(n * LIFE.cap), dueAt: v.minutes + LIFE.week }; addStress(4); setup.say('He counts it out in soft old bills. It takes no time at all.'); });
   } else {
-    o += `"${cashText(l.owed)}," he says without opening the notebook. ${v.minutes > l.dueAt ? 'It\'s late, and it\'s growing.' : `It's due ${days(l.dueAt - v.minutes)}.`}\n`;
+    o += `"${cashText(l.owed)}," he says without opening the notebook. ${v.minutes > l.dueAt || l.lateAt ? 'It\'s late, and it\'s growing.' : `It's due ${days(l.dueAt - v.minutes)}.`}\n`;
     if (v.money >= l.owed) o += go(`Pay it all (${cashText(l.owed)})`, () => { const n = l.owed; setup.earn(-n); addStress(-15); payLoan(n); });
     if (v.money >= 20 && l.owed > 20) o += go('Pay $20', () => { setup.earn(-20); payLoan(20); });
+    o += badJob(go);
     if (v.errand !== setup.day()) o += go(`Run an errand for him (3 hr, $${LIFE.errand} off, street smarts helps)`, () => { v.errand = setup.day(); const bad = random(1, 100) <= helped({ risk: 40, trait: 'smarts' }); learn('smarts', bad ? .8 : 1.6); if (!setup.pass(3)) return; if (bad) { setup.say('Somebody was waiting at the address, and it wasn\'t the person you were sent to see.'); v.pend = 'tough1'; } else { setup.say('You deliver an envelope and don\'t ask.'); payLoan(LIFE.errand); } });
   }
   return o + back();

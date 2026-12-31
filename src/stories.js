@@ -41,6 +41,8 @@ function holds(c) {
     case 'notinto': return !kinkLevel(c.a);
     case 'shares': return kinkLevel(c.a) > 0 && !!all.people[v.withWho]?.kinks[c.a];
     case 'played': return v.lastPlay?.kink === c.a;
+    case 'rough': return roughOn() && setup.day() >= (c.n || 0) && !(c.a === 'crane' && crimeBossGone());
+    case 'owes': return roughOn() && !!v.loan && !crimeBossGone() && lateDays() >= (c.n || 0);
     case 'exposed': return exposure() > 0;
     case 'dared': return Object.keys(v.dares || {}).length > 0;
     case 'crossed': return crossed();
@@ -102,7 +104,7 @@ function chooseStory(s, scene, c, back) {
   const v = State.variables;
   if (!c) return moveOn(s, scene, '', back);
   const bad = resolve(c) === 'bad', nextId = bad && c.badNext ? c.badNext : c.next;
-  if (c.mark && !bad) v.marks = { ...v.marks, [c.mark]: 1 };
+  if (c.mark && !bad) { v.marks = { ...v.marks, [c.mark]: 1 }; if (own(MARK_FX, c.mark)) MARK_FX[c.mark](v); }
   if (v.pend && !v.collapsed) {                          // a fight comes first, and how it ends picks the scene
     v.afterFight = { id: s.id, from: scene.id, win: c.onWin || nextId, lose: c.onLose || nextId, flee: c.onFlee || nextId, ownLoss: !!c.onLose };
     setTale(s.id, { ...taleOf(s.id), at: nextId || scene.id });

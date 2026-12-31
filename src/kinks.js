@@ -73,7 +73,7 @@ function kinkTalk(p, go) {
         + go(`Ask what ${w.they} like${w.s}`, () => { const k = left.find(x => p.kinks[x]); if (!k) { setNpc(p.id, { kinkDay: day }); v.kinkTalk = ''; like(p.id, 2); return setup.say(`"I'm easy," ${w.they} say${w.s}. "I like it when you stay for breakfast."`); } say(k, () => { like(p.id, 6); addDesire(6); setup.say(`It takes ${w.them} two goes to start the sentence. It's ${KINKS[k][3]}. "Is that strange?" You tell ${w.them} it isn't.`); }); }) + '</div>\n';
     }
   }
-  const able = shared(p).filter(k => PLAY[k]); if (n.dating && able.length) o += n.play === day && !god() ? '' : link(v.kinkPick === p.id ? 'Not now' : 'Try something you\'re both into (2 hr)', 'with:' + p.id, () => { v.kinkPick = v.kinkPick === p.id ? '' : p.id; }) + '\n' + (v.kinkPick === p.id ? '<div class="gifts">' + able.map(k => link(KINKS[k][0], 'Play', () => { v.kinkPick = ''; v.play = { who: p.id, kink: k, beat: 0 }; v.goTo = 'Play'; })).join('') + '</div>\n' : '');
+  const able = shared(p).filter(k => PLAY[k]); if (n.dating && able.length) o += n.play === day && !god() ? '' : link(v.kinkPick === p.id ? 'Not now' : 'Try something you\'re both into (2 hr)', 'with:' + p.id, () => { v.kinkPick = v.kinkPick === p.id ? '' : p.id; }) + '\n' + (v.kinkPick === p.id ? '<div class="gifts">' + able.map(k => link(KINKS[k][0], 'Play', () => { v.kinkPick = ''; if (k === 'struggle') { startStruggle(p.id); v.goTo = 'Struggle'; return; } v.play = { who: p.id, kink: k, beat: 0 }; v.goTo = 'Play'; })).join('') + '</div>\n' : '');
   return o + makeoverTalk(p, go);
 }
 
@@ -90,6 +90,7 @@ const PLAY = {
   cross: { ask: w => `${w.N} holds the wardrobe door open, and looks from it to you. "Go on, then," ${w.they} say${w.s}. "Show me. Take as long as you like."`, go: w => `You come out before you've lost your nerve. ${w.N} doesn't say anything for a second. Then ${w.they} make${w.s} a little circle with one finger: turn around. You turn around. "There you are," ${w.they} say${w.s}.`, on: 'Walk over there like you own the place', after: w => `Much later, ${w.they} hang${w.s} everything up for you, properly, on the good hangers. "These stay here," says ${w.N}. "So you've got no excuse."` }
 };
 PASSAGES.Play = () => {
+  if (State.variables.play?.kink === 'struggle') { const id = State.variables.play.who; delete State.variables.play; startStruggle(id); return PASSAGES.Struggle(); }
   const v = State.variables, q = v.play, p = q && all.people[q.who], P = q && PLAY[q.kink]; if (!p || !P) return link('Go on', 'Play', () => { delete v.play; place = 'Street'; });
   const w = who(p), home = 'with:' + p.id, go = (label, f) => link(label, 'Play', f) + '\n', out = text => { delete v.play; setup.say(text); place = home; };
   if (!q.beat) return `${P.ask(w)}\nYou've agreed on a word, and it's "lamplighter". If either of you says it, everything stops, and nobody has to explain.\n`
