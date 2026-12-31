@@ -12,7 +12,7 @@ A text survival game that runs as one self-contained HTML page. No framework, no
 - `node test/bold.js` plays every dare at several levels of boldness, and every way of being spotted. Run it after changing `bold.js`.
 - `node test/dark.js` ignores, works off and switches off a debt to Crane, and checks what each rough memory takes. Run it after changing `dark.js` or `rough.js`.
 - `node test/weather.js` checks a year of weather and nights out in each season. Run it after changing `weather.js` or `skydata.js`.
-- `node test/uni.js` plays twelve weeks of different kinds of student. Run it after changing `uni.js`, or anything about pay.
+- `node test/uni.js` plays whole degrees week by week for different kinds of student, checks the calendar, and follows the student loan for twenty years. Run it after changing `uni.js`, `courses.js`, `calendar.js`, `tuition.js`, or anything about pay.
 - `node test/run-balance.js` simulates fights, attack odds and physique over time. Run it after changing any numbers.
 
 ## Files
@@ -38,8 +38,12 @@ A text survival game that runs as one self-contained HTML page. No framework, no
 - `src/kinks.js`: what the player and other people are into, talking about it, trying it together (`PLAY`), crossdressing, makeup, and the makeover game (`ORDERS`). The list itself is `KINKS` in `src/events.js`.
 - `src/bold.js`: going out undressed: the Boldness skill, being spotted (`SIGHTS`) and dares (`DARES`). Numbers are in `BOLD`.
 - `src/rough.js` and `src/dark.js`: the rough side: being taken, blackmailed and betrayed, and what Crane does about late debts. Stories are in the first, rules in the second. Struggling, the agreed kink, is in `dark.js` too.
-- `src/skydata.js` and `src/weather.js`: warmth and rainproofing for each garment, the outfitter, weather events, and the rules: sky, seasons (28 days each), getting wet, cold and hot, clothes wearing down, and the forecast. The sky is worked out from the clock and `v.skySeed`, never stored.
-- `src/campus.js` and `src/uni.js`: Haven City University, where a run begins. People, stories and events are in the first; halls, fees, lectures, exams and the degree are in the second. A room in halls is `v.home` with `dorm: true`.
+- `src/skydata.js` and `src/weather.js`: warmth and rainproofing for each garment, the outfitter, weather events, and the rules: sky, seasons, getting wet, cold and hot, clothes wearing down, and the forecast. The sky is worked out from the clock and `v.skySeed`, never stored.
+- `src/calendar.js`: dates. Twelve 30-day months, and five holidays that sit between months. Day 1 is Monday, September 1.
+- `src/campus.js`: Haven City University, where a run begins: people, stories and events.
+- `src/courses.js`: the course catalog (`MAJORS`, `CORE`, `ELECTIVES`) and the holidays. Plain data. Course ids come from their order, so only ever add to the end of a list.
+- `src/uni.js`: terms, the timetable, registration, studying, exams, grades, the degree, halls, and skipping a week. A room in halls is `v.home` with `dorm: true`.
+- `src/tuition.js`: what it costs: the bill, textbooks, the student loan and paying it back. Numbers are in `BILL`.
 - `src/template.html`: layout, styles, scenery drawings, and the click handler that moves the player around.
 
 - `android/`: the Android app, a WebView around `index.html`. `app-page.js` adds an updater that downloads `index.html` from `main`, so **anything pushed to `main` reaches the player's phone**: only push there when the tests pass. The app falls back to its built-in copy if an update doesn't start. A new APK is only needed when `android/` changes. `debug.keystore` is a public test key: don't use it for a store release, and don't replace it, or updates won't install over older builds.
@@ -68,6 +72,8 @@ A text survival game that runs as one self-contained HTML page. No framework, no
 - The city is populated entirely by adults, and all of them are men or trans women. No children exist anywhere in this world: never mention any, or anybody growing up or being born in the city. Women here are written as women, without comment. The player picks their own character freely.
 - Everyone is 18 or older. The code enforces it for the player and for anyone made in the maker: keep it that way.
 - Paper dolls are never bare: with nothing on they wear an outfit of leaves that covers what underwear would, the pose stays neutral, and only coats, hats, glasses and shoes come off in scenes.
+- A degree is 120 credits and takes about four years, like a real one. Don't shorten it: `quietWeek` is what makes it playable.
+- Tuition is predatory on purpose, about 80 hours a week of labor hall pay for a term's bill, and the joke is always on the lenders and never on the people who owe. The income plan is the way out that doesn't need money. Student debt never leads to violence: that's Crane.
 - The university is a place for grown adults who came to it late, with jobs and histories. Never write it as a school, never write a student as young, and nobody who grades the player can be romanced.
 - Weather makes choices matter and never kills a beginner: starting clothes are safe in autumn, there's always a free warm place on a freezing night, and nothing flashes when it's drawn (no lightning).
 - Learn from other games' systems if it helps, but all code and text here is our own.

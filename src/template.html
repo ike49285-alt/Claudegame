@@ -127,7 +127,7 @@ let place = 'Start', saved, links = [], sure = false, testing = null;
 /*DEV*/
 
 const SHOPS = {
-  Bursar: ['Bursar', '#c9a05c'], Exam: ['Great hall', '#a8a29a'],
+  Registry: ['Registry', '#8fae82'], Books: ['Library', '#8fae82'], Bursar: ['Bursar', '#c9a05c'], Exam: ['Great hall', '#a8a29a'],
   Market: ['24 hr market', '#d98b4a'], Laundromat: ['Laundromat', '#7fa9b5'], 'Soup Kitchen': ['Soup kitchen', '#c9a05c'],
   'Labor Hall': ['Labor hall', '#a8a29a'], Hostel: ['Hostel', '#b56b6b'], Room: ['Varga Building', '#b3a08d'], Landlord: ['Building office', '#a8a29a'], Lender: ['The Lantern', '#b56b6b'], Parlor: ['Ink', '#8fae82'], Station: ['Police', '#7f93b5'], Jail: ['City jail', '#8d8a90'], House: ['', '#3b3547'], Club: ['Marigold House', '#c9a05c'], Stage: ['Marigold House', '#c9a05c'], Client: ['', '#6a4a52'], Clinic: ['Clinic', '#9db8ac'], Play: ['', '#6a4a52'], Collapse: ['Clinic', '#9db8ac']
 };
@@ -185,14 +185,14 @@ function render() {
   $('story').innerHTML = (v.msg ? `<p id="msg">${fill(esc(v.msg))}</p>` : '') +
     fill(body.split('\n').filter(l => l.trim()).map(l => /^<(button|h2|div)/.test(l) ? l : `<p>${l}</p>`).join(''));
   v.msg = '';
-  $('clock').textContent = `Day ${setup.day()}, ${setup.clock()}`;
+  $('clock').textContent = `${shortDate(absDay())}, ${setup.clock()}`;
   $('cash').textContent = setup.cash();
   $('needs').innerHTML = ['thirst', 'hunger', 'energy', 'hygiene'].map(n => {
     const x = Math.round(v[n]);
     return `<section class="${x < 25 ? 'low' : ''}"><div><span>${n[0].toUpperCase() + n.slice(1)}</span><span>${x}</span></div><i><b style="width:${x}%"></b></i></section>`;
   }).join('');
   $('needs').innerHTML += [['Stress', stress()], ...(v.noDesire ? [] : [['Arousal', desire()]])].map(([n, x]) => `<section class="${x > 70 ? 'low' : ''}"><div><span>${n}</span><span>${x}</span></div><i><b style="width:${x}%"></b></i></section>`).join('');
-  $('extra').textContent = testing ? 'Just testing. Your real run is safe.' : [DAYNAMES[weekday()], skyShort(), god() && 'God mode', all.areas[areaNow()].name, 'Can collecting: ' + setup.canLevel().name, v.boots && 'Work boots', v.minutes < v.sickUntil && 'Sick', ...lifeLine()].filter(Boolean).join(' · ');
+  $('extra').textContent = testing ? 'Just testing. Your real run is safe.' : [DAYNAMES[weekday()], `Day ${setup.day()}`, skyShort(), god() && 'God mode', all.areas[areaNow()].name, 'Can collecting: ' + setup.canLevel().name, v.boots && 'Work boots', v.minutes < v.sickUntil && 'Sick', ...lifeLine()].filter(Boolean).join(' · ');
   drawJournal(); drawPeople(); drawBag(); drawYou();
   sure = false; $('new').textContent = testing ? 'Stop the test' : 'Start over'; $('make').hidden = $('god').hidden = $('devbtn').hidden = !!testing;
   $('god').textContent = god() ? 'God mode: on (tap to go back to your real stats)' : 'God mode: off'; $('god').setAttribute('aria-pressed', god());
@@ -229,7 +229,7 @@ $('story').addEventListener('click', e => {
   if (foe && place !== 'Collapse') startFight(foe, place);
   else if (tale && !['Collapse', 'Story', 'Fight'].includes(place) && canBegin(tale)) startStory(tale, place);
   else if (moment && !testing && !['Collapse', 'Story', 'Fight'].includes(place) && playMoment(moment, place)) { /* the player's own scene */ }
-  else if (!testing && !['Event', 'Story', 'Fight', 'Collapse', 'Create', 'Start', 'Caught', 'Station', 'House', 'Stage', 'Private', 'Kinks', 'Play', 'Meet', 'Close', 'After', 'Sight', 'Dare', 'Struggle', 'Exam', 'Row', 'Client', 'Club', 'Dressing'].includes(was) && !['Caught', 'Station', 'House', 'Stage', 'Private', 'Kinks', 'Play', 'Meet', 'Close', 'After', 'Sight', 'Dare', 'Struggle', 'Exam', 'Row', 'Client', 'Club', 'Dressing'].includes(place) && State.variables.minutes !== since) {   // events only when time has passed
+  else if (!testing && !['Event', 'Story', 'Fight', 'Collapse', 'Create', 'Start', 'Caught', 'Station', 'House', 'Stage', 'Private', 'Kinks', 'Play', 'Meet', 'Close', 'After', 'Sight', 'Dare', 'Struggle', 'Exam', 'Registry', 'Books', 'Row', 'Client', 'Club', 'Dressing'].includes(was) && !['Caught', 'Station', 'House', 'Stage', 'Private', 'Kinks', 'Play', 'Meet', 'Close', 'After', 'Sight', 'Dare', 'Struggle', 'Exam', 'Registry', 'Books', 'Row', 'Client', 'Club', 'Dressing'].includes(place) && State.variables.minutes !== since) {   // events only when time has passed
     if (spotted(place)) { render(); return $('clock').scrollIntoView({ block: 'nearest' }); }
     if (exposure() && State.variables.boldOK && onStreet(place)) { render(); return $('clock').scrollIntoView({ block: 'nearest' }); }      // nothing else interrupts, and nobody picks a fight
     if (patrol(place)) { render(); return $('clock').scrollIntoView({ block: 'nearest' }); }

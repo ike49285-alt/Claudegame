@@ -31,7 +31,7 @@ function lifeTick(hours, asleep) {
     while (v.minutes >= h.dueAt) {
       h.dueAt += LIFE.week; h.owed += h.rent; h.jobs = 0;
       if (!h.lateSince) { h.lateSince = h.dueAt - LIFE.week; h.fee = false; h.talked = false; }
-      setup.say(`${h.dorm ? 'Your fees are' : 'Rent is'} due: ${cashText(h.owed)}. Pay at ${h.dorm ? 'the bursar\'s office on University Hill' : 'the building office in Eastflats'}.`);
+      setup.say(`${h.dorm ? 'Your room and board is' : 'Rent is'} due: ${cashText(h.owed)}. Pay at ${h.dorm ? 'the bursar\'s office on University Hill' : 'the building office in Eastflats'}.`);
       if (h.dueAt - h.since > 365 * 1440) { h.since += 365 * 1440; h.rent += LIFE.raise; setup.say(`A polite note under the door says rent goes up $${LIFE.raise} from next week.`); }
     }
     if (h.owed && !h.fee && v.minutes > h.lateSince + LIFE.grace + (h.talked ? 4 * 1440 : 0)) { h.owed += LIFE.fee; h.fee = true; setup.say(`A $${LIFE.fee} late fee goes on your rent.`); }
@@ -112,7 +112,7 @@ const canAlone = () => !State.variables.noDesire;
 PASSAGES.Room = () => {
   const v = State.variables, h = v.home; if (!h || h.locked) return 'The lock has been changed.' + back();
   const go = (l, f, d = 'Room') => link(l, d, f) + '\n', room = LIFE.rooms[h.tier];
-  let o = esc(room.text) + '\n' + (h.owed ? `There's a note under the door. You owe ${cashText(h.owed)}.\n` : `${h.dorm ? 'Your fees are' : 'Rent is'} due ${days(h.dueAt - v.minutes)}.\n`);
+  let o = esc(room.text) + '\n' + (h.owed ? `There's a note under the door. You owe ${cashText(h.owed)}.\n` : `${h.dorm ? 'Your room and board is' : 'Rent is'} due ${days(h.dueAt - v.minutes)}.\n`);
   const rest = h.up.bed ? 15 : 13;
   for (const n of [4, 8]) o += go(`Sleep ${n} hours`, () => { if (!setup.pass(n, true)) return; setup.add('energy', rest * n); addStress(-n * (h.up.bed ? 2.4 : 1.8)); setup.say(random(0, 1) ? 'Nobody wakes you.' : 'You sleep with your shoes off.'); });
   o += go(h.tier ? 'Take a hot shower' : 'Wash at the sink', () => { if (!setup.pass(.5)) return; setup.add('hygiene', h.tier ? 80 : 40); addDesire(h.tier ? -8 : 0); addStress(h.tier ? -6 : -1); });
@@ -153,4 +153,4 @@ PASSAGES.Lender = () => {
 };
 const EXTRA_DOORS = { flats1: () => [['Landlord', 'Building office'], ...(State.variables.home && !State.variables.home.locked ? [['Room', 'Your room']] : [])], old1: () => [['Clinic', 'Walk-in clinic']], lantern1: () => [['Club', 'Marigold House'], ['Lender', 'Crane\'s table'], ['Parlor', 'Tattoo parlor']] };
 const extraDoors = id => (EXTRA_DOORS[id]?.() || []).map(([p, n]) => link(n, p, () => { if (p === 'Club') cameIn(); setup.walk(); }) + '\n').join('');
-function lifeLine() { const v = State.variables, h = v.home; return [h && (h.locked ? 'Locked out' : h.owed ? `${h.dorm ? 'Fees' : 'Rent'} owed ${cashText(h.owed)}` : `${h.dorm ? 'Fees' : 'Rent'} due ${days(h.dueAt - v.minutes)}`), uniLine(), v.loan && `You owe Crane ${cashText(v.loan.owed)}`, crimeLine(), nightLine()]; }
+function lifeLine() { const v = State.variables, h = v.home; return [h && (h.locked ? 'Locked out' : h.owed ? `${h.dorm ? 'Board' : 'Rent'} owed ${cashText(h.owed)}` : `${h.dorm ? 'Board' : 'Rent'} due ${days(h.dueAt - v.minutes)}`), uniLine(), ...moneyLine(), v.loan && `You owe Crane ${cashText(v.loan.owed)}`, crimeLine(), nightLine()]; }

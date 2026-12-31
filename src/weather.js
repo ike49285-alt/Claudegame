@@ -3,19 +3,19 @@
    The sky is worked out from the clock and v.skySeed, so nothing about it is stored, and looking at the forecast can't change it.
    v.wet = 0 to 100   v.chill = -100 freezing to 100 overheating   v.skyShift = days the calendar has been moved (dev mode)   v.skyForce = { k, until } (dev mode)
    ===================================================================== */
-const SKY = { season: 28, warmest: 80, coldest: 30, swing: 8, drift: 9,            // four seasons of 28 days, degrees Fahrenheit
+const SKY = { warmest: 80, coldest: 30, swing: 8, drift: 9,            // degrees Fahrenheit
   comfort: 75, ease: 12, perWarm: 2.2, coldRate: 3.2, hotRate: 2.2, soak: { drizzle: 16, rain: 45, storm: 85, snow: 12 }, grate: 20, freeze: 30, collapse: 92 };
 const SEASONS = ['autumn', 'winter', 'spring', 'summer'];
 const roll = (a, b) => { let x = Math.imul((a | 0) ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul((b | 0) + 0x7f4a7c15, 0xc2b2ae35); x ^= x >>> 15; x = Math.imul(x, 0x2c1b3c6d); x ^= x >>> 12; x = Math.imul(x, 0x297a2d39); return ((x ^ x >>> 15) >>> 0) / 4294967296; };
 /* A smooth line through one random point every `gap` hours. */
 const wave = (h, gap, salt) => { const s = (State.variables.skySeed || 7) + salt, i = Math.floor(h / gap), t = h / gap - i, e = t * t * (3 - 2 * t); return roll(s, i) * (1 - e) + roll(s, i + 1) * e; };
 const skyHour = m => m / 60 + (State.variables.skyShift || 0) * 24;
-const seasonAt = m => SEASONS[Math.floor(skyHour(m) / 24 / SKY.season) % 4];
+const seasonAt = m => SEASONS[Math.floor(mod(dateAt(absDay(m)).m - 9, 12) / 3)];
 function skyAt(m = State.variables.minutes) {
   const h = skyHour(m), day = h / 24, hour = h % 24, season = seasonAt(m), f = State.variables.skyForce, forced = f && m < f.until ? f.k : '';
   const x = wave(h, 9, 11) * .55 + wave(h, 31, 23) * .45 + { autumn: .05, winter: .03, spring: .04, summer: -.06 }[season];
   let k = x < .42 ? 'clear' : x < .53 ? 'cloud' : x < .62 ? 'grey' : x < .69 ? 'drizzle' : x < .79 ? 'rain' : 'storm';
-  const mid = (SKY.warmest + SKY.coldest) / 2; let t = mid - (SKY.warmest - SKY.coldest) / 2 * Math.cos(2 * Math.PI * (day - SKY.season * 1.5) / (SKY.season * 4)) + (wave(h, 70, 37) - .5) * 2 * SKY.drift + SKY.swing * Math.cos(2 * Math.PI * (hour - 15) / 24) - (x >= .62 ? 4 : 0);
+  const mid = (SKY.warmest + SKY.coldest) / 2; let t = mid - (SKY.warmest - SKY.coldest) / 2 * Math.cos(2 * Math.PI * (absDay(m) + hour / 24 - 20) / 365) + (wave(h, 70, 37) - .5) * 2 * SKY.drift + SKY.swing * Math.cos(2 * Math.PI * (hour - 15) / 24) - (x >= .62 ? 4 : 0);
   if (forced) { k = { snow: 'rain', cold: 'clear', hot: 'clear', fog: 'grey' }[forced] || forced; if (forced === 'snow') t = Math.min(t, 27); if (forced === 'cold') t = 12; if (forced === 'hot') t = 95; if (['rain', 'storm', 'drizzle', 'fog'].includes(forced)) t = Math.max(t, 42); }
   const falls = ['drizzle', 'rain', 'storm'].includes(k), snow = falls && t <= 33;
   const fog = forced === 'fog' || (!forced && !falls && hour >= 4 && hour < 10 && season !== 'summer' && roll((State.variables.skySeed || 7) + 51, Math.floor(day)) < .22);
@@ -48,7 +48,7 @@ function skyTick(hours, asleep) {
      v.chill = chill() + (goal - chill()) * (1 - Math.exp(-h * (isOut ? .5 : 1.4))); coldest = Math.min(coldest, chill());
     const k = Math.max(0, Math.abs(chill()) - 30) / 70; if (!k) continue;
     addStress(k * 2 * h); if (!asleep) setup.add('energy', -k * 2.4 * h); if (chill() > 0) { setup.add('thirst', -k * 4 * h); setup.add('hygiene', -k * 2 * h); }
-    if (isOut && Math.abs(chill()) >= SKY.collapse && !v.collapsed) { v.collapsed = chill() < 0 ? 'the cold' : 'the heat'; break; }
+    if (isOut && Math.abs(chill()) >= SKY.collapse && !v.collapsed && !(s.season === 'autumn' && chill() < 0)) { v.collapsed = chill() < 0 ? 'the cold' : 'the heat'; break; }
   }
   if (coldest < -55 && v.minutes > (v.sickUntil || 0) && random(1, 100) <= hours * (wet() > 40 ? 7 : 3)) { v.sickUntil = v.minutes + 1440; setup.say('You can\'t stop sneezing. You\'ve caught a cold.'); }
   if (isOut && !asleep) wearDown(hours * (wet() > 40 ? .3 : .15));
@@ -81,7 +81,7 @@ function feelLine() {
   if (w >= 60) return c < -30 ? 'You\'re soaked through, and shivering.' : 'You\'re soaked through.'; if (c <= -30) return 'You\'re shivering.'; if (c >= 30) return 'You\'re far too hot.';
   return g <= -45 ? 'You aren\'t dressed for this. It won\'t take long to feel it.' : g >= 45 ? 'You\'re wearing too much for this.' : w >= 25 ? 'You\'re damp.' : '';
 }
-const skyShort = () => { const s = skyAt(); return `${s.season[0].toUpperCase() + s.season.slice(1)} · ${SKY_NAME[s.k]}, ${s.t}°F${wet() >= 60 ? ' · Soaked' : wet() >= 25 ? ' · Damp' : ''}${chill() <= -30 ? ' · Cold' : chill() >= 30 ? ' · Hot' : ''}`; };
+const skyShort = () => { const s = skyAt(); return `${holiday() ? HOLIDAYS[holiday()].name + ' · ' : ''}${SKY_NAME[s.k]}, ${s.t}°F${wet() >= 60 ? ' · Soaked' : wet() >= 25 ? ' · Damp' : ''}${chill() <= -30 ? ' · Cold' : chill() >= 30 ? ' · Hot' : ''}`; };
 /* Tomorrow, honestly: it reads the same sky you'll be standing under. */
 function forecast() {
   const v = State.variables, start = (Math.floor(v.minutes / 1440) + 1) * 1440, all8 = [8, 11, 14, 17, 20].map(h => skyAt(start + h * 60)), order = ['clear', 'cloud', 'grey', 'fog', 'drizzle', 'rain', 'snow', 'storm'], worst = all8.map(s => s.k).sort((a, b) => order.indexOf(b) - order.indexOf(a))[0], ts = all8.map(s => s.t), cold = skyAt(start + 28 * 60).t;
