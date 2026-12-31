@@ -84,29 +84,39 @@ const CLIENTS = [
   ['A broad woman from the docks, who says she mostly wants the company.', .08, .9], ['A man who looks over his shoulder before he looks at you.', .5, 1.3], ['Two rings, no wallet in sight, and a very smooth voice.', .55, 1.4], ['A quiet person with a book under one arm, who can\'t quite meet your eye.', .08, 1],
   ['A loud one, with three friends watching from across the street.', .45, 1.15], ['An older man with a cane, who calls you by the wrong name and then apologizes.', .06, 1]
 ];
-const canWork = () => tradeOn() && !lockItem() && !State.variables.ill;
+/* Working while locked: fewer people ask, but some ask because of it. */
+const LOCKED = { asks: .75, keen: 30, bonus: 1.4 };
 function newClient(house) {
   const v = State.variables, t = trade(), [text, risk, rich] = CLIENTS[random(0, CLIENTS.length - 1)], price = NIGHT.prices[t.price || 'fair'], back = !!(t.regular && random(1, 100) <= 25);
   const trouble = !back && random(1, 1000) <= risk * (house ? 350 : 620), kind = !trouble ? 'fine' : house ? 'rude' : random(1, 100) <= 25 + heatIn('lantern1') * .4 ? 'police' : random(0, 1) ? 'thief' : 'unpaid';
-  v.client = { text: back ? 'It\'s the one who asked for you by name last time. They\'ve brought you a coffee.' : text, house, kind, back, pay: Math.max(8, Math.round(NIGHT.base * (.6 + looks() / 150 + allure() / 200 + skill('charm') / 220) * price[1] * rich * (back ? 1.25 : 1))), hunch: trouble && random(1, 100) <= 30 + skill('smarts') * .65 };
+  const keen = !!lockItem() && !back && random(1, 100) <= LOCKED.keen;
+  v.client = { keen, text: back ? 'It\'s the one who asked for you by name last time. They\'ve brought you a coffee.' : text, house, kind, back, pay: Math.max(8, Math.round(NIGHT.base * (.6 + looks() / 150 + allure() / 200 + skill('charm') / 220) * price[1] * rich * (back ? 1.25 : 1) * (keen ? LOCKED.bonus : 1))), hunch: trouble && random(1, 100) <= 30 + skill('smarts') * .65 };
   place = 'Client';
 }
 /* Being seen, or not telling somebody who'd want to know. */
 function hearsay(p, chance) { if (npc(p.id).knows_ || random(1, 100) > chance) return; if (p.jealous) { like(p.id, -14); setup.say(`${p.name} has heard where you've been working. From somebody else.`); } else like(p.id, -3); setNpc(p.id, { heard: 1 }); }
+/* How the person with the key takes it, once a day, if they know about the work. */
+const workMood = p => p.keymood || (p.jealous ? 'hurt' : 'fine');
+function keyholderHears() {
+  const v = State.variables, p = holder(); if (!p || !npc(p.id).knows_ || npc(p.id).workDay === setup.day()) return; setNpc(p.id, { workDay: setup.day() }); const They = called(p)[1][0].toUpperCase() + called(p)[1].slice(1), s = p.pro === 'they' ? '' : 's';
+  if (workMood(p) === 'into') { like(p.id, 3); addDesire(6); setup.say(`There's a message from ${p.name}: "Still locked? Good. Tell me later."`); }
+  else if (workMood(p) === 'hurt') { like(p.id, -4); addStress(2); setup.say(`${p.name} knows where you are tonight. ${They} ${p.pro === 'they' ? 'are' : 'is'} trying to be all right about it, with your key in ${called(p)[3]} hand.`); }
+  else setup.say(`A message from ${p.name}: "Get home safe."`);
+}
 PASSAGES.Client = () => {
   const v = State.variables, c = v.client, home = c?.house ? 'Club' : 'Row'; if (!c) return link('Go on', 'Street', () => { place = 'Street'; });
   const go = (label, f) => link(label, 'Client', f) + '\n', done = text => { delete v.client; if (text) setup.say(text); place = home; };
   if (c.stage === 'unpaid') return 'Afterwards, they pat their pockets and make a face. "I\'ll get you next time."\n'
     + go('Hold your ground (charm helps)', () => { if (random(1, 100) > helped({ risk: 60, trait: 'charm' })) { setup.earn(c.pay); learn('charm', 1.5); done(`You don't raise your voice. You just don't move. ${cashText(c.pay)} turns up after all.`); } else { addStress(8); done('They\'re gone before you\'ve finished the sentence.'); } }) + go('Make it a fight', () => { delete v.client; v.pend = 'drunk1'; place = 'Street'; }) + go('Let it go', () => { addStress(6); done('You write down what they looked like, for the others.'); });
-  let o = `${esc(c.text)}\n"${cashText(c.pay)}?"\n` + (c.hunch ? 'Something about this one is wrong. You couldn\'t say what.\n' : '');
+  let o = `${esc(c.text)}\n` + (c.keen ? 'You tell them you\'re locked. They already knew. That\'s why they asked for you.\n' : lockItem() ? 'You tell them you\'re locked. They think about it, and nod.\n' : '') + `"${cashText(c.pay)}?"\n` + (c.hunch ? 'Something about this one is wrong. You couldn\'t say what.\n' : '');
   o += go(`Say yes (1 hr, ${cashText(c.pay)}${c.house ? `, ${cashText(Math.round(c.pay * NIGHT.houseCut))} to the house` : ''})`, () => {
     const safe = carrying('condom1'); setTrade({ tonight: (trade().tonight || 0) + 1, ever: 1 });
     if (c.kind === 'police') { delete v.client; setup.say('A badge, held low. "Sorry," they say, and might mean it.'); return caught('patrol', 2); }
     if (c.kind === 'thief') { delete v.client; setup.say('Around the corner, the voice changes. It was never about that.'); v.pend = 'mugger1'; place = 'Street'; return; }
     if (c.kind === 'rude') { addStress(5); setTrade({ tonight: trade().tonight - 1 }); return done('One wrong word, and there\'s a very large man in the doorway, being polite. The client leaves. You don\'t have to say a thing.'); }
-    if (!setup.pass(1)) return; if (safe) giveItem('condom1', -1); setup.add('energy', -6); setup.add('hygiene', -14); addStress(Math.max(2, 9 - skill('charm') / 20 - (c.back ? 4 : 0))); addDesire(-12); learn('charm', 1); if (!c.house) addHeat(5);
+    if (!setup.pass(1)) return; if (safe) giveItem('condom1', -1); setup.add('energy', -6); setup.add('hygiene', -14); addStress(Math.max(2, 9 - skill('charm') / 20 - (c.back ? 4 : 0))); addDesire(lockItem() ? 9 : -12); learn('charm', 1); if (!c.house) addHeat(5);
     if (!safe && !god() && random(1, 1000) <= NIGHT.ill * 1000 * (c.house ? .4 : 1)) v.illAt = v.minutes + 2880;
-    for (const p of partners()) hearsay(p, 8);
+    for (const p of partners()) hearsay(p, holder()?.id === p.id ? 20 : 8); keyholderHears();
     if (c.kind === 'unpaid') { c.stage = 'unpaid'; return; }
     setup.earn(c.pay - (c.house ? Math.round(c.pay * NIGHT.houseCut) : 0)); if (!c.back && random(1, 100) <= 14 + skill('charm') * .2) { setTrade({ regular: 1 }); setup.say('At the door, they ask your name, and when you\'ll be around.'); }
     done('The door closes, and an hour goes by that belongs to nobody but the two of you. You count the money twice, out of habit.'); v.pendMoment = 'client';
@@ -115,9 +125,9 @@ PASSAGES.Client = () => {
   return o + go('Say no', () => { learn('smarts', c.kind === 'fine' ? .2 : 1.2); done(c.kind === 'fine' ? '"No problem," they say, and tip their hat.' : 'You say no, and watch the face that was underneath the smile.'); });
 };
 const priceRow = dest => 'Your price: ' + NIGHT.prices[trade().price || 'fair'][0].toLowerCase() + '.\n' + '<div class="moves">' + Object.keys(NIGHT.prices).map(k => link(NIGHT.prices[k][0], dest, () => setTrade({ price: k }), k === (trade().price || 'fair') ? 'main' : '')).join('') + '</div>\n';
-const whyNot = () => { const v = State.variables; return v.ill ? 'You don\'t feel right. The clinic in Old Town is open in the daytime.' : lockItem() ? 'Not while you\'re locked.' : ''; };
+const whyNot = () => { const v = State.variables; return v.ill ? 'You don\'t feel right. The clinic in Old Town is open in the daytime.' : ''; };
 /* Waits for somebody. A higher price means a longer wait. */
-function wait4(house) { const v = State.variables; if (!setup.pass(house ? .25 : .4)) return; if (random(1, 100) <= 100 * NIGHT.prices[trade().price || 'fair'][2] || god()) newClient(house); else { place = house ? 'Club' : 'Row'; setup.say(house ? 'You finish a drink and half a conversation.' : 'Headlights, footsteps, nobody.'); } }
+function wait4(house) { const v = State.variables; if (!setup.pass(house ? .25 : .4)) return; if (random(1, 100) <= 100 * NIGHT.prices[trade().price || 'fair'][2] * (lockItem() ? LOCKED.asks : 1) || god()) newClient(house); else { place = house ? 'Club' : 'Row'; setup.say(house ? 'You finish a drink and half a conversation.' : 'Headlights, footsteps, nobody.'); } }
 PASSAGES.Row = () => {
   const v = State.variables, t = trade(), go = (label, f) => link(label, 'Row', f) + '\n', leave = link('Go back to the street', 'Street', () => { place = 'Street'; });
   if (!isTime('late') && !god()) return 'The row is asleep. It\'s just a street in the daytime.\n' + leave;
