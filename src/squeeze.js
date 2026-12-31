@@ -12,7 +12,7 @@ const SIDE = {
 };
 const side = k => { const t = State.variables.sq?.trial; return !!t && t.k === k && State.variables.minutes < t.until; };
 const plasmaLeft = () => { const p = sq().plasma; return p?.[0] === week_() ? 2 - p[1] : 2; };
-/* Each of these takes the time, pays, and says what happened. They're also what "take whatever's going" does. */
+/* Each of these takes the time, pays, and says what happened. */
 function givePlasma() {
   const v = State.variables, n = 2 - plasmaLeft(), weak = v.energy < 35 || v.hunger < 30; sq().plasma = [week_(), n + 1]; if (!inside(() => setup.pass(2))) return; setup.add('energy', -14); setup.add('thirst', -12); train(-.6); toll('plasma'); sq().foggy = v.minutes + 1200;
   if (weak && random(1, 100) <= 45) { setup.add('energy', -14); v.hurt = limit(hurt() + 8); setup.earn(15); setup.say('You wake up on the floor with your feet on a chair. They pay you for half a bag. The leaflet says THANK YOU FOR SAVING A LIFE.'); return; }

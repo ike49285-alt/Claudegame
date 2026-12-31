@@ -127,7 +127,8 @@ function uniLinks() {
   else o += all.length ? 'You\'re done with classes for today.\n' : holiday() ? `It's ${HOLIDAYS[holiday()].name}. Nobody's teaching.\n` : !u.cur.length ? u.done ? '' : `You're not signed up for anything. ${regTerm().name} classes start on ${dateText(regTerm().start)}. The registry has the list.\n` : a < t.start ? `${t.name} classes start on ${dateText(t.start)}.\n` : Math.floor((a - t.start) / 7) === t.off ? 'It\'s the week off. The hill\'s nearly empty.\n' : weekday() > 4 ? 'There are no classes at the weekend.\n' : a >= t.finals ? 'It\'s finals week. Nobody\'s speaking above a whisper.\n' : 'You haven\'t got a class today.\n';
   return o + (u.cur.length ? go('Get your books out', () => { v.booksBack = 'Street'; }, 'Books') : '') + eat;
 }
-function allDay() { let n = 0; for (const c of stillOn()) { if (State.variables.thirst < 30) setup.add('thirst', 30); if (!attend(c, true)) return; n++; } setup.say(`${n === 1 ? 'One class' : n + ' classes'}, and your hand\'s stopped working. ${CAT[todays()[random(0, todays().length - 1)].id].text}`); }
+/* Goes from one class to the next, and stops if the player needs looking after. */
+function allDay() { const v = State.variables; let n = 0; for (const c of stillOn()) { if (n && Math.min(v.thirst, v.hunger, v.energy) < 25) { setup.say(`${n === 1 ? 'You get through one class' : `You get through ${n} classes`}, and then you have to stop. You need ${v.thirst < 25 ? 'water' : v.hunger < 25 ? 'food' : 'a rest'} before the next one.`); return; } if (!attend(c, true)) return; n++; } setup.say(`${n === 1 ? 'One class' : n + ' classes'}, and your hand\'s stopped working. ${CAT[todays()[random(0, todays().length - 1)].id].text}`); }
 function canteen() { inside(() => { setup.add('hunger', 42); setup.add('thirst', 14); setup.pass(.5); }); addStress(-2); setup.say(['It\'s pie. It\'s nearly always pie.', 'Soup, bread, and a very strong opinion about both from the man with the ladle.', 'Eggs on something. You sit with the second floor, and they argue about whether the something is toast.'][random(0, 2)]); }
 
 /* ---------- working on your own ---------- */
@@ -144,29 +145,8 @@ PASSAGES.Books = () => {
   const need = u.cur.filter(c => !c.book); if (need.length) o += '<h2>Textbooks</h2>\n<p class="soft">They\'re new editions. They\'re always new editions. Or the library\'s free.</p>\n' + need.map(c => { const n = bookCost(c.id); return v.money >= n || god() ? go(`Buy the book for ${CAT[c.id].title} (${big(n)})`, () => { setup.earn(-n); c.book = 1; setup.say('It\'s by the lecturer. So are all the other books on the list.'); }) : `<p class="soft">${esc(CAT[c.id].title)}: ${big(n)}.</p>\n`; }).join('') + `<p class="soft">They buy them back afterwards, for four dollars.</p>\n`;
   return o + out;
 };
-/* Four years is a long time. This plays an ordinary week, and stops for anything that needs the player. hard: every evening on books, or some of them on shifts at the Union. */
-function quietWeek(mode) {
-  const v = State.variables, hard = mode === true, any = mode === 'any', u = uni(), cash = v.money, from = v.minutes; let shifts = 0, why = ''; const msg = v.msg; v.msg = ''; const notes = [];
-  const fed = n => { v.thirst = Math.max(v.thirst, n); v.hunger = Math.max(v.hunger, n * .8); v.energy = Math.max(v.energy, 45); };       // you look after yourself, in the ordinary way
-  const hear = () => { if (v.msg) notes.push(v.msg); v.msg = ''; };
-  for (let d = 0; d < 7; d++) {
-    if (d || setup.hourOfDay() > 20 || setup.hourOfDay() < 7) { let wait = mod(7.5 - setup.hourOfDay(), 24) || 24; while (wait > 0) { const n = Math.min(wait, 8); fed(100); inside(() => setup.pass(n, true)); wait -= n; } v.energy = Math.max(v.energy, 88); v.hygiene = Math.max(v.hygiene, 85); hear(); }
-    if (v.collapsed) { why = 'You\'ve stopped, because your body has.'; break; }
-    if (examToday()) { why = 'There\'s an exam today.'; break; } if (holiday() && d) { why = `It's ${HOLIDAYS[holiday()].name}.`; break; } if (v.home.owed && v.money >= v.home.owed) { setup.earn(-v.home.owed); v.home.owed = 0; v.home.lateSince = 0; notes.push('You paid your room and board.'); } if (v.pendStory) break;
-    u.ate = setup.day(); fed(90); if (v.money >= 4) setup.earn(-4); else v.hunger = Math.min(v.hunger, 60);
-    for (const c of stillOn()) { fed(60); if (!attend(c, true)) break; } if (v.collapsed) continue;
-    const t = u.cur.length ? termByKey(u.key) : null, a = absDay(), study = !fed(80) && t && a >= t.start && a < t.end && (hard ? weekday() !== 5 : weekday() % 3 === 0);
-    if (study) for (let i = 0; i < (hard && weekday() === 6 ? 2 : 1); i++) { const todo = u.cur.filter(c => c.work < 90), wk = Math.floor((a - t.start) / 7); if (!u.cur.length) break; fed(70); if (todo.length && a <= t.essayAt && wk >= t.essay - (t.k === 1 ? 4 : 7)) writeOne(todo.sort((x, y) => x.work - y.work)[0]); else studyOne([...u.cur].sort((x, y) => x.know - y.know)[0], false, true); }
-    if (u.intern !== undefined && weekday() < 5 && !holiday() && setup.hourOfDay() < 17 && (weekday() % 2 === 0 || !stillOn().length)) { fed(70); internDay(true); hear(); }
-    if (any && !v.collapsed) { fed(75); const wd = weekday(); if ((wd === 1 || wd === 4) && plasmaLeft() > 0) { givePlasma(); shifts++; } else if (wd === 6 && sq().sleep !== week_()) { sleepStudy(); shifts++; } else if (!zipOff()) { zipShift(); shifts++; } v.msg = ''; if (setup.hourOfDay() < 18 && (wd === 0 || wd === 3 || wd === 5) && !zipOff()) { fed(70); zipShift(); shifts++; v.msg = ''; } }
-    if (!hard && !any && [1, 2, 4, 5].includes(weekday()) && setup.hourOfDay() < 20 && !v.collapsed) { fed(70); inside(() => setup.pass(4)); setup.earn(30); shifts++; learn('charm', .4); addStress(1); }
-    addStress(hard ? 1 : 0); if (stress() > 85) addStress(-6); hear();
-  }
-  v.msg = msg; const n = Math.round((v.minutes - from) / 1440); setup.say(`${n > 1 ? `${n} days go by` : 'A day goes by'}.${shifts ? any ? ` You took ${shifts} bits of work off the board: tubes, wires and other people's dinners.` : ` You worked ${shifts} shift${shifts > 1 ? 's' : ''} at the Union.` : ''} ${v.money >= cash ? `You're up ${cashText(v.money - cash)}.` : `You spent ${cashText(cash - v.money)}.`} ${[...new Set(notes)].join(' ')} ${why}`.replace(/\s+/g, ' ').trim());
-}
 { const room = PASSAGES.Room; PASSAGES.Room = () => {
   const o = room(), v = State.variables, u = uni(); if (!inHalls() || v.home.locked) return o; const i = o.indexOf('\n'); let s = u?.cur.length && !u.out ? link('Get your books out', 'Books', () => { v.booksBack = 'Room'; }) + '\n' : '';
-  if (u && !u.out) s += link('Let the week go by, and study hard', 'Room', () => quietWeek(true)) + '\n' + link('Let the week go by, and work evenings', 'Room', () => quietWeek(false)) + '\n' + link('Let the week go by, and take whatever\'s on the board', 'Room', () => quietWeek('any')) + '\n';
   return o.slice(0, i + 1) + s + o.slice(i + 1);
 }; }
 

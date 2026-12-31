@@ -115,6 +115,7 @@ PASSAGES.Room = () => {
   let o = esc(room.text) + '\n' + (h.owed ? `There's a note under the door. You owe ${cashText(h.owed)}.\n` : `${h.dorm ? 'Your room and board is' : 'Rent is'} due ${days(h.dueAt - v.minutes)}.\n`);
   const rest = h.up.bed ? 15 : 13;
   for (const n of [4, 8]) o += go(`Sleep ${n} hours`, () => { if (!setup.pass(n, true)) return; setup.add('energy', rest * n); addStress(-n * (h.up.bed ? 2.4 : 1.8)); setup.say(random(0, 1) ? 'Nobody wakes you.' : 'You sleep with your shoes off.'); });
+  if (v.thirst < 95) o += go('Drink from the tap (free)', () => { setup.add('thirst', 50); setup.pass(.1); });
   o += go(h.tier ? 'Take a hot shower' : 'Wash at the sink', () => { if (!setup.pass(.5)) return; setup.add('hygiene', h.tier ? 80 : 40); addDesire(h.tier ? -8 : 0); addStress(h.tier ? -6 : -1); });
   if (h.up.plate) o += v.money >= 3 ? go('Cook something ($3)', () => { setup.earn(-3); setup.add('hunger', 45); setup.add('thirst', 10); train(.5); addStress(-3); setup.pass(.5); setup.say('Rice, an egg, too much pepper. You made it.'); }) : '';
   o += v.practiced === setup.day() ? '' : go('Practice dancing (1 hr)', () => { v.practiced = setup.day(); setup.add('energy', -7); if (!setup.pass(1)) return; learn('dance', 2); train(.6); addStress(-3); setup.say('There\'s just enough floor. The neighbor below bangs on the ceiling, in time.'); });

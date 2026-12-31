@@ -12,7 +12,7 @@ A text survival game that runs as one self-contained HTML page. No framework, no
 - `node test/bold.js` plays every dare at several levels of boldness, and every way of being spotted. Run it after changing `bold.js`.
 - `node test/dark.js` ignores, works off and switches off a debt to Crane, and checks what each rough memory takes. Run it after changing `dark.js` or `rough.js`.
 - `node test/weather.js` checks a year of weather and nights out in each season. Run it after changing `weather.js` or `skydata.js`.
-- `node test/uni.js` plays whole degrees week by week for different kinds of student, checks the calendar, and follows the student loan for twenty years. Run it after changing `uni.js`, `courses.js`, `calendar.js`, `tuition.js`, or anything about pay.
+- `node test/uni.js` plays whole degrees one day at a time, only through the buttons on screen, for different kinds of student (careful play should almost never collapse), checks the calendar, and follows the student loan for twenty years. Run it after changing `uni.js`, `courses.js`, `calendar.js`, `tuition.js`, or anything about pay.
 - `node test/run-balance.js` simulates fights, attack odds and physique over time. Run it after changing any numbers.
 
 ## Files
@@ -42,7 +42,7 @@ A text survival game that runs as one self-contained HTML page. No framework, no
 - `src/calendar.js`: dates. Twelve 30-day months, and five holidays that sit between months. Day 1 is Monday, September 1.
 - `src/campus.js`: Haven City University, where a run begins: people, stories and events.
 - `src/courses.js`: the course catalog (`MAJORS`, `CORE`, `ELECTIVES`) and the holidays. Plain data. Course ids come from their order, so only ever add to the end of a list.
-- `src/uni.js`: terms, the timetable, registration, studying, exams, grades, the degree, halls, and skipping a week. A room in halls is `v.home` with `dorm: true`.
+- `src/uni.js`: terms, the timetable, registration, studying, exams, grades, the degree, and halls. A room in halls is `v.home` with `dorm: true`.
 - `src/tuition.js`: what it costs: the bill, textbooks, the student loan and paying it back. Numbers are in `BILL`.
 - `src/squeeze.js`: the jobs board: plasma, sleep studies, drug trials, Zipp, the warehouse, essays, the internship, Moonwater; and the receipt at the end (`v.toll` keeps count). Numbers are in `SQUEEZE`.
 - `src/strike.js`: the tuition strike story.
@@ -74,7 +74,8 @@ A text survival game that runs as one self-contained HTML page. No framework, no
 - The city is populated entirely by adults, and all of them are men or trans women. No children exist anywhere in this world: never mention any, or anybody growing up or being born in the city. Women here are written as women, without comment. The player picks their own character freely.
 - Everyone is 18 or older. The code enforces it for the player and for anyone made in the maker: keep it that way.
 - Paper dolls are never bare: with nothing on they wear an outfit of leaves that covers what underwear would, the pose stays neutral, and only coats, hats, glasses and shoes come off in scenes.
-- A degree is 120 credits and takes about four years, like a real one. Don't shorten it: `quietWeek` is what makes it playable.
+- A degree is 120 credits and takes about four years, like a real one. Don't shorten it.
+- Daily survival is the name of the game. Every day is lived: never add a way to skip days or weeks, or anything that feeds, waters or rests the player for free along the way. Shortcuts inside one day ("Go to all of today's classes") are fine, and they stop when a need runs low.
 - Tuition is predatory on purpose, about 80 hours a week of labor hall pay for a term's bill, and the joke is always on the lenders and never on the people who owe. Loans are capped (`BILL.cap`), so every term leaves a gap, and the gap is what pushes the player toward bad deals. Halls are the cheapest bed in the city, and only while enrolled: that's the bait. The income plan, and folding what's left into the loan, are the ways out that don't need money. Student debt never leads to violence: that's Crane.
 - Exploitation is the theme, and it's economic: jobs, lenders, landlords, apps. Sex work and dancing are never on the jobs board as an answer to a debt, are never the only way to make the gap, and nobody ever offers to trade grades, rent, a job or a debt for sex.
 - The university is a place for grown adults who came to it late, with jobs and histories. Never write it as a school, never write a student as young, and nobody who grades the player can be romanced.
