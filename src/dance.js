@@ -210,7 +210,7 @@ PASSAGES.Dressing = () => {
   if (!stage || !sameClothes(stage)) o += go('Save this as your stage outfit', () => { setOutfit('stage', outfitNow()); setup.say('Saved as your stage outfit.'); });
   if (!street || !sameClothes(street)) o += go('Save this as what you go home in', () => { setOutfit('street', outfitNow()); setup.say('Saved. That\'s what you\'ll change into when you leave.'); });
   if (stage) o += go('Forget the stage outfit', () => setOutfit('stage', undefined));
-  o += mirrorTalk(go);
+  o += mirrorTalk(go) + mendList(go);
   o += '<h2>On the rail</h2>\n' + (Object.keys(w).filter(id => all.items[id]).length ? '' : 'Nothing yet.\n');
   for (const id of Object.keys(w).filter(id => all.items[id])) o += `<div class="ev"><strong>${esc(all.items[id].name)}${w[id] > 1 ? ` x ${w[id]}` : ''}</strong>${clothesNote(all.items[id]) ? `<span class="soft">${clothesNote(all.items[id])}</span>` : ''}<div class="moves">${link('Put it on', 'Dressing', () => wearHere(id))}${link('Put it in your bag', 'Dressing', () => { hang(id, -1); giveItem(id, 1); })}</div></div>\n`;
   if (bag.length) { o += '<h2>In your bag</h2>\n' + (bag.length > 1 ? go('Hang up all of it', () => { for (const id of bag) { const n = carrying(id); giveItem(id, -n); hang(id, n); } }) : ''); for (const id of bag) o += go(`Hang up: ${itemName(id)}`, () => { giveItem(id, -1); hang(id, 1); }); }

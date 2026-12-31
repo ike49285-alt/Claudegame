@@ -8,13 +8,18 @@ A text survival game that runs as one self-contained HTML page. No framework, no
 - `node test/life.js` plays eight weeks of rent. Run it after changing pay, prices or rent.
 - `node test/crime.js` plays a month of each crime at three skill levels. Run it after changing risks, loot or police.
 - `node test/night.js` plays a month of dancing and sex work. Run it after changing pay, tips or risk.
+- `node test/meet.js` plays every stranger both ways and thousands of intimate encounters, and checks for broken text and dead ends. Run it after changing `strangers.js`, `moves.js` or `meet.js`.
 - `node test/run-balance.js` simulates fights, attack odds and physique over time. Run it after changing any numbers.
 
 ## Files
 - `src/rules.twee`: the first district in Twine format, with needs, clock, money, cans, labor hall and sleep. Every tunable number is in `setup.cfg` at the top.
 - `src/world.js`: the built-in districts, places, items, opponents and events, as plain data. Add content here.
 - `src/events.js`: record formats (`CLEAN`), playing events, the map, items, saving, god mode, and the in-game maker.
-- `src/body.js`: attractiveness, allure, physique, skills, clothes and turn-by-turn fights.
+- `src/body.js`: attractiveness, allure, physique, skills and clothes.
+- `src/fight.js`: turn-by-turn fights: positions, nerve, torn clothes and mending, and what happens to somebody who has stopped fighting (`After`).
+- `src/meet.js`: the other two kinds of encounter: talking to strangers (`Meet`) and being close (`Close`). What can turn into what is at the top.
+- `src/strangers.js`: the strangers (three meetings each), extra opponents, and extra street events. Plain data.
+- `src/moves.js`: what the player can do while being close. Editable in the maker; the player's own are kept on their device only (`LOCAL` in `events.js`).
 - `src/stories.js`: branching stories: conditions, memories, waiting scenes, the journal, and the story editor. The format is at the top.
 - `src/life.js`: rent and the room, stress, arousal, borrowing, and private moments. Numbers are in `LIFE` at the top.
 - `src/skin.js`: the ten clothing slots and what covers what, tattoos, body writing, and the tattoo parlor.
@@ -43,6 +48,8 @@ A text survival game that runs as one self-contained HTML page. No framework, no
 - Rent is flat: about $110 a week, and a few dollars more once a year at most. Pressure comes from bad luck, never from climbing rent. There is always a way out of debt.
 - Intimate scenes are between consenting adults and fade to black. The `alone` and `together` moments are blank slots that an event or story can fill.
 - Sex work and chastity are always chosen: the player can say no, stop, or switch either off, and giving a partner the key is an act of trust, so they can say no when asked for it. The only sure way to get it back in the story is a breakup, which leaves them at -50 or lower. The player can work while locked, and the keyholder's `keymood` decides how they take it. The switch under "You" is a setting for the person playing: keep it. Never add forced versions. Nothing explicit goes in this repo.
+- Encounters can shift: talk to fight, fight to talk, talk to a drink, a drink to being close. A fight never leads to anything intimate, being close never turns into a fight, and clothes get torn but never come off in a fight. In `Close`, "Stop here" is always on screen and costs nothing, and if the other person asks to slow down, the player can't push past it. The player's own moves can be explicit, so they must never be sent online or put in this repo.
+- In text about somebody else, verbs follow the name ("Cass laughs") or the pronoun ("they laugh"), so use the helpers.
 - Kinks are off until the player turns them on, and anything that's off never comes up. Both people have to have said yes, a stop word or "not today" always works and never costs anything, and a mismatch is a kind conversation. Forcefem is a game two people agreed to: keep the agreement and the way out on screen. No real coercion, no age play.
 - Dancing has no set length: every move takes one minute, tips land as it goes, and dry up (`stale`) when the player stays on too long. The player sets the limit. Refusing a request, a private dance or a touch never costs them, and nobody lays a hand on them.
 - Crime pays a beginner badly and an expert well, and it always carries a real risk. Every arrest has a way out that doesn't need money.

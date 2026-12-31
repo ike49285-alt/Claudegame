@@ -121,6 +121,7 @@ PASSAGES.Room = () => {
   if (h.up.radio) o += go('Listen to the radio (1 hr)', () => { setup.pass(1); addStress(-9); setup.say('A late show, two people arguing about birds.'); });
   if (canAlone() && lockItem()) o += 'You\'re locked. Time alone wouldn\'t get you very far.\n';
   else if (canAlone()) o += go('Take some time for yourself (30 min)', () => { if (!setup.pass(.5)) return; addDesire(-75); addStress(-6); setup.say('You lock the door and take your time. It\'s nobody\'s business but yours.'); v.pendMoment = 'alone'; });
+  o += mendList(go);
   o += '<h2>Keep things here</h2>\n' + `Cash box: ${cashText(h.cash)}. Nobody can rob you of what you leave here.\n`;
   if (v.money >= 1) o += go('Put all your cash away', () => { const n = v.money; setup.earn(-n); if (!god()) h.cash = Math.round((h.cash + n) * 100) / 100; });
   if (v.money > 20) o += go('Put away all but $20', () => { const n = Math.round((v.money - 20) * 100) / 100; setup.earn(-n); if (!god()) h.cash = Math.round((h.cash + n) * 100) / 100; });

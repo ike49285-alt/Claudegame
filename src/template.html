@@ -93,10 +93,12 @@ let place = 'Start', saved, links = [], sure = false, testing = null;
 /*WORLD*/
 
 /*CAST*/
+/*MOVES*/
 
 /*EVENTS*/
 
 /*BODY*/
+/*FIGHT*/
 
 /*STORIES*/
 
@@ -113,6 +115,7 @@ let place = 'Start', saved, links = [], sure = false, testing = null;
 /*NIGHT*/
 /*DANCE*/
 /*KINKS*/
+/*MEET*/
 
 /*DEV*/
 
@@ -198,7 +201,8 @@ $('story').addEventListener('click', e => {
   if (testing && place === 'TestDone') return endTest();
   const onMap = place === 'Map', since = State.variables.minutes, was = place;
   run();
-  if (['Create', 'Crime', 'Lift', 'House', 'Caught', 'Station', 'Jail', 'Stage', 'Private', 'Kinks', 'Play', 'Row', 'Client'].includes(was) && !testing) { /* the creator decides */ }
+  if (['Create', 'Crime', 'Lift', 'House', 'Caught', 'Station', 'Jail', 'Stage', 'Private', 'Kinks', 'Play', 'Meet', 'Close', 'After', 'Row', 'Client'].includes(was) && !testing) { /* the creator decides */ }
+  else if (testing && was === 'Close') place = State.variables.close ? 'Close' : 'TestDone';
   else if (was === 'Fight') place = State.variables.fight ? 'Fight' : place;            // fights and stories decide where they go
   else if (was === 'Story') { /* already set */ }
   else place = testing ? 'TestDone' : dest;
@@ -214,12 +218,12 @@ $('story').addEventListener('click', e => {
   if (foe && place !== 'Collapse') startFight(foe, place);
   else if (tale && !['Collapse', 'Story', 'Fight'].includes(place) && canBegin(tale)) startStory(tale, place);
   else if (moment && !testing && !['Collapse', 'Story', 'Fight'].includes(place) && playMoment(moment, place)) { /* the player's own scene */ }
-  else if (!testing && !['Event', 'Story', 'Fight', 'Collapse', 'Create', 'Start', 'Caught', 'Station', 'House', 'Stage', 'Private', 'Kinks', 'Play', 'Row', 'Client', 'Club', 'Dressing'].includes(was) && !['Caught', 'Station', 'House', 'Stage', 'Private', 'Kinks', 'Play', 'Row', 'Client', 'Club', 'Dressing'].includes(place) && State.variables.minutes !== since) {   // events only when time has passed
+  else if (!testing && !['Event', 'Story', 'Fight', 'Collapse', 'Create', 'Start', 'Caught', 'Station', 'House', 'Stage', 'Private', 'Kinks', 'Play', 'Meet', 'Close', 'After', 'Row', 'Client', 'Club', 'Dressing'].includes(was) && !['Caught', 'Station', 'House', 'Stage', 'Private', 'Kinks', 'Play', 'Meet', 'Close', 'After', 'Row', 'Client', 'Club', 'Dressing'].includes(place) && State.variables.minutes !== since) {   // events only when time has passed
     if (patrol(place)) { render(); return $('clock').scrollIntoView({ block: 'nearest' }); }
     const tell = storyFor(place), hit = tell ? null : pickEvent(place);
     if (tell) tell();
     else if (hit) { State.variables.ev = { event: hit, back: place }; place = 'Event'; }
-    else { const who = collector(place) || ambush(place); if (who) startFight(who, place); }
+    else { const who = collector(place) || ambush(place), some = who ? null : passerby(place); if (who) startFight(who, place); else if (some) talkTo(some, place); }
   }
   render(); if (!onMap || place !== 'Map') $('clock').scrollIntoView({ block: 'nearest' });
 });

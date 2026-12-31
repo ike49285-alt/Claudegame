@@ -17,6 +17,9 @@ function run(kind, sk, fit, locked) {
         const W = { slow: 0, fast: 1, close: 2 }; links = []; PASSAGES.Stage(); if (m++ % 4 === 2 && links.some(l => /Lose a/.test(l[0]))) press('Stage', /Lose a/); else links[s.run > 3 && s.last === s.want ? (W[s.want] + 1) % 3 : W[s.want]][1](); }
       if (place === 'Private') { out.priv = (out.priv || 0) + 1; n = 0; while (place === 'Private' && n++ < 25) press('Private', /Hands|Say no|slow/) ; } delete v.client; v.area = 'lantern1'; }
     else for (let i = 0; i < 7 && (trade().tonight || 0) < 3 && !v.jail; i++) { place = kind === 'house' ? 'Club' : 'Row'; press(place, /Sit at|Wait/); let n = 0; while (n++ < 6) {
+      for (let z = 0; v.close && z < 60; z++) { links = []; PASSAGES.Close(); const c = v.close, fade = links.find(l => /Turn the lamp/.test(l[0])), l = c.ev ? links.slice(0, 1) : fade && c.n > 7 ? [fade] : links.filter(l => !/fade out|Stop here/.test(l[0])); l[random(0, l.length - 1)][1](); }
+      if (v.client?.stage === 'unpaid') { links = []; PASSAGES.Client(); links[random(0, 2)][1](); }
+      delete v.after; delete v.pendMoment;
       if (v.pend) { const id = v.pend; delete v.pend; startFight(all.foes[id], 'Street'); } if (v.fight) { out.bad++; let m = 0; while (v.fight && m++ < 80) fightMove(v.fight.round ? ['punch', 'dodge', 'swing'][random(0, 2)] : 'run'); }
       if (v.caught) { out.bad++; press('Caught', /Talk/); } if (v.arrest) { out.arrests++; press('Station', /Pay/) || press('Station', /work it off/) || press('Station', /time/); } while (v.jail) press('Jail', /Keep/);
       if (v.client) { if (v.client.stage) press('Client', /Hold/); else press('Client', v.client.hunch ? /Say no/ : /Say yes/); } else break; } }

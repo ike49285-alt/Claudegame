@@ -28,11 +28,12 @@ const KINKS = {      // name, how the player says it, a surprised one-word echo,
   tied: ['Being tied up', 'being tied up', 'Rope', 'rope, and being careful with it'], praise: ['Praise', 'being told you\'re good', 'Telling you you\'re good', 'telling you exactly how good you are'], dress: ['Dressing up', 'dressing up', 'Dressing up', 'getting dressed up for no reason'], marks: ['Marks and body writing', 'being marked and written on', 'Writing on you', 'writing on people'],
   cross: ['Crossdressing', 'crossdressing', 'Wearing that', 'seeing you in the clothes nobody handed you'], femme: ['Forcefem, as an agreed game', 'being "made" to dress up pretty', 'Making you over', 'making you over, and pretending you\'ve got no choice']
 };
+const STYLES_F = { '': 'No special style', grappler: 'Grabs and tackles', quick: 'Quick jabs', big: 'Slow, huge swings', careful: 'Waits for an opening' };      // how an opponent fights: the odds are in fight.js
 const COND = { '': 'Always', mark: 'If the game remembers', nomark: 'Unless the game remembers', seen: 'If they went through this scene', noseen: 'Unless they went through this scene', stat: 'If the player\'s stat is', bond: 'If a person\'s feeling is', item: 'If they\'re carrying', noitem: 'Unless they\'re carrying', wears: 'If they\'re wearing', nowears: 'Unless they\'re wearing', shows: 'If a tattoo or writing shows on', noshows: 'Unless a tattoo or writing shows on', dating: 'If they\'re seeing', nodating: 'Unless they\'re seeing', withwho: 'If they just went home with', from: 'If their past is', trait: 'If they have the trait', body: 'If their anatomy is', pro: 'If their pronouns are', record: 'If they\'ve been arrested', norecord: 'Unless they\'ve been arrested', islocked: 'If they\'re locked', holdskey: 'If the key is held by', worker: 'If they\'ve done sex work', dancer: 'If they\'ve danced on stage', into: 'If they\'re into (or curious about)', notinto: 'Unless they\'re into', shares: 'If the person they\'re with is into it too', played: 'If they\'ve just tried', crossed: 'If they\'re crossdressed', madeup: 'If they\'re wearing makeup', madeover: 'If they\'re playing the makeover game' };
 const PARTS = { face: 'Face', neck: 'Neck', chest: 'Chest', back: 'Back', arms: 'Arms', hands: 'Hands', belly: 'Belly', hips: 'Hips', butt: 'Backside', groin: 'Groin', thighs: 'Thighs', calves: 'Lower legs', feet: 'Feet' };
 const COLORS = { orange: ['Orange', '#d98b4a'], teal: ['Teal', '#7fa9b5'], gold: ['Gold', '#c9a05c'], red: ['Red', '#b56b6b'], green: ['Green', '#8fae82'], violet: ['Violet', '#a08cba'], grey: ['Grey', '#a8a29a'] };
 const FEELINGS = [[75, 'Devoted to you'], [45, 'Trusts you'], [15, 'Likes you'], [-14, 'Neutral'], [-44, 'Dislikes you'], [-100, 'Hates you']];
-const KINDS = ['stories', 'events', 'places', 'people', 'items', 'areas', 'foes'];
+const KINDS = ['stories', 'events', 'places', 'people', 'items', 'areas', 'foes', 'moves'], LOCAL = ['moves'];      // LOCAL ones are never sent anywhere: they stay on this device
 const kindMap = () => Object.fromEntries(KINDS.map(k => [k, {}]));
 const mine = kindMap(), base = kindMap(), all = kindMap();   // the player's own, the built-in city, and both together
 const ID = { test: x => typeof x === 'string' && /^[a-z0-9]{3,40}$/i.test(x) }, own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -111,7 +112,11 @@ const CLEAN = {
     p = p && typeof p === 'object' ? p : {};
     const ev = x => ID.test(x) ? x : '';
     return { id: idOf(p.id), name: str(p.name, 40), text: str(p.text, 4000), area: ID.test(p.area) ? p.area : 'none', when: own(WHENS, p.when) ? p.when : 'any', wants: own(WANTS, p.wants) ? p.wants : 'money',
-      hp: num(p.hp ?? 45, 10, 200), str: num(p.str ?? 8, 1, 40), skill: num(p.skill ?? 15, 0, 100), cash: num(p.cash, 0, 500), onWin: ev(p.onWin), onLose: ev(p.onLose), onFlee: ev(p.onFlee) };
+      hp: num(p.hp ?? 45, 10, 200), str: num(p.str ?? 8, 1, 40), skill: num(p.skill ?? 15, 0, 100), cash: num(p.cash, 0, 500), style: own(STYLES_F, p.style) ? p.style : '', onWin: ev(p.onWin), onLose: ev(p.onLose), onFlee: ev(p.onFlee) };
+  },
+  moves(p) {
+    p = p && typeof p === 'object' ? p : {}; const one = (o, k, d) => own(o, k) ? k : d;
+    return { id: idOf(p.id), name: str(p.name, 50), text: str(Array.isArray(p.text) ? p.text.join('\n') : p.text, 6000), phase: one({ start: 1, middle: 1, late: 1 }, p.phase, 'middle'), mood: one({ slow: 1, playful: 1, sure: 1, close: 1 }, p.mood, 'close'), heat: num(p.heat ?? 8, -10, 30), ease: num(p.ease ?? 2, -20, 30), kink: own(KINKS, p.kink) ? p.kink : '', free: p.free === true, on: p.on !== false };
   },
   people(p) {
     p = p && typeof p === 'object' ? p : {};
@@ -324,7 +329,7 @@ function showPlace(p) {
   let o = '';
   if (!testing && !god() && !isTime(p.when)) o += `Closed. Hours: ${esc(WHENS[p.when][0].toLowerCase())}.\n`;
   else {
-    o += esc(p.text) + '\n' + actionList(p, here) + (p.id === 'bar1' ? '\n' + danceDoor('bar', here) : '');
+    o += esc(p.text) + '\n' + actionList(p, here) + (p.id === 'half1' ? '\n' + mendList((l, f) => link(l, here, f) + '\n', true) : '') + (p.id === 'bar1' ? '\n' + danceDoor('bar', here) : '');
     if (p.buys) {
       const hot = hotGoods().length ? '\nThey won\'t touch anything stolen.\n' : '', goods = bagList().filter(id => !all.items[id].hot).map(id => [id, Math.round(all.items[id].value * p.buys) / 100]).filter(g => g[1] > 0);
       o += '\n<h2>Sell</h2>\n' + (goods.map(([id, pay]) => link(`${itemName(id)} (${setup.cash(pay)})`, here, () => { giveItem(id, -1); setup.earn(pay); setup.say(`Sold: ${itemName(id)} for ${setup.cash(pay)}.`); })).join('\n') || 'You have nothing they want.') + '\n' + hot;
@@ -336,7 +341,7 @@ function showPlace(p) {
 function passage(name) {
   const who = personAt(name); if (who) return showPerson(who);
   const body = placeText(name);
-  if (['Start', 'Create', 'Kinks', 'Play', 'Map', 'Event', 'Story', 'Fight', 'Collapse', 'TestDone', 'Sleep Rough'].includes(name) || testing) return body;
+  if (['Start', 'Create', 'Kinks', 'Play', 'Meet', 'Close', 'After', 'Map', 'Event', 'Story', 'Fight', 'Collapse', 'TestDone', 'Sleep Rough'].includes(name) || testing) return body;
   const lift = liftLink(name), here = hereList(name), text = lift ? body.replace(/(<button data-i="\d+">Back to the street)/, m => lift + m) : body;
   return here ? text.replace('\n', () => '\n' + here) : text;       // right under the description
 }
@@ -391,6 +396,7 @@ async function push() {
 }
 function store(kind, id, x) {
   if (x) mine[kind][id] = x; else delete mine[kind][id];
+  if (LOCAL.includes(kind)) { keep(); return status('Kept on this device only.'); }
   dirty[kind + '/' + id] = Date.now() + ':' + stampN++; keep();
   if (db) push(); else status('Kept in this browser for now.');
 }
@@ -398,7 +404,7 @@ const same = (kind, a, b) => { const f = o => JSON.stringify(Object.keys(o).sort
 async function connect() {
   try { db = await window.claude?.use?.('db') || null; } catch (e) { db = null; }
   if (!db) { status('Kept in this browser only. Use Copy everything for a backup.'); return; }
-  for (const kind of KINDS) {
+  for (const kind of KINDS.filter(k => !LOCAL.includes(k))) {
     let first = true;
     db.collection(kind).onSnapshot(s => {
       if (s.metadata?.fromCache) return;
@@ -452,6 +458,9 @@ const TEMPLATES = { events: {
   'Street robber': { name: 'The man in the grey cap', text: 'He steps out from between two parked cars. "Wallet. Come on."', area: 'any', when: 'late', wants: 'money', hp: 45, str: 8, skill: 20, cash: 8 },
   'Tough fighter': { name: 'The bouncer', text: 'He cracks his neck and takes off his watch.', wants: 'hurt', hp: 80, str: 12, skill: 45, cash: 20 },
   'Sparring partner': { name: 'Your partner', text: 'Gloves up, chin down.', wants: 'spar', hp: 45, str: 5, skill: 25 }
+}, moves: {
+  'Blank move': {},
+  'Something tender': { name: 'Rest your forehead on theirs', phase: 'middle', mood: 'close', heat: 7, ease: 7, text: '{Who} breathe{s} in when you breathe out.' }
 }, areas: {
   'Blank district': { links: ['home'], actions: [] },
   'Market district': { name: 'Night market', scene: 'neon', links: ['lantern1', 'old1'], bus: true, rob: 22, text: 'Strings of bulbs, smoke from a hundred grills, and three languages in every argument.', actions: [
@@ -464,7 +473,8 @@ const TABS = { events: ['Events', 'event', 'Events pop up while you play. Start 
   people: ['People', 'person', 'People remember you. In any event or place, a choice can change how much someone likes you.'],
   items: ['Items', 'item', 'Any choice can give or take an item. The player carries them in a bag, and can sell them to places that buy things.'],
   areas: ['Districts', 'district', 'Districts are the areas on the city map. Put places in them, and give each one its own things to do on the street.'],
-  foes: ['Fights', 'opponent', 'Opponents can jump the player on the street, or a choice in any event or place can start the fight.'] };
+  foes: ['Fights', 'opponent', 'Opponents can jump the player on the street, or a choice in any event or place can start the fight.'],
+  moves: ['Close', 'move', 'What the player can do, turn by turn, when they\'re close with somebody. Rewrite the built-in ones or add your own, as explicit as you like. These stay on this device: they\'re never saved online.'] };
 let draft = null, before = '', tab = 'stories';
 const opts = (o, cur) => Object.entries(o).map(([k, t]) => `<option value="${esc(k)}"${String(cur) === k ? ' selected' : ''}>${esc(Array.isArray(t) ? t[0] : t)}</option>`).join('');
 const get = p => p.split('.').reduce((o, k) => o?.[k], draft);
@@ -510,7 +520,8 @@ function drawList() {
     people: p => `${p.week.length ? `Now at: ${placeOfPerson(p)}. ` : ''}Feels: ${feeling(liking(p.id)).toLowerCase()} (${liking(p.id)})`,
     items: x => [x.value ? `Worth $${x.value}` : 'Can\'t be sold', x.use && 'can be used', x.slot && 'clothing', x.perk && 'helps with ' + PERKS[x.perk].toLowerCase()].filter(Boolean).join(', '),
     areas: a => `${n(Object.values(all.places).filter(p => p.area === a.id).length + (a.id === 'home' ? 5 : 0), 'place')}, ${n(neighbours(a.id).length, 'road')}${a.bus ? ', bus stop' : ''}`,
-    foes: f => `${f.area === 'none' ? 'Only when a choice starts it' : f.area === 'any' ? 'Any street' : all.areas[f.area]?.name || 'A deleted district'}. Health ${f.hp}, strength ${f.str}, skill ${f.skill}` }[tab];
+    foes: f => `${f.area === 'none' ? 'Only when a choice starts it' : f.area === 'any' ? 'Any street' : all.areas[f.area]?.name || 'A deleted district'}. Health ${f.hp}, strength ${f.str}, skill ${f.skill}`,
+    moves: x => `${PHASES[x.phase]}. ${CLOSE_MOODS[x.mood]}${x.kink ? `. ${KINKS[x.kink][0]}` : ''}. ${n(x.text.split('\n').filter(Boolean).length, 'line')}` }[tab];
   $('elist').innerHTML = `<h1>Game maker</h1>
   <div class="tabs">${KINDS.map(k => `<button data-tab="${k}" aria-pressed="${k === tab}">${TABS[k][0]}</button>`).join('')}</div>
   <p class="soft">${TABS[tab][2]}</p>
@@ -578,9 +589,14 @@ const FORMS = {
     return `${line('name', 'Name (starts a sentence, like "The mugger")', 'The mugger')}${area('text', 'What the player reads when it starts', 'He steps out from between two parked cars.')}
     ${pick('area', 'Where they jump the player', { none: 'Nowhere, only when a choice starts it', any: 'Any street', ...names('areas') })}${pick('when', 'When', WHENS)}
     ${pick('wants', 'What they want', WANTS)}
+    ${pick('style', 'How they fight', STYLES_F)}
     <div class="steps">${step('hp', 'Health')}${step('str', 'Strength')}${step('skill', 'Skill')}${step('cash', 'Cash they carry')}</div>
     <h2>What happens after</h2><p class="soft">Leave these on "The usual", or pick an event or story you wrote. Set its Where to "Only when something else leads to it".</p>
     ${pick('onWin', 'If the player wins', after)}${pick('onLose', 'If the player loses', after)}${pick('onFlee', 'If the player gets away', after)}`; },
+  moves: () => `${line('name', 'Button text', 'Kiss their shoulder')}${area('text', 'What happens. One version per line, picked at random', '{Who} laugh{s} into your hair.')}
+    <p class="soft">{who} is their name. {he}, {him} and {his} become their pronouns. {s} and {es} go on verbs, so "{He} laugh{s}" is right for everybody. {is}, {was} and {has} work too.</p>
+    ${pick('phase', 'When it shows up', PHASES)}${pick('mood', 'What kind of move is it?', CLOSE_MOODS)}${pick('kink', 'Only if the player is into', { '': 'Nothing in particular', ...Object.fromEntries(Object.keys(KINKS).map(k => [k, KINKS[k][0]])) })}
+    ${step('heat', 'How much it warms things up')}${step('ease', 'How much it puts them at ease')}${tick('free', 'Hide it while the player is locked')}`,
   areas: () => `${line('name', 'Name on the map', 'Night market')}${area('text', 'What the player sees there', 'Strings of bulbs and smoke from a hundred grills.')}
     ${pick('scene', 'What it looks like', SCENES)}
     ${draft.id === 'home' ? '' : pick('links.0', 'Road to', names('areas', 'No road', draft.id)) + pick('links.1', 'Another road to', names('areas', 'No road', draft.id))}
@@ -610,7 +626,7 @@ function tryItem(e) {
   if (tab === 'stories') return tryStory(e, 0);
   testing = true;
   const v = State.variables; Object.assign(v, { money: Math.max(v.money, 100), thirst: 70, hunger: 70, energy: 70, hygiene: 70, collapsed: '', msg: '' });
-  if (tab === 'places') { place = 'place:' + e.id; v.area = e.area; } else if (tab === 'areas') { place = streetOf(e.id); v.area = e.id; } else if (tab === 'foes') startFight(e, 'TestDone'); else { v.ev = { event: e, back: 'TestDone' }; place = 'Event'; } show('game'); render();
+  if (tab === 'places') { place = 'place:' + e.id; v.area = e.area; } else if (tab === 'areas') { place = streetOf(e.id); v.area = e.id; } else if (tab === 'foes') startFight(e, 'TestDone'); else if (tab === 'moves') { const p = byName('people').find(x => x.romance); startClose({ who: p.id, then: 'test', back: 'TestDone', ease: 60 }); v.close.heat = { start: 12, middle: 45, late: 80 }[e.phase]; } else { v.ev = { event: e, back: 'TestDone' }; place = 'Event'; } show('game'); render();
 }
 function endTest() { testing = null; testStory = null; refresh(); show(draft ? 'form' : 'list'); }
 function saveDraft() {
@@ -655,6 +671,7 @@ Rules:
 - risk: percent chance the bad outcome happens. Actions in places can use risk, badText and badFx too. daily: true means once a day.
 - areas are districts on the city map. links: ids of the districts it has roads to. scene: ${Object.keys(SCENES).join(', ')}. cans: 0 to 200, how good can collecting is. rob: percent chance of being robbed while sleeping there. actions: things to do on the street, same format as in places.
 - Every place needs an area: the id of the district it is in.
+- moves: what the player can do, turn by turn, when they are close with a consenting adult. text: a few versions, one per line. {who} {he} {him} {his} are the other person, {s} {es} {is} {was} {has} fit the verb to them. phase: start, middle, late. mood: slow, playful, sure, close. heat and ease: 0 to 15. kink: empty or a kink id.
 - items: value is dollars (0 can't be sold). use: true lets the player use it up for its fx. perk: empty, sleep, safe, cans or walk, for something that helps just by carrying it.
 - fx can also hold item (an item's id) with count. A minus count takes the item away.
 - A choice or action can have min: { stat, n } (needs at least that much), has: an item id they must be carrying, when: a time of day, and sleep: true if the hours are spent asleep.
@@ -687,7 +704,7 @@ function pasteIn() {
   if (Array.isArray(got)) got = { events: got };
   else if (!KINDS.some(k => Array.isArray(got[k]))) got = Array.isArray(got.scenes) ? { stories: [got] } : { events: [got] };
   let count = 0;
-  for (const kind of ['people', 'items', 'areas', 'foes', 'places', 'stories', 'events']) for (const raw of Array.isArray(got[kind]) ? got[kind] : []) {
+  for (const kind of ['people', 'items', 'areas', 'foes', 'places', 'moves', 'stories', 'events']) for (const raw of Array.isArray(got[kind]) ? got[kind] : []) {
     const x = CLEAN[kind](raw); if (!usable(kind, x)) continue;
     if (kind === 'events' && !own(PLACES, x.place) && !all.places[x.place] && !all.areas[x.place] && !all.people[x.place]) x.place = 'any';
     if (kind === 'places' && !all.areas[x.area]) x.area = 'home';

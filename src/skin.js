@@ -35,7 +35,7 @@ function partShows(part) {
   }
   return true;                                          // face, neck and hands
 }
-const outfit = k => Object.keys(SLOTS).reduce((n, s) => { const x = s && worn(s); return x && (k === 'guard' || slotShows(s)) ? n + (x[k] || 0) : n; }, 0) + makeupScore(k);
+const outfit = k => Object.keys(SLOTS).reduce((n, s) => { const x = s && worn(s); return x && (k === 'guard' || slotShows(s)) ? n + (x[k] || 0) - (k === 'looks' ? tearCost(x.id) : 0) : n; }, 0) + makeupScore(k);
 
 /* ---------- skin ---------- */
 const skin = () => State.variables.skin || [];

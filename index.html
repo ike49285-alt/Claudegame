@@ -1231,6 +1231,167 @@ WORLD.stories.push({ id: 'mirror1', name: 'The shop window', place: 'outside', w
   { id: 'end1', name: 'Later', place: 'half1', wait: 3, clue: 'The clerk at Half Measures might have a story for you.', text: `"Somebody came in asking for you," says the clerk. "Well. For 'the one with the nice shoes'. Six foot four. Tried on nine pairs and cried in two of them." The clerk pushes a small box across the counter. "He left these for you. Paid for."`, choices: [{ label: `Open it`, text: `Seamed stockings, and a bus ticket with "thank you" on the back.`, fx: { item: 'stock1', count: 1, stress: -15 }, next: '' }], ending: `Paid for` },
   { id: 'end2', name: 'The bus', text: `He gets off two stops later, and looks back once.`, choices: [], ending: `Two stops` }] });
 
+/* =====================================================================
+   MOVES: what the player can do in an intimate encounter, one minute or so at a time. Plain data, and editable in the maker.
+   text: one line each, picked at random. {who} {he} {him} {his} are the other person ({Who} {He} at the start of a sentence), {s} and {es} go on verbs: "{He} laugh{s}".
+   phase: start, middle (warmer) or late. mood: slow, playful, sure or close. heat and ease: what it adds. kink: only shows if the player has it on. free: hidden while they're locked.
+   These are deliberately not explicit. The player can rewrite any of them, or add more, on their own device.
+   ===================================================================== */
+WORLD.moves = [
+  { id: 'kiss1', name: 'Kiss them', phase: 'start', mood: 'close', heat: 9, ease: 2, text: `{He} taste{s} of coffee, and lean{s} into it.\nIt starts as a small one. It doesn't stay a small one.\n{Who} make{s} a sound like somebody putting down something heavy.` },
+  { id: 'hold1', name: 'Just hold them for a while', phase: 'start', mood: 'slow', heat: 4, ease: 9, text: `You can feel {his} shoulders come down, one and then the other.\nNeither of you says anything. The street goes by outside without you.\n{Who} breathe{s} out, all the way, for what might be the first time today.` },
+  { id: 'nearly1', name: 'Nearly kiss them', phase: 'start', mood: 'playful', heat: 8, ease: 1, text: `You stop an inch away. {Who} wait{s}. You wait longer.\n"That's cruel," say{s} {who}, smiling, with {his} eyes still shut.` },
+  { id: 'collar1', name: 'Pull them in by the collar', phase: 'start', mood: 'sure', heat: 10, ease: -1, text: `{He} come{s} very willingly for somebody being pulled.\n"Oh," say{s} {who}. "Hello."` },
+  { id: 'nice1', name: 'Tell them something you like about them', phase: 'start', mood: 'close', heat: 5, ease: 7, text: `You say it plainly. {Who} look{s} at the floor, and then at you, and {his} ears go red.\n"Say that again," say{s} {who}, "but slower."` },
+  { id: 'laugh1', name: 'Make them laugh', phase: 'start', mood: 'playful', heat: 5, ease: 6, text: `It's a terrible joke. {He} {has} to sit down.\n{Who} laugh{s} into your neck, and do{es}n't move away afterwards.` },
+  { id: 'hands1', name: 'Take their hands', phase: 'start', mood: 'slow', heat: 5, ease: 6, text: `You turn {his} hands over and look at them, as if there was no hurry anywhere in the city.\nYou kiss one knuckle, and then the next one.` },
+  { id: 'neck1', name: 'Kiss their neck', phase: 'middle', mood: 'slow', heat: 9, ease: 2, text: `You take the long way from {his} jaw to {his} collar.\n{Who} tip{s} {his} head back, and forget{s} what {he} {was} going to say.` },
+  { id: 'wall1', name: 'Back them up against the wall', phase: 'middle', mood: 'sure', heat: 11, ease: -1, text: `A picture falls off its hook. Neither of you picks it up.\n{Who} grin{s}. "I was wondering when you'd do that."` },
+  { id: 'bed1', name: 'Fall onto the bed together', phase: 'middle', mood: 'playful', heat: 9, ease: 3, text: `The bed says something rude about it. You both lie there, laughing at the ceiling.\nYou miss, slightly. It takes some rearranging.` },
+  { id: 'whisper1', name: 'Whisper something', phase: 'middle', mood: 'close', heat: 9, ease: 3, text: `You say it so quietly that {he} {has} to stay very close to hear. That was the idea.\n{Who} go{es} still, and then hold{s} on tighter.` },
+  { id: 'led1', name: 'Let them lead', phase: 'middle', mood: 'sure', heat: 9, ease: 4, kink: 'yield', text: `{Who} take{s} you by the chin, gently. "Stay there," {he} say{s}. You stay there.\nIt's a relief, how little you have to decide.` },
+  { id: 'lead1', name: 'Tell them what to do', phase: 'middle', mood: 'sure', heat: 10, ease: 2, kink: 'charge', text: `"Hands behind your back," you say, and {he} do{es} it before you've finished.\nYou take your time deciding what's next. {Who} watch{es} you decide.` },
+  { id: 'wait1', name: 'Make them ask for it', phase: 'middle', mood: 'playful', heat: 10, ease: 1, kink: 'tease', text: `"Please," say{s} {who}, eventually. You pretend you didn't hear.\nYou stop, and raise an eyebrow, and {he} groan{s} into the pillow.` },
+  { id: 'good1', name: 'Tell them how good they are', phase: 'middle', mood: 'close', heat: 8, ease: 6, kink: 'praise', text: `You don't leave anything out. By the end of it {who} {is} hiding {his} face.\n"You can't just say things like that," say{s} {who}. You say another one.` },
+  { id: 'closer1', name: 'Closer', phase: 'late', mood: 'close', heat: 9, ease: 2, text: `There isn't any closer. You find some anyway.\n{Who} say{s} your name as if {he} {is} checking it's still you.` },
+  { id: 'slower1', name: 'Slower', phase: 'late', mood: 'slow', heat: 7, ease: 6, text: `You take all the hurry out of it. {Who} notice{s}. {He} hold{s} {his} breath.\nEverything narrows down to the lamp, and the rain, and the two of you.` },
+  { id: 'dont1', name: 'Don\'t stop', phase: 'late', mood: 'sure', heat: 11, ease: 0, text: `You don't stop.\nSomewhere a neighbour turns a radio up. Good for them.` },
+  { id: 'smile1', name: 'Catch their eye, and smile', phase: 'late', mood: 'playful', heat: 7, ease: 5, text: `{Who} smile{s} back, a bit out of breath, and for a second you're both just ridiculous and happy.\n"What?" say{s} {who}. "Nothing," you say. "You."` }
+];
+
+/* =====================================================================
+   PEOPLE YOU RUN INTO: strangers with three meetings each, a few more opponents, and more street events. Plain data. The rules are in meet.js.
+   A stranger: area (a district, a list, or 'any'), when, date (they might like a drink), foe (who they were in a fight; those only turn up once they've been spared).
+   first and again open the first two meetings. tale is what they tell you, a piece at a time. taste: what they like (+) and hate (-): listen joke kind straight space flirt.
+   favor is the second meeting: yes and no are [button, text, fx, trait, risk, badText]. Either way the third meeting remembers: endYes or endNo, with gift as fx. later is every time after that.
+   Everyone here is an adult.
+   ===================================================================== */
+const STRANGERS = [
+  { id: 'oona', name: 'Oona', age: 66, pro: 'she', area: ['park1', 'home'], when: 'day', start: 12, taste: { listen: 6, joke: 3, straight: 0, space: -3 },
+    first: `An old woman on a bench is feeding pigeons out of a driver's cap. "Sit or don't," she says. "They don't mind, and I'm driving."`,
+    tale: [`She drove the number 9 bus for thirty-four years. She can still tell you every stop, with her eyes shut, and does.`, `They're cancelling the 9 this month. They sent her a letter, second class.`, `"Thirty-four years," she says, "and I never once rode it as a passenger."`],
+    warm: `She gives you the end seat, and half a sandwich that the pigeons were counting on.`, warmFx: { hunger: 12, stress: -6 },
+    again: `Oona's on the same bench, without any bread. She has her good coat on. "It's the last day of the 9," she says.`,
+    favor: { yes: [`Ride it with her, end to end (2 hr)`, `She sits at the front, on the passenger side, holding her bag. At every stop she says the name, quietly, before the driver can. At the last one the driver turns the engine off, and nobody says anything for a while.`, { hours: 2, stress: -16 }], no: [`Say you can't today`, `"No," she says. "It's a long way round." She gets on by herself.`, {}] },
+    endYes: `Oona has news. She wrote to the bus company, eleven pages, and somebody wrote back. There's going to be a number 9 again on Sundays. She has your name on a pass.`, endNo: `Oona nods at you. She rode it on her own, in the end. "I kept a seat," she says, not unkindly.`, giftYes: { energy: 15, stress: -12, money: 15 }, giftNo: { stress: 2 }, later: `Oona lifts the driver's cap to you. The pigeons look round as well.` },
+  { id: 'teodor', name: 'Teodor', age: 48, pro: 'he', area: ['old1', 'flats1'], when: 'day', start: 4, taste: { listen: 2, joke: 6, straight: 5, space: 0 },
+    first: `A man is walking down the middle of the pavement with an entire door on his back. He can't see you. The door is coming straight for you.`,
+    tale: [`It's oak, he says, setting it down. It came out of the old bathhouse. He's been carrying it for a mile because the bus driver laughed.`, `He makes doors. He says nobody notices a good one, and that's how you can tell.`, `His daughter's opening a bakery. She's twenty-six, she hasn't asked him for anything, and he's making her a door.`],
+    warm: `You take one end for a few streets. He pays you in cash and advice about hinges.`, warmFx: { money: 6, energy: -4 },
+    again: `Teodor again, and the door, standing up in a doorway that's a finger's width too small for it. He's looking at it like a man looking at a tax bill.`,
+    favor: { yes: [`Help him hang it (handiwork helps, 2 hr)`, `Plane, try it, plane, try it. On the ninth go, it swings shut with a click like a good watch. He makes you do it four more times, just to hear it.`, { hours: 2, stress: -8, money: 20 }, 'handy', 45, `You take off too much on one side. He looks at it for a long time. "It has character now," he says, and pays you anyway.`], no: [`Wish him luck with it`, `"Luck," he says to the door, darkly.`, {}] },
+    endYes: `The bakery's open. The door closes behind you with that click. "That's the one," says a woman with flour up to her elbows. "He said you'd come. He said you don't pay."`, endNo: `The bakery's open. The door sticks. Teodor's inside, eating a bun and glaring at it.`, giftYes: { hunger: 45, energy: 10, stress: -10 }, giftNo: { hunger: 15 }, later: `Teodor waves with a whole plank. Several people duck.` },
+  { id: 'wren', name: 'Wren', age: 28, pro: 'they', date: true, area: ['lantern1'], when: 'late', start: 6, taste: { listen: 2, joke: 5, straight: 3, flirt: 6, space: -2 },
+    first: `Somebody in paint-covered overalls is up a ladder with half a neon sign in their teeth. "Is it straight?" they ask you, around it. It says GIRL.`,
+    tale: [`It's meant to say GIRLS, then something about HATS. It's a hat shop. The first half works and the second half doesn't, and business is very confusing.`, `Wren paints signs and mends the ones that glow. They say this street would be pitch black without them, and they're only partly joking.`, `There's a sign they've never finished, on a roof you can't see from the street. They won't say what it says.`],
+    warm: `They bend a scrap of glass tube over a flame while you watch, and give you the shape of a small green star, still warm.`, warmFx: { stress: -8 },
+    again: `Wren's at the bottom of a ladder this time, looking up it without enthusiasm. "It's the high one," they say. "I need somebody I trust to stand on the bottom rung. I've known you for one evening. You're top of the list."`,
+    favor: { yes: [`Hold the ladder (1 hr)`, `Four floors up, in the wind, they connect one last wire. For a second nothing happens. Then the whole roof goes gold, and you can read it from the street: STILL HERE.`, { hours: 1, stress: -14 }], no: [`Say heights aren't your thing`, `"I'd be the one on the heights," says Wren. But they let it go, and fold the ladder.`, {}] },
+    endYes: `STILL HERE is on every night now. People take photographs under it. Wren's leaning on the wall, pretending not to watch them. "Half of that's yours," they say.`, endNo: `Wren did the high one by themselves. You can tell, because the last E is crooked.`, giftYes: { money: 25, stress: -8 }, giftNo: {}, later: `Wren salutes you with a paintbrush, and gets blue in their hair.` },
+  { id: 'halloran', name: 'Mr. Halloran', age: 51, pro: 'he', area: ['hill1', 'park1'], when: 'day', start: -4, taste: { listen: 8, joke: -6, kind: 6, straight: 2, space: 2 },
+    first: `A man in a very good suit is sitting on a wall with a briefcase on his knees, crying as quietly as he can manage. When he sees you, he opens the briefcase and pretends to look for something. It's empty.`,
+    tale: [`They let him go in the spring. He says it like a person's name: Spring.`, `He still leaves at seven every morning. He walks around until six. His husband packs him a lunch.`, `"I've told eleven strangers," he says. "I can't tell him. Isn't that funny? You're the twelfth."`],
+    warm: `He gives you his lunch. It has a note in it, folded small. He keeps the note.`, warmFx: { hunger: 30, stress: 2 },
+    again: `Mr. Halloran's on the same wall. "I'm going to tell him tonight," he says. "I've practiced. I've practiced on a dog. Would you be him, for a minute?"`,
+    favor: { yes: [`Be his husband for a minute (charm helps)`, `He gets it out on the third try. You say what you'd want somebody to say. He stands up, does up his jacket, and walks home at two in the afternoon.`, { stress: -10 }, 'charm', 35, `You laugh at the wrong moment. So does he, though, and it turns out that helps.`], no: [`Tell him he doesn't need you for that`, `"No," he says. "No, I suppose not." He stays on the wall.`, {}] },
+    endYes: `Mr. Halloran has an apron on, of all things. "He already knew," he says. "He'd known since May. He was packing the lunches so I'd have to come home and give the box back." They've taken over a sandwich cart. You eat free.`, endNo: `The wall's empty. There's a lunchbox on it, with a note still inside.`, giftYes: { hunger: 50, thirst: 20, stress: -14 }, giftNo: { hunger: 25, stress: 5 }, later: `Mr. Halloran's behind the sandwich cart, being shown how to do it by somebody who clearly adores him.` },
+  { id: 'juno', name: 'Juno', age: 33, pro: 'she', date: true, area: ['docks1', 'tide1'], when: 'any', start: 2, taste: { listen: 3, joke: 2, straight: 7, flirt: 5, kind: -2 },
+    first: `A woman in half a diving suit is sitting on the edge of the dock, eating an orange. There's a knife on her belt and river in her hair. "You're looking at the water like it owes you something," she says.`,
+    tale: [`She goes down for the insurance people. Boats, mostly. Safes, twice. A piano, which was still in tune, sort of.`, `Visibility down there's about as long as your arm. She says you learn to be all right with not knowing what's in front of you.`, `There's a car at the bottom by the third crane that isn't in any report. She put it in one. The report went missing.`],
+    warm: `She teaches you how to peel an orange in one piece. It's all in the thumb.`, warmFx: { hunger: 8, thirst: 8, stress: -5 },
+    again: `Juno's waiting for you, which is new. There's a waterproof bag between her feet. "Out of the car by the third crane," she says. "I need it to be somewhere that isn't my house for a week."`,
+    favor: { yes: [`Take the bag, and don't ask`, `"Good answer," she says. "Everyone else asked." It's heavier than it looks, and it ticks once, when you put it down, and never again.`, { stress: 5 }], no: [`Say it sounds like trouble`, `"It is," says Juno. "That's why I asked nicely." She drops it back in the river, and you both watch it go.`, {}] },
+    endYes: `Juno takes the bag back, and hands you an envelope. "It was a clock," she says. "It belonged to somebody's father. They'd been looking for it, and him, for nine years. Now they've got one of them."`, endNo: `"They found the car," says Juno. "Not the thing that was in it, though." She doesn't sound angry. She sounds like somebody at the bottom of the river.`, giftYes: { money: 45, stress: -8 }, giftNo: { stress: 3 }, later: `Juno throws you an orange without looking. You catch it without looking. It's getting to be a habit.` },
+  { id: 'abel', name: 'Abel', age: 35, pro: 'he', date: true, area: 'any', when: 'late', start: 5, taste: { listen: 4, joke: 4, kind: 6, flirt: 3, space: 5, straight: 0 },
+    first: `A nurse is asleep standing up at the bus stop, with his forehead on the timetable. As you get close, he says, "I'm awake," without being it.`,
+    tale: [`He's on nights at the clinic. Six in a row. He's stopped knowing which side of the day he's on.`, `He says the worst part isn't the bad nights. It's when somebody says thank you and he can't remember who they are.`, `He keeps a list in his pocket of everybody who got better. It's a long list. He's got it folded into eighths.`],
+    warm: `He looks at your knuckles without being asked, and does something to them that stings, and then doesn't.`, warmFx: { stress: -5, energy: 4 },
+    again: `Abel, at the bus stop, with two paper cups. "One's for whoever stops me falling asleep before the 2:15," he says. "I've missed it three nights running. I live in a very nice bus shelter now."`,
+    favor: { yes: [`Keep him awake until it comes (1 hr)`, `You ask him for the list. He reads it to you: just first names, and what was wrong. He's on the back of the page when the lights of the bus come round the corner.`, { hours: 1, energy: 8, stress: -12 }], no: [`Take the coffee and wish him luck`, `You hear the bus go past about an hour later. It doesn't stop.`, { energy: 12, stress: 3 }] },
+    endYes: `Abel's had a whole night's sleep, and it's made him about ten years younger. He's put you on the list. You ask what was wrong with you. "Nothing," he says. "You're on the other side of it. You're one of the ones who helped."`, endNo: `Abel's asleep standing up again. You turn his collar up for him.`, giftYes: { stress: -15, energy: 10 }, giftNo: { stress: 1 }, later: `Abel's awake, for once. He holds up a cup at you like a trophy.` },
+  { id: 'posy', name: 'Posy', age: 71, pro: 'she', area: ['old1', 'park1', 'lantern1'], when: 'day', start: 8, taste: { listen: 2, joke: 7, straight: 5, kind: -5, space: -2 },
+    first: `"Pick a card," says a tiny old lady with a folding table and very fast hands. "Not that one."`,
+    tale: [`She's been doing this since before the street had lights. She's been arrested in nine cities, she says, and married in four.`, `The trick's never in the hands. It's in what they want to be true. She tells you this while taking your watch off.`, `She gives you the watch back. You weren't wearing a watch.`],
+    warm: `She teaches you the first half of how it's done. The second half costs extra.`, warmFx: { stress: -6, money: 5 },
+    again: `Posy has the table set up, and a man in a camel coat who thinks he's cleverer than she is. She sees you, and touches her left ear. You have a feeling that means something.`,
+    favor: { yes: [`Step up, and lose badly (street smarts helps)`, `You groan, you slap the table, you lose five dollars of Posy's own money. The camel coat puts down a hundred. It takes about nine seconds.`, { money: 35, stress: -6 }, 'smarts', 45, `You overdo it. The camel coat looks at you, and then at her, and puts his wallet away. "Amateur," says Posy, fondly.`], no: [`Shake your head and walk on`, `Behind you, you hear her say, "Not that one, dear."`, {}] },
+    endYes: `Posy's packing up the table for good. "Arthritis," she says, and shows you. She gives you the cards. They're all the queen of hearts.`, endNo: `The table's there, but it's folded, and there's a policeman writing something down. Posy winks at you over his shoulder. She's wearing his watch.`, giftYes: { money: 30, stress: -6 }, giftNo: { stress: -3 }, later: `Posy's retired. She's beating three men at dominoes.` },
+  { id: 'mikkel', name: 'Mikkel', age: 57, pro: 'he', area: ['rail1', 'pines1'], when: 'any', start: -8, taste: { listen: 5, joke: -2, straight: 3, kind: 0, space: 9 },
+    first: `There's a light on in one of the dead railway carriages. A man with a grey beard is standing on the step with a frying pan. It isn't clear whether it's for you or for eggs.`,
+    tale: [`He used to be a signalman. He moved in when they closed the line. He says somebody has to be here in case it opens.`, `The inside of the carriage is all maps, floor to ceiling, in ink. Every train there ever was, and where they are now.`, `He hasn't been into town in six years. He says it in the way other people say they've given up smoking.`],
+    warm: `It was for eggs. He gives you three, on a tin plate, and watches to make sure you eat them.`, warmFx: { hunger: 28, energy: 6 },
+    again: `Mikkel's put on a tie. He's holding an envelope by its corners. "It's for my sister," he says. "She's in Old Town. I've had it written for four years. I can't do the going."`,
+    favor: { yes: [`Take the letter to her (2 hr)`, `She opens the door in her slippers. She reads the envelope, not the letter, for a long time. "He's alive, then," she says, "the stupid man," and goes to find her coat.`, { hours: 2, stress: -12, energy: -6 }], no: [`Tell him he should take it himself`, `"Yes," he says. He puts it back in the drawer, on top of some others.`, {}] },
+    endYes: `There are two people on the carriage step. She's brought curtains. They're having an argument about curtains. "This is the one," says Mikkel, and she gets up and hugs you, pan and all.`, endNo: `The light's on, but he doesn't come out. There's a plate on the step, with a cloth over it. It's for you.`, giftYes: { hunger: 50, energy: 15, stress: -12 }, giftNo: { hunger: 25 }, later: `Mikkel's sister waves from the carriage window. It has curtains. They're awful.` },
+  { id: 'dee', name: 'Dee', age: 41, pro: 'she', area: ['flats1'], when: 'any', start: 3, taste: { listen: 2, joke: 6, straight: 4, kind: 3 },
+    first: `There's a sofa stuck in the doorway of the flats, and a woman stuck behind the sofa. "Push," says the sofa. "No. Pull. No."`,
+    tale: [`She's moving out, or she's moving in. It depends on whether he comes back before the sofa's through the door.`, `She bought it with her own money. It's the first thing she ever bought that was the color she actually wanted. It's extremely yellow.`, `She's going to put it in the middle of an empty room and sit on it, and not say a word to anybody until Sunday.`],
+    warm: `You get it through, the two of you, with a noise like a cork. She pays you with a lamp's worth of change and a very strong handshake.`, warmFx: { money: 9, energy: -6, stress: -4 },
+    again: `Dee's sitting on the front steps, holding a set of keys. "He's up there," she says. "He says he only wants to talk. I only want my sofa."`,
+    favor: { yes: [`Go up with her`, `You don't say anything at all. You stand in the doorway with your arms folded while she says it. It turns out that's all anybody needed you to do.`, { stress: -6, rep: 2 }], no: [`Offer to wait down here`, `She's gone for a long time. When she comes down, her mouth's set very straight. "Well," she says. "That's that."`, { stress: 4 }] },
+    endYes: `Dee calls you from a window, three floors up. You can see one yellow corner. "Come and sit on it!" It's the best sofa in the world. You're asleep on it in about four minutes.`, endNo: `You see the sofa out by the bins, in the rain. Then you see that it isn't hers. It's his. Dee's on the balcony, eating toast, watching it get wet.`, giftYes: { energy: 40, stress: -16 }, giftNo: { stress: -4 }, later: `Dee shouts down to ask if you've eaten. You haven't. A sandwich comes down on a string.` },
+  { id: 'lio', name: 'Lio', age: 30, pro: 'they', area: ['home', 'docks1'], when: 'day', start: -14, taste: { listen: 1, joke: 3, straight: 8, kind: -4, space: 2 },
+    first: `Somebody with a shopping trolley full of cans has stopped dead in front of you, and is looking at your bag. "This is my side," they say. "You've been doing my side."`,
+    tale: [`They've had these eleven blocks for three years. They know which bins are emptied when, and which cooks will save you the good bottles.`, `They weren't always doing this. They used to teach chemistry. They tell you what aluminium's melting point is, like a threat.`, `There was a fire. That's all they say about that. They check your face to see what you'll do with it.`],
+    warm: `"Tuesdays," says Lio, finally. "You can have Tuesdays." It's the nicest thing anyone's said to you all week.`, warmFx: { money: 6 },
+    again: `Lio's trolley has lost a wheel, and there are cans all the way down the hill. They aren't chasing them. They're just standing there.`,
+    favor: { yes: [`Run down the hill after the cans`, `You get nearly all of them. You come back up with your shirt full, clanking like a knight. Lio laughs until they have to hold on to the trolley.`, { energy: -8, stress: -10 }], no: [`It's a free hill. Pick some up for yourself`, `Lio watches you do it. They don't say anything. They look like they're making a note.`, { money: 7, stress: 4 }] },
+    endYes: `Lio's drawn you a map: every bin, every cook, every day of the week, in tiny chemist's handwriting. "Split it down the middle," they say. "You do hills."`, endNo: `The good bins are all empty when you get there. Every single one. There's a can standing on the last lid, on its own, for you.`, giftYes: { money: 22, stress: -6 }, giftNo: { money: .05, stress: 3 }, later: `Lio rings the bell on their trolley at you. It's got a bell now.` },
+  /* people you can only meet once you've stopped fighting them */
+  { id: 'cal', name: 'Cal', age: 24, pro: 'he', foe: 'mugger1', area: 'any', when: 'late', start: -6, taste: { listen: 6, joke: -2, kind: 4, straight: 6, space: 2 },
+    first: `Without the pocket and the voice, he's just somebody in a thin coat. "I wasn't going to do anything," he says. "I haven't even got anything in there. It's a spoon."`,
+    tale: [`His name's Cal. He's done this four times. He threw up after two of them.`, `He owes Crane. Everybody who does this owes Crane. It started as sixty dollars.`, `He used to fix bicycles. He looks at his hands when he says it.`],
+    warm: `He gives you the spoon. You're not sure what it means, but it obviously means something.`, warmFx: { stress: -6 },
+    again: `Cal steps out of a doorway, and then holds both hands up, fast. "No, no. It's only me. There's a shop needs somebody who can fix a wheel. They want a name of someone who'd vouch for me."`,
+    favor: { yes: [`Give them your name`, `He writes it on his arm so he can't lose it.`, { stress: -4, rep: -1 }], no: [`Tell him you don't know him`, `"No," he says. "That's fair."`, { stress: 3 }] },
+    endYes: `Cal has oil up to both elbows and a bell in each hand. "First month's pay," he says, and puts some of it in your pocket. It's the first time anybody's ever put something in there.`, endNo: `You see him across the street, in a doorway, with his hand in his pocket. He sees you. He takes it out again.`, giftYes: { money: 35, stress: -10 }, giftNo: { stress: 3 }, later: `Cal rides past on something he built himself. It has three bells.` },
+  { id: 'desmond', name: 'Desmond', age: 44, pro: 'he', foe: 'drunk1', area: ['lantern1'], when: 'late', start: -4, taste: { listen: 5, joke: 5, kind: 6, straight: -3, space: 0 },
+    first: `He sits down on the curb, all at once. "It wasn't you," he says. "It wasn't even my drink."`,
+    tale: [`It was his anniversary. He says it twice, as if you might have missed the first one.`, `She isn't dead. She's in Portview, with a dentist. He's a very nice dentist. That's the trouble.`, `He sings in a choir on Sundays. He sings you a bit of it, right there on the curb. He's astonishing.`],
+    warm: `He insists on giving you his cab fare. "I need the walk," he says, and he's probably right.`, warmFx: { money: 11, stress: -5 },
+    again: `Desmond, sober, in a clean shirt. You nearly don't know him. "It's the choir's night," he says. "I put a ticket by for somebody. I thought, who do I know? And it was you. I hit you."`,
+    favor: { yes: [`Go and hear him sing (1 hr)`, `He has four lines on his own. The whole room stops breathing. Afterwards, he looks for you in the crowd before he looks for anyone.`, { hours: 1, stress: -20 }], no: [`Tell him to break a leg`, `"Last time I nearly did," he says.`, {}] },
+    endYes: `"Ninety days," says Desmond, and shows you a little brass coin. "I don't throw punches any more. If anyone on this row gives you trouble, though, I do still stand in doorways."`, endNo: `Desmond's at the end of the bar, with a glass of something clear. He turns it round so you can smell it. Water. He's very proud.`, giftYes: { stress: -14, rep: 3 }, giftNo: { stress: -4 }, later: `You can hear Desmond before you see him. He's singing to a bus queue.` },
+  { id: 'ruiz', name: 'Ruiz', age: 39, pro: 'he', foe: 'dock1', area: ['docks1'], when: 'any', start: -8, taste: { listen: 2, joke: 4, straight: 7, kind: 1, space: 1 },
+    first: `"You really didn't take my spot," he says, slowly. "There was somebody else in a jacket like that." He looks at his fists as if they've embarrassed him.`,
+    tale: [`He's been first in line every morning for eleven years. If he isn't in line, he isn't sure who he is.`, `His back's going. He hasn't told the foreman. He's telling you because you've already seen him lose.`, `There's a boat he wants. It doesn't float yet. That's why he can afford it.`],
+    warm: `He shows you which of the foremen is fair, and which one counts wrong on purpose.`, warmFx: { stress: -3, rep: 1 },
+    again: `Ruiz catches your sleeve, gently this time. "The boat," he says. "She's on the slip. I need one more pair of hands, and I've already asked everybody I haven't punched."`,
+    favor: { yes: [`Help him get her in the water (2 hr)`, `Rollers, ropes, a lot of swearing. She hits the river, leans, thinks about it, and floats. Ruiz takes his hat off.`, { hours: 2, energy: -12, phys: 2, stress: -12 }], no: [`Say your own back's bad enough`, `He laughs, and winces. "Fair."`, {}] },
+    endYes: `Ruiz has painted a name on her. It's yours. "You said nobody'd ever named a boat after you," he says. You never said that. He's right, though.`, endNo: `The boat's still on the slip. Ruiz is asleep in it, with his boots over the side.`, giftYes: { money: 25, hunger: 25, stress: -16 }, giftNo: { stress: 1 }, later: `Ruiz sounds the horn at you from the middle of the river. It's a very small horn.` },
+  { id: 'marlon', name: 'Marlon', age: 33, pro: 'he', foe: 'tough1', area: ['home'], when: 'any', start: -10, taste: { listen: 1, joke: 6, straight: 6, kind: -3, space: 3 },
+    first: `"All right," says the one from the mailbox, wiping his nose. "It's not a toll street." He thinks. "It's a suggested donation street."`,
+    tale: [`He was born in the building behind him. So was his mother. The city's going to knock it down in the autumn.`, `He started asking for money for the tenants' lawyer. He says people gave more when he frowned.`, `Somewhere along the way, he forgot to stop frowning.`],
+    warm: `He gives you your "toll" back. You didn't pay a toll. "Then you're up on the deal," he says.`, warmFx: { money: 8, rep: 1 },
+    again: `Marlon has a clipboard now, and he hates it. "Forty signatures," he says. "I've got nine. People see me coming and cross the road. You've got a face people stop for."`,
+    favor: { yes: [`Take the clipboard round (charm helps, 1 hr)`, `You get thirty-four, two offers of soup, and one proposal. Marlon counts them twice with his lips moving.`, { hours: 1, stress: -8 }, 'charm', 40, `You get eleven, and a lecture. "Eleven's more than nine," says Marlon.`], no: [`Sign it yourself, and leave it at that`, `"Ten," says Marlon, and squares his shoulders.`, {}] },
+    endYes: `There's a banner across the front of the building: STAYING PUT. Marlon's grandmother comes down four flights to feed you personally.`, endNo: `There's scaffolding on the building. It might be coming down or it might be getting mended. Marlon doesn't know either. He shares his step with you, for free.`, giftYes: { hunger: 50, stress: -12, rep: 3 }, giftNo: { stress: 2 }, later: `Marlon nods from the mailbox. It's a real nod. People around here notice it.` }
+];
+WORLD.foes.push(
+  { id: 'porter2', name: 'The fish porter', area: 'tide1', when: 'any', wants: 'hurt', hp: 54, str: 9, skill: 20, cash: 8, style: 'grappler', text: `He's carried ice since four this morning, and you're standing exactly where he wanted to put it.` },
+  { id: 'boxer2', name: 'The shadowboxer', area: 'old1', when: 'late', wants: 'hurt', hp: 38, str: 7, skill: 38, cash: 6, style: 'quick', text: `Somebody's boxing with their own shadow under a streetlight. The shadow gets tired first. Then they notice you.` },
+  { id: 'coat2', name: 'The big coat', area: 'any', when: 'late', wants: 'money', hp: 60, str: 11, skill: 6, cash: 14, style: 'big', text: `The coat comes round the corner first. There's a very large person in it. "Pockets," says the coat.` },
+  { id: 'guard2', name: 'The private guard', area: 'hill1', when: 'any', wants: 'hurt', hp: 48, str: 9, skill: 34, cash: 0, style: 'careful', text: `"Residents only," says a man with a radio that isn't switched on. He's already taking his gloves off.` },
+  { id: 'bottle2', name: 'The one with the bottle', area: 'lantern1', when: 'late', wants: 'money', hp: 40, str: 10, skill: 12, cash: 9, text: `A bottle breaks against a wall, on purpose. The person holding what's left of it looks nearly as frightened as you are.` },
+  { id: 'twin2', name: 'The bigger brother', area: 'flats1', when: 'any', wants: 'hurt', hp: 52, str: 9, skill: 16, cash: 5, style: 'grappler', text: `"You're the one who laughed at my brother." You've never met his brother. You can hear his brother, behind a wall, laughing.` });
+WORLD.events.push(
+  { id: 'glove2', name: 'One glove', place: 'outside', chance: 5, text: `There's a single red glove on a railing, stretched over the spike as if it's waving.`, choices: [
+    { label: 'Wave back', text: 'Somebody at a window sees you do it. After a second, they wave too.', fx: { stress: -5 } }, { label: 'Look for the other one', trait: 'smarts', risk: 55, text: 'Forty steps on, there it is. And a woman with one cold hand, who presses five dollars on you.', fx: { money: 5, stress: -4 }, badText: 'You look for a while. Somebody watches you look.', badFx: { hours: .5 } }] },
+  { id: 'saxe2', name: 'Third floor, window open', place: 'old1', when: 'evening', chance: 14, text: `Someone's practicing the saxophone with the window open. They keep getting to the same hard bit, and stopping.`, choices: [
+    { label: 'Whistle the next note', trait: 'charm', risk: 45, text: 'A pause. Then they play it, and go straight on through to the end, and the whole street claps.', fx: { stress: -12 }, badText: 'It\'s the wrong note. The window shuts.', badFx: { stress: 2 } }, { label: 'Stand and listen', text: 'They never do get past it. It\'s still lovely.', fx: { stress: -6, hours: .25 } }] },
+  { id: 'crane2', name: 'Something in the net', place: 'tide1', when: 'day', chance: 14, text: `The fish market's gone quiet. Something's come up in the net that nobody wants to touch. It's a suit of armour.`, choices: [
+    { label: 'Help carry it (3 people, one leg each)', text: 'It weighs more than any of you. It goes on the ice, between the cod and the crab, and for the rest of the day people buy fish just to look at it.', fx: { money: 9, energy: -6, stress: -5 } }, { label: 'Ask if there\'s anybody in it', trait: 'charm', risk: 40, text: 'Dead silence. Then a man in an apron starts laughing, and can\'t stop, and they give you a bag of prawns.', fx: { hunger: 22, stress: -6 }, badText: 'Everybody looks at it differently after that. You\'re asked to leave.', badFx: { stress: 3 } }] },
+  { id: 'ledge2', name: 'The cat on the ledge', place: 'flats1', chance: 12, text: `Six people are looking up at a cat on a ledge. The cat's looking at all of you as if you were late.`, choices: [
+    { label: 'Climb up for it', trait: 'phys', risk: 50, text: 'It lets you get within an inch, and then steps onto your shoulder and rides you down like a lift.', fx: { stress: -8, energy: -6, rep: 1 }, badText: 'The drainpipe gives. You arrive at the bottom before you\'re ready. The cat walks down the stairs.', badFx: { energy: -8, stress: 4, hygiene: -10 } }, { label: 'Open a tin of something', text: 'You haven\'t got a tin. A man has. The cat\'s down before he\'s found the key for it.', fx: { stress: -3 } }] },
+  { id: 'wallet2', name: 'The honest test', place: 'hill1', chance: 12, text: `There's a wallet in the middle of the pavement, very fat, very obvious. Across the road, a curtain moves.`, choices: [
+    { label: 'Hand it in at the big house', text: 'The woman who opens the door writes something in a little book. "Ninth one today," she says. "First one back." She gives you a twenty from a different wallet.', fx: { money: 20, stress: -4 } }, { label: 'Step over it', text: 'The curtain looks disappointed.' }, { label: 'Take it, quickly', trait: 'stealth', risk: 65, text: 'Forty dollars, and a note that says "Shame." You can live with that.', fx: { money: 40, stress: 3, heat: 4 }, badText: 'It\'s on a string.', badFx: { stress: 6, heat: 6 } }] },
+  { id: 'fog2', name: 'The fog comes up', place: 'docks1', when: 'late', chance: 14, text: `The fog comes up off the river so fast that you lose your own shoes. Somebody nearby says, "Hello?" They sound about a mile away. They sound about a foot away.`, choices: [
+    { label: 'Say hello back, and keep talking', text: 'You follow each other\'s voices along the wall, all the way to the road. You never see their face. "Mind how you go," they say.', fx: { stress: -7, hours: .5 } }, { label: 'Stand very still', trait: 'stealth', risk: 35, text: 'Heavy footsteps come past, stop, and go on. That wasn\'t the voice.', fx: { stress: 2 }, badText: 'You walk straight into a bollard. The voice laughs, and it\'s a nice laugh, and then it\'s gone.', badFx: { stress: 4 } }] },
+  { id: 'rehearse2', name: 'A wedding, in pieces', place: 'park1', when: 'day', chance: 12, text: `A wedding party's having its photograph taken, and it's one person short. "You!" says the photographer. "You're about his height. Stand there. Look like an uncle."`, choices: [
+    { label: 'Look like an uncle', text: 'You\'re in every picture. Somebody\'s aunt tells you you\'ve lost weight. There\'s cake.', fx: { hunger: 24, stress: -9, hours: 1 } }, { label: 'Say you never liked the groom', trait: 'charm', risk: 45, text: 'A terrible silence. Then the bride howls. You\'re given a whole bottle and a chair next to her.', fx: { stress: -14, thirst: 10, hours: 1 }, badText: 'It turns out nobody does. It gets very awkward, very fast.', badFx: { stress: 5 } }] },
+  { id: 'phone2', name: 'The payphone', place: 'home', when: 'late', chance: 10, text: `The payphone on the corner's ringing. It hasn't had a wire in it for years. You can see where it was cut.`, choices: [
+    { label: 'Answer it', text: '"Is that the bakery?" says a very old voice. You say it isn\'t. "Oh," says the voice. "Well, how are you, dear?" You end up telling them.', fx: { stress: -12, hours: .5 } }, { label: 'Let it ring', text: 'It stops as soon as you\'re round the corner. Then it starts again.', fx: { stress: 3 } }] });
+
 
 /* =====================================================================
    EVENTS made in the event maker.
@@ -1262,11 +1423,12 @@ const KINKS = {      // name, how the player says it, a surprised one-word echo,
   tied: ['Being tied up', 'being tied up', 'Rope', 'rope, and being careful with it'], praise: ['Praise', 'being told you\'re good', 'Telling you you\'re good', 'telling you exactly how good you are'], dress: ['Dressing up', 'dressing up', 'Dressing up', 'getting dressed up for no reason'], marks: ['Marks and body writing', 'being marked and written on', 'Writing on you', 'writing on people'],
   cross: ['Crossdressing', 'crossdressing', 'Wearing that', 'seeing you in the clothes nobody handed you'], femme: ['Forcefem, as an agreed game', 'being "made" to dress up pretty', 'Making you over', 'making you over, and pretending you\'ve got no choice']
 };
+const STYLES_F = { '': 'No special style', grappler: 'Grabs and tackles', quick: 'Quick jabs', big: 'Slow, huge swings', careful: 'Waits for an opening' };      // how an opponent fights: the odds are in fight.js
 const COND = { '': 'Always', mark: 'If the game remembers', nomark: 'Unless the game remembers', seen: 'If they went through this scene', noseen: 'Unless they went through this scene', stat: 'If the player\'s stat is', bond: 'If a person\'s feeling is', item: 'If they\'re carrying', noitem: 'Unless they\'re carrying', wears: 'If they\'re wearing', nowears: 'Unless they\'re wearing', shows: 'If a tattoo or writing shows on', noshows: 'Unless a tattoo or writing shows on', dating: 'If they\'re seeing', nodating: 'Unless they\'re seeing', withwho: 'If they just went home with', from: 'If their past is', trait: 'If they have the trait', body: 'If their anatomy is', pro: 'If their pronouns are', record: 'If they\'ve been arrested', norecord: 'Unless they\'ve been arrested', islocked: 'If they\'re locked', holdskey: 'If the key is held by', worker: 'If they\'ve done sex work', dancer: 'If they\'ve danced on stage', into: 'If they\'re into (or curious about)', notinto: 'Unless they\'re into', shares: 'If the person they\'re with is into it too', played: 'If they\'ve just tried', crossed: 'If they\'re crossdressed', madeup: 'If they\'re wearing makeup', madeover: 'If they\'re playing the makeover game' };
 const PARTS = { face: 'Face', neck: 'Neck', chest: 'Chest', back: 'Back', arms: 'Arms', hands: 'Hands', belly: 'Belly', hips: 'Hips', butt: 'Backside', groin: 'Groin', thighs: 'Thighs', calves: 'Lower legs', feet: 'Feet' };
 const COLORS = { orange: ['Orange', '#d98b4a'], teal: ['Teal', '#7fa9b5'], gold: ['Gold', '#c9a05c'], red: ['Red', '#b56b6b'], green: ['Green', '#8fae82'], violet: ['Violet', '#a08cba'], grey: ['Grey', '#a8a29a'] };
 const FEELINGS = [[75, 'Devoted to you'], [45, 'Trusts you'], [15, 'Likes you'], [-14, 'Neutral'], [-44, 'Dislikes you'], [-100, 'Hates you']];
-const KINDS = ['stories', 'events', 'places', 'people', 'items', 'areas', 'foes'];
+const KINDS = ['stories', 'events', 'places', 'people', 'items', 'areas', 'foes', 'moves'], LOCAL = ['moves'];      // LOCAL ones are never sent anywhere: they stay on this device
 const kindMap = () => Object.fromEntries(KINDS.map(k => [k, {}]));
 const mine = kindMap(), base = kindMap(), all = kindMap();   // the player's own, the built-in city, and both together
 const ID = { test: x => typeof x === 'string' && /^[a-z0-9]{3,40}$/i.test(x) }, own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -1345,7 +1507,11 @@ const CLEAN = {
     p = p && typeof p === 'object' ? p : {};
     const ev = x => ID.test(x) ? x : '';
     return { id: idOf(p.id), name: str(p.name, 40), text: str(p.text, 4000), area: ID.test(p.area) ? p.area : 'none', when: own(WHENS, p.when) ? p.when : 'any', wants: own(WANTS, p.wants) ? p.wants : 'money',
-      hp: num(p.hp ?? 45, 10, 200), str: num(p.str ?? 8, 1, 40), skill: num(p.skill ?? 15, 0, 100), cash: num(p.cash, 0, 500), onWin: ev(p.onWin), onLose: ev(p.onLose), onFlee: ev(p.onFlee) };
+      hp: num(p.hp ?? 45, 10, 200), str: num(p.str ?? 8, 1, 40), skill: num(p.skill ?? 15, 0, 100), cash: num(p.cash, 0, 500), style: own(STYLES_F, p.style) ? p.style : '', onWin: ev(p.onWin), onLose: ev(p.onLose), onFlee: ev(p.onFlee) };
+  },
+  moves(p) {
+    p = p && typeof p === 'object' ? p : {}; const one = (o, k, d) => own(o, k) ? k : d;
+    return { id: idOf(p.id), name: str(p.name, 50), text: str(Array.isArray(p.text) ? p.text.join('\n') : p.text, 6000), phase: one({ start: 1, middle: 1, late: 1 }, p.phase, 'middle'), mood: one({ slow: 1, playful: 1, sure: 1, close: 1 }, p.mood, 'close'), heat: num(p.heat ?? 8, -10, 30), ease: num(p.ease ?? 2, -20, 30), kink: own(KINKS, p.kink) ? p.kink : '', free: p.free === true, on: p.on !== false };
   },
   people(p) {
     p = p && typeof p === 'object' ? p : {};
@@ -1558,7 +1724,7 @@ function showPlace(p) {
   let o = '';
   if (!testing && !god() && !isTime(p.when)) o += `Closed. Hours: ${esc(WHENS[p.when][0].toLowerCase())}.\n`;
   else {
-    o += esc(p.text) + '\n' + actionList(p, here) + (p.id === 'bar1' ? '\n' + danceDoor('bar', here) : '');
+    o += esc(p.text) + '\n' + actionList(p, here) + (p.id === 'half1' ? '\n' + mendList((l, f) => link(l, here, f) + '\n', true) : '') + (p.id === 'bar1' ? '\n' + danceDoor('bar', here) : '');
     if (p.buys) {
       const hot = hotGoods().length ? '\nThey won\'t touch anything stolen.\n' : '', goods = bagList().filter(id => !all.items[id].hot).map(id => [id, Math.round(all.items[id].value * p.buys) / 100]).filter(g => g[1] > 0);
       o += '\n<h2>Sell</h2>\n' + (goods.map(([id, pay]) => link(`${itemName(id)} (${setup.cash(pay)})`, here, () => { giveItem(id, -1); setup.earn(pay); setup.say(`Sold: ${itemName(id)} for ${setup.cash(pay)}.`); })).join('\n') || 'You have nothing they want.') + '\n' + hot;
@@ -1570,7 +1736,7 @@ function showPlace(p) {
 function passage(name) {
   const who = personAt(name); if (who) return showPerson(who);
   const body = placeText(name);
-  if (['Start', 'Create', 'Kinks', 'Play', 'Map', 'Event', 'Story', 'Fight', 'Collapse', 'TestDone', 'Sleep Rough'].includes(name) || testing) return body;
+  if (['Start', 'Create', 'Kinks', 'Play', 'Meet', 'Close', 'After', 'Map', 'Event', 'Story', 'Fight', 'Collapse', 'TestDone', 'Sleep Rough'].includes(name) || testing) return body;
   const lift = liftLink(name), here = hereList(name), text = lift ? body.replace(/(<button data-i="\d+">Back to the street)/, m => lift + m) : body;
   return here ? text.replace('\n', () => '\n' + here) : text;       // right under the description
 }
@@ -1625,6 +1791,7 @@ async function push() {
 }
 function store(kind, id, x) {
   if (x) mine[kind][id] = x; else delete mine[kind][id];
+  if (LOCAL.includes(kind)) { keep(); return status('Kept on this device only.'); }
   dirty[kind + '/' + id] = Date.now() + ':' + stampN++; keep();
   if (db) push(); else status('Kept in this browser for now.');
 }
@@ -1632,7 +1799,7 @@ const same = (kind, a, b) => { const f = o => JSON.stringify(Object.keys(o).sort
 async function connect() {
   try { db = await window.claude?.use?.('db') || null; } catch (e) { db = null; }
   if (!db) { status('Kept in this browser only. Use Copy everything for a backup.'); return; }
-  for (const kind of KINDS) {
+  for (const kind of KINDS.filter(k => !LOCAL.includes(k))) {
     let first = true;
     db.collection(kind).onSnapshot(s => {
       if (s.metadata?.fromCache) return;
@@ -1686,6 +1853,9 @@ const TEMPLATES = { events: {
   'Street robber': { name: 'The man in the grey cap', text: 'He steps out from between two parked cars. "Wallet. Come on."', area: 'any', when: 'late', wants: 'money', hp: 45, str: 8, skill: 20, cash: 8 },
   'Tough fighter': { name: 'The bouncer', text: 'He cracks his neck and takes off his watch.', wants: 'hurt', hp: 80, str: 12, skill: 45, cash: 20 },
   'Sparring partner': { name: 'Your partner', text: 'Gloves up, chin down.', wants: 'spar', hp: 45, str: 5, skill: 25 }
+}, moves: {
+  'Blank move': {},
+  'Something tender': { name: 'Rest your forehead on theirs', phase: 'middle', mood: 'close', heat: 7, ease: 7, text: '{Who} breathe{s} in when you breathe out.' }
 }, areas: {
   'Blank district': { links: ['home'], actions: [] },
   'Market district': { name: 'Night market', scene: 'neon', links: ['lantern1', 'old1'], bus: true, rob: 22, text: 'Strings of bulbs, smoke from a hundred grills, and three languages in every argument.', actions: [
@@ -1698,7 +1868,8 @@ const TABS = { events: ['Events', 'event', 'Events pop up while you play. Start 
   people: ['People', 'person', 'People remember you. In any event or place, a choice can change how much someone likes you.'],
   items: ['Items', 'item', 'Any choice can give or take an item. The player carries them in a bag, and can sell them to places that buy things.'],
   areas: ['Districts', 'district', 'Districts are the areas on the city map. Put places in them, and give each one its own things to do on the street.'],
-  foes: ['Fights', 'opponent', 'Opponents can jump the player on the street, or a choice in any event or place can start the fight.'] };
+  foes: ['Fights', 'opponent', 'Opponents can jump the player on the street, or a choice in any event or place can start the fight.'],
+  moves: ['Close', 'move', 'What the player can do, turn by turn, when they\'re close with somebody. Rewrite the built-in ones or add your own, as explicit as you like. These stay on this device: they\'re never saved online.'] };
 let draft = null, before = '', tab = 'stories';
 const opts = (o, cur) => Object.entries(o).map(([k, t]) => `<option value="${esc(k)}"${String(cur) === k ? ' selected' : ''}>${esc(Array.isArray(t) ? t[0] : t)}</option>`).join('');
 const get = p => p.split('.').reduce((o, k) => o?.[k], draft);
@@ -1744,7 +1915,8 @@ function drawList() {
     people: p => `${p.week.length ? `Now at: ${placeOfPerson(p)}. ` : ''}Feels: ${feeling(liking(p.id)).toLowerCase()} (${liking(p.id)})`,
     items: x => [x.value ? `Worth $${x.value}` : 'Can\'t be sold', x.use && 'can be used', x.slot && 'clothing', x.perk && 'helps with ' + PERKS[x.perk].toLowerCase()].filter(Boolean).join(', '),
     areas: a => `${n(Object.values(all.places).filter(p => p.area === a.id).length + (a.id === 'home' ? 5 : 0), 'place')}, ${n(neighbours(a.id).length, 'road')}${a.bus ? ', bus stop' : ''}`,
-    foes: f => `${f.area === 'none' ? 'Only when a choice starts it' : f.area === 'any' ? 'Any street' : all.areas[f.area]?.name || 'A deleted district'}. Health ${f.hp}, strength ${f.str}, skill ${f.skill}` }[tab];
+    foes: f => `${f.area === 'none' ? 'Only when a choice starts it' : f.area === 'any' ? 'Any street' : all.areas[f.area]?.name || 'A deleted district'}. Health ${f.hp}, strength ${f.str}, skill ${f.skill}`,
+    moves: x => `${PHASES[x.phase]}. ${CLOSE_MOODS[x.mood]}${x.kink ? `. ${KINKS[x.kink][0]}` : ''}. ${n(x.text.split('\n').filter(Boolean).length, 'line')}` }[tab];
   $('elist').innerHTML = `<h1>Game maker</h1>
   <div class="tabs">${KINDS.map(k => `<button data-tab="${k}" aria-pressed="${k === tab}">${TABS[k][0]}</button>`).join('')}</div>
   <p class="soft">${TABS[tab][2]}</p>
@@ -1812,9 +1984,14 @@ const FORMS = {
     return `${line('name', 'Name (starts a sentence, like "The mugger")', 'The mugger')}${area('text', 'What the player reads when it starts', 'He steps out from between two parked cars.')}
     ${pick('area', 'Where they jump the player', { none: 'Nowhere, only when a choice starts it', any: 'Any street', ...names('areas') })}${pick('when', 'When', WHENS)}
     ${pick('wants', 'What they want', WANTS)}
+    ${pick('style', 'How they fight', STYLES_F)}
     <div class="steps">${step('hp', 'Health')}${step('str', 'Strength')}${step('skill', 'Skill')}${step('cash', 'Cash they carry')}</div>
     <h2>What happens after</h2><p class="soft">Leave these on "The usual", or pick an event or story you wrote. Set its Where to "Only when something else leads to it".</p>
     ${pick('onWin', 'If the player wins', after)}${pick('onLose', 'If the player loses', after)}${pick('onFlee', 'If the player gets away', after)}`; },
+  moves: () => `${line('name', 'Button text', 'Kiss their shoulder')}${area('text', 'What happens. One version per line, picked at random', '{Who} laugh{s} into your hair.')}
+    <p class="soft">{who} is their name. {he}, {him} and {his} become their pronouns. {s} and {es} go on verbs, so "{He} laugh{s}" is right for everybody. {is}, {was} and {has} work too.</p>
+    ${pick('phase', 'When it shows up', PHASES)}${pick('mood', 'What kind of move is it?', CLOSE_MOODS)}${pick('kink', 'Only if the player is into', { '': 'Nothing in particular', ...Object.fromEntries(Object.keys(KINKS).map(k => [k, KINKS[k][0]])) })}
+    ${step('heat', 'How much it warms things up')}${step('ease', 'How much it puts them at ease')}${tick('free', 'Hide it while the player is locked')}`,
   areas: () => `${line('name', 'Name on the map', 'Night market')}${area('text', 'What the player sees there', 'Strings of bulbs and smoke from a hundred grills.')}
     ${pick('scene', 'What it looks like', SCENES)}
     ${draft.id === 'home' ? '' : pick('links.0', 'Road to', names('areas', 'No road', draft.id)) + pick('links.1', 'Another road to', names('areas', 'No road', draft.id))}
@@ -1844,7 +2021,7 @@ function tryItem(e) {
   if (tab === 'stories') return tryStory(e, 0);
   testing = true;
   const v = State.variables; Object.assign(v, { money: Math.max(v.money, 100), thirst: 70, hunger: 70, energy: 70, hygiene: 70, collapsed: '', msg: '' });
-  if (tab === 'places') { place = 'place:' + e.id; v.area = e.area; } else if (tab === 'areas') { place = streetOf(e.id); v.area = e.id; } else if (tab === 'foes') startFight(e, 'TestDone'); else { v.ev = { event: e, back: 'TestDone' }; place = 'Event'; } show('game'); render();
+  if (tab === 'places') { place = 'place:' + e.id; v.area = e.area; } else if (tab === 'areas') { place = streetOf(e.id); v.area = e.id; } else if (tab === 'foes') startFight(e, 'TestDone'); else if (tab === 'moves') { const p = byName('people').find(x => x.romance); startClose({ who: p.id, then: 'test', back: 'TestDone', ease: 60 }); v.close.heat = { start: 12, middle: 45, late: 80 }[e.phase]; } else { v.ev = { event: e, back: 'TestDone' }; place = 'Event'; } show('game'); render();
 }
 function endTest() { testing = null; testStory = null; refresh(); show(draft ? 'form' : 'list'); }
 function saveDraft() {
@@ -1889,6 +2066,7 @@ Rules:
 - risk: percent chance the bad outcome happens. Actions in places can use risk, badText and badFx too. daily: true means once a day.
 - areas are districts on the city map. links: ids of the districts it has roads to. scene: ${Object.keys(SCENES).join(', ')}. cans: 0 to 200, how good can collecting is. rob: percent chance of being robbed while sleeping there. actions: things to do on the street, same format as in places.
 - Every place needs an area: the id of the district it is in.
+- moves: what the player can do, turn by turn, when they are close with a consenting adult. text: a few versions, one per line. {who} {he} {him} {his} are the other person, {s} {es} {is} {was} {has} fit the verb to them. phase: start, middle, late. mood: slow, playful, sure, close. heat and ease: 0 to 15. kink: empty or a kink id.
 - items: value is dollars (0 can't be sold). use: true lets the player use it up for its fx. perk: empty, sleep, safe, cans or walk, for something that helps just by carrying it.
 - fx can also hold item (an item's id) with count. A minus count takes the item away.
 - A choice or action can have min: { stat, n } (needs at least that much), has: an item id they must be carrying, when: a time of day, and sleep: true if the hours are spent asleep.
@@ -1921,7 +2099,7 @@ function pasteIn() {
   if (Array.isArray(got)) got = { events: got };
   else if (!KINDS.some(k => Array.isArray(got[k]))) got = Array.isArray(got.scenes) ? { stories: [got] } : { events: [got] };
   let count = 0;
-  for (const kind of ['people', 'items', 'areas', 'foes', 'places', 'stories', 'events']) for (const raw of Array.isArray(got[kind]) ? got[kind] : []) {
+  for (const kind of ['people', 'items', 'areas', 'foes', 'places', 'moves', 'stories', 'events']) for (const raw of Array.isArray(got[kind]) ? got[kind] : []) {
     const x = CLEAN[kind](raw); if (!usable(kind, x)) continue;
     if (kind === 'events' && !own(PLACES, x.place) && !all.places[x.place] && !all.areas[x.place] && !all.people[x.place]) x.place = 'any';
     if (kind === 'places' && !all.areas[x.area]) x.area = 'home';
@@ -1980,7 +2158,7 @@ $('make').addEventListener('click', () => show(draft ? 'form' : 'list'));
 
 
 /* =====================================================================
-   THE PLAYER'S BODY AND SKILLS, CLOTHES, AND FIGHTS
+   THE PLAYER'S BODY, SKILLS AND CLOTHES
    ===================================================================== */
 const START_WEAR = { outer: 'jack1', upper: 'tee1', lower: 'jeans1', underupper: 'vest1', underlower: 'pants1', legs: 'socks1', shoes: 'shoes1' };
 const limit = (x, a = 0, b = 100) => Math.max(a, Math.min(b, x));
@@ -2023,7 +2201,7 @@ const tips = (c, cash) => cash > 0 && (c.trait === 'looks' || c.trait === 'allur
   setup.collectCans = () => { cans(); train(.5); learn('smarts', .3); };
   setup.dayLabor = short => { const before = State.variables.shifts; labor(short); if (State.variables.shifts > before) { train(short ? 1.4 : 2.6); learn('handy', short ? .6 : 1); } };
   setup.pickChance = base => limit(base + (looks() - 50) * .2 + phys() * .25, 20, 95);
-  setup.recover = () => { recover(); State.variables.hurt = 0; delete State.variables.fight; delete State.variables.pend; delete State.variables.afterFight; delete State.variables.tale; };
+  setup.recover = () => { recover(); State.variables.hurt = 0; for (const k of ['fight', 'meet', 'close', 'after']) delete State.variables[k]; delete State.variables.pend; delete State.variables.afterFight; delete State.variables.tale; };
   const meal = setup.buyMeal, bin = setup.dumpster, soup = setup.soupKitchen;
   setup.buyMeal = () => { meal(); train(-.7); };                                               // junk food
   setup.dumpster = () => { bin(); train(-.5); };
@@ -2042,25 +2220,36 @@ function drawYou() {
   <button data-desire>Arousal: ${State.variables.noDesire ? 'off' : 'on'}</button>
   <button data-kinks>What you're into: ${kinksOn().length || 'nothing set'}</button><button data-trade>Sex work: ${tradeOn() ? 'on' : 'off'}</button><button data-lockon>Chastity: ${lockOn() ? 'on' : 'off'}</button>
   <h2>Skills</h2><div class="bars">${Object.keys(SKILLS).map(k => bar(SKILLS[k], skill(k))).join('')}</div>
-  <h2>Wearing</h2>${Object.keys(SLOTS).filter(k => k && worn(k)).map(k => { const x = worn(k); return `<div class="ev"><strong>${SLOTS[k]}: ${esc(x.name)}</strong><span class="soft">${[clothesNote(x), slotShows(k) ? '' : 'covered'].filter(Boolean).join(', ')}</span>${canTakeOff(k) && place !== 'Fight' && place !== 'Collapse' && !testing ? `<button data-off="${k}">Take it off</button>` : ''}</div>`; }).join('')}<p class="soft">Nothing on: ${Object.keys(SLOTS).filter(k => k && !worn(k)).map(k => SLOTS[k].toLowerCase()).join(', ') || 'you\'re wearing something everywhere'}.</p>
+  <h2>Wearing</h2>${Object.keys(SLOTS).filter(k => k && worn(k)).map(k => { const x = worn(k); return `<div class="ev"><strong>${SLOTS[k]}: ${esc(x.name)}</strong><span class="soft">${[tearWord(tearOf(x.id)), clothesNote(x), slotShows(k) ? '' : 'covered'].filter(Boolean).join(', ')}</span>${canTakeOff(k) && place !== 'Fight' && place !== 'Collapse' && !testing ? `<button data-off="${k}">Take it off</button>` : ''}</div>`; }).join('')}<p class="soft">Nothing on: ${Object.keys(SLOTS).filter(k => k && !worn(k)).map(k => SLOTS[k].toLowerCase()).join(', ') || 'you\'re wearing something everywhere'}.</p>
   ${lockNote()}${drawSkin()}`;
 }
 
-/* ---------- fights ---------- */
+/* =====================================================================
+   FIGHTS. Part of the encounter system with meet.js: a talk can turn into a fight, and a fight can be turned back into a talk.
+   v.fight = { foe, foeHp, hp, max, round, back, intent, read, open, held, early, talks, pos, nerve, used: {} }
+   pos: apart, close (in a clinch), down (the player's on the ground), over (the other one is).   nerve: how much they still want this. At 0 they stop.
+   v.tear = { item id: damage 0-100 }   v.foes = { foe id: { won, lost, spared, at } }
+   Clothes get torn in fights but never come off, and a fight never turns into anything intimate. Keep it that way.
+   ===================================================================== */
 const INTENTS = {
-  jab: [45, 'is about to throw a quick punch.'], heavy: [25, 'winds up for a huge swing.'], guard: [12, 'covers up and watches you.'],
-  grab: [10, 'reaches out to grab you.'], wait: [8, 'stops to catch a breath.']
+  jab: [42, 'is about to throw a quick punch.'], heavy: [24, 'winds up for a huge swing.'], guard: [11, 'covers up and watches you.'],
+  grab: [9, 'reaches out to grab you.'], wait: [8, 'stops to catch a breath.'], tackle: [6, 'drops a shoulder to charge you.']
 };
+const STYLE_ODDS = { grappler: { grab: 26, tackle: 18, jab: 24, heavy: 14 }, quick: { jab: 62, heavy: 10 }, big: { heavy: 42, wait: 16, jab: 24 }, careful: { guard: 28, jab: 34 } };
 const maxHp = () => Math.round(40 + phys() * .6 + (quality('tough') ? 10 : 0));
+const foeLog = id => State.variables.foes?.[id] || {}, noteFoe = (id, x) => { const v = State.variables; v.foes = { ...v.foes, [id]: { ...foeLog(id), ...x, at: v.minutes } }; };
+const inHeels = () => worn('shoes')?.id === 'heels1';
 function plan(f) {
-  let roll = random(1, 100); f.intent = 'jab';
-  for (const k in INTENTS) { roll -= INTENTS[k][0]; if (roll <= 0) { f.intent = k; break; } }
-  if (f.held && f.intent === 'grab') f.intent = 'heavy';
+  const odds = Object.fromEntries(Object.keys(INTENTS).map(k => [k, STYLE_ODDS[f.foe.style]?.[k] ?? INTENTS[k][0]]));
+  if (f.pos === 'down' || f.pos === 'close') odds.tackle = 0; if (f.held) odds.grab = 0;
+  let roll = random(1, Object.values(odds).reduce((a, b) => a + b, 0)); f.intent = 'jab';
+  for (const k in odds) { roll -= odds[k]; if (roll <= 0) { f.intent = k; break; } }
   f.read = god() || random(1, 100) <= 60 + skill('brawl') * .4;            // experience teaches you to read people
 }
 function startFight(foe, back) {
-  const v = State.variables;
-  v.fight = { foe: JSON.parse(JSON.stringify(foe)), foeHp: foe.hp, hp: Math.max(12, Math.round(maxHp() - hurt())), max: maxHp(), round: 0, back, held: false, open: false, talks: 0, intent: 'jab', read: true,
+  const v = State.variables, log = foeLog(foe.id);
+  v.fight = { foe: JSON.parse(JSON.stringify(foe)), foeHp: foe.hp, hp: Math.max(12, Math.round(maxHp() - hurt())), max: maxHp(), round: 0, back, held: false, open: false, talks: 0, intent: 'jab', read: true, pos: 'apart', used: {},
+    nerve: Math.round(limit(62 + foe.skill * .4 - rep() * .25 - Math.max(0, phys() - 50) * .3 - (log.won || 0) * 8 + (log.lost || 0) * 5, 25, 95)),
     early: foe.wants !== 'spar' && random(1, 100) <= 25 + skill('smarts') * .6 };
   v.lastFight = v.minutes; place = 'Fight';
 }
@@ -2070,7 +2259,7 @@ function ambush(dest) {
   if (god() || !onStreet(dest) || v.minutes < (v.lastFight ?? 0) + 180) return null;
   const h = setup.hourOfDay(), time = h >= 22 || h < 5 ? 1.2 : h >= 18 ? .7 : .2;
   if (random(1, 1000) > setup.here().rob * 10 * time * (.4 + allure() / 60) * .35 * (1 - skill('smarts') / 250)) return null;
-  const id = areaNow(), who = Object.values(all.foes).filter(f => isTime(f.when) && (f.area === 'any' || f.area === id));
+  const id = areaNow(), who = Object.values(all.foes).filter(f => isTime(f.when) && (f.area === 'any' || f.area === id) && !foeLog(f.id).spared);      // somebody you let go doesn't try again
   return who.length ? who[random(0, who.length - 1)] : null;
 }
 function endFight(how, text) {
@@ -2082,10 +2271,12 @@ function endFight(how, text) {
     v.hurt = limit(wound * (spar ? .25 : how === 'lose' ? .6 : .7));
     learn('brawl', how === 'win' ? 4 : how === 'lose' ? 2.5 : 1); train(.5);
   }
+  if (!spar && !testing) noteFoe(foe.id, how === 'win' ? { won: (foeLog(foe.id).won || 0) + 1 } : how === 'lose' ? { lost: (foeLog(foe.id).lost || 0) + 1 } : {});
   lifeAfterFight(how, foe); crimeAfterFight(how, foe);
   const tale = v.afterFight, slot = foe['on' + how[0].toUpperCase() + how.slice(1)]; delete v.afterFight;
   const next = tale ? null : all.events[slot], begins = tale || testing ? null : all.stories[slot];
-  if (how === 'win') { if (foe.cash) { setup.earn(foe.cash); setup.say(`You pick up ${setup.cash(foe.cash)}.`); } }
+  const choose = !spar && !tale && !next && !begins && !testing && foe.id !== 'mark1' && f.round && (how === 'win' || f.calmed);
+  if (how === 'win' && !choose && foe.cash) { setup.earn(foe.cash); setup.say(`You pick up ${setup.cash(foe.cash)}.`); }
   if (how === 'lose' && !spar && !next && !begins && !tale?.ownLoss) {                 // the default ending, used when no event is set
     const lost = Math.round(v.money * (foe.wants === 'money' ? 50 : 20)) / 100;
     if (lost && !god()) { setup.earn(-lost); if (foe.id === 'collect1') payLoan(lost); setup.say(`${setup.cash(lost)} is gone.`); }
@@ -2095,69 +2286,127 @@ function endFight(how, text) {
   if (next && !testing && !v.collapsed) { v.ev = { event: next, back: f.back }; place = 'Event'; } else place = f.back;
   if (begins && !v.collapsed && canBegin(begins)) startStory(begins, f.back);
   if (tale) afterFightStory(tale, how, f.back);
+  if (choose && !v.collapsed && place === f.back) { v.after = { id: foe.id, name: foe.name, cash: foe.cash, how, back: f.back }; place = 'After'; }
 }
+/* What to do with somebody who has stopped fighting. */
+PASSAGES.After = () => {
+  const v = State.variables, a = v.after; if (!a) return link('Go on', 'After', () => { place = 'Street'; });
+  const go = (label, f) => link(label, 'After', () => { delete v.after; place = a.back; f(); }) + '\n', person = STRANGERS.find(s => s.foe === a.id), N = esc(a.name);
+  if (a.how === 'win') return `${N} is on the ground, and isn't getting up to try again.\n`
+    + (a.cash ? go(`Take what they've got (${cashText(a.cash)})`, () => { setup.earn(a.cash); addRep(1); addStress(1); setup.say(`You pick up ${setup.cash(a.cash)}.`); }) : '')
+    + go('Help them up', () => { noteFoe(a.id, { spared: 1 }); addStress(-5); if (person) return talkTo(person, a.back, 5); setup.say(`${N} looks at your hand for a long time before taking it.`); })
+    + go('"Tell people about this," you say', () => { addRep(3.5); setup.say('They will. That\'s the kind of thing that gets around.'); }) + go('Walk away', () => setup.say('You don\'t look back.'));
+  return `${N} lets both hands drop, and breathes.\n` + go('Ask what this was really about', () => { noteFoe(a.id, { spared: 1 }); if (person) return talkTo(person, a.back, 10); learn('charm', 1); addStress(-3); setup.say(`"Bad week," says ${N[0].toLowerCase() + N.slice(1)}, in the end. "Bad year."`); }) + go('Walk away while it\'s quiet', () => setup.say('You go. Nobody follows.'));
+};
+
+/* ---------- torn clothes ---------- */
+const tearOf = id => State.variables.tear?.[id] || 0, tearWord = n => n >= 80 ? 'in rags' : n >= 45 ? 'torn' : n >= 15 ? 'scuffed' : '';
+const tearCost = id => { const n = tearOf(id); return n >= 80 ? 14 : n >= 45 ? 8 : n >= 15 ? 2 : 0; };
+const setTear = (id, n) => { const t = { ...State.variables.tear }; if (n >= 1) t[id] = Math.min(100, Math.round(n)); else delete t[id]; State.variables.tear = t; };
+function ripSomething(hard) {
+  const on = ['outer', 'upper', 'lower'].filter(s => worn(s) && (s === 'lower' || s === 'outer' || !worn('outer') || random(0, 2) === 0)); if (!on.length || god()) return;
+  const x = worn(on[random(0, on.length - 1)]), was = tearWord(tearOf(x.id)); setTear(x.id, tearOf(x.id) + random(8, 18) * (hard ? 1.6 : 1) * (1 - limit(x.guard || 0, 0, 10) / 16)); const now = tearWord(tearOf(x.id)); if (now !== was) setup.say(`Your ${x.name.toLowerCase()} ${/s$/i.test(x.name) && !/dress$/i.test(x.name) ? 'are' : 'is'} ${now}.`);
+}
+/* Mending: by hand anywhere quiet, or for money at Half Measures. */
+function mendList(go, paid) {
+  const v = State.variables, ids = Object.keys(v.tear || {}).filter(id => all.items[id] && tearOf(id) >= 15 && (wearing(id) || carrying(id) || (place === 'Dressing' && v.wardrobe?.[id]))); if (!ids.length) return '';
+  return '<h2>Mending</h2>\n' + ids.map(id => { const x = all.items[id], cost = Math.max(2, Math.round(tearOf(id) / 12)), nm = esc(x.name.toLowerCase());
+    return paid ? (v.money >= cost || god() ? go(`Have your ${nm} mended ($${cost})`, () => { setup.earn(-cost); setTear(id, 0); setup.say('It comes back with smaller stitches than it started with.'); }) : `Mending your ${nm} would cost $${cost}.\n`)
+      : go(`Mend your ${nm} (30 min, handiwork helps)`, () => { if (!setup.pass(.5)) return; learn('handy', 1.2); setTear(id, tearOf(id) - 35 - skill('handy') * .7); setup.say(tearOf(id) >= 15 ? 'Better. Not good, but better.' : 'You\'d have to know where to look.'); }); }).join('');
+}
+
+/* ---------- one turn ---------- */
 function fightMove(move) {
-  const v = State.variables, f = v.fight, foe = f.foe, N = foe.name, has = x => random(1, 100) <= x, say = setup.say;
+  const v = State.variables, f = v.fight, foe = f.foe, N = foe.name, has = x => random(1, 100) <= x, say = setup.say, spar = foe.wants === 'spar', was = f.round; f.pos = f.pos || 'apart'; f.used = f.used || {}; f.nerve = f.nerve ?? 60;
   const tired = v.energy < 15 ? .7 : 1, spread = () => random(80, 122) / 100;
-  if (move === 'start') { f.round = 1; plan(f); say(foe.wants === 'spar' ? 'You touch gloves.' : 'You put your fists up.'); return; }
-  const aim = 72 + skill('brawl') * .25 - foe.skill * .2 + (f.open ? 20 : 0), power = (7 + phys() * .09 + skill('brawl') * .07) * (perk('fight') ? 1.35 : 1) * tired * (god() ? 3 : 1) * (f.open ? 1.5 : 1);
-  let block = 1, dodged = false, bonus = false;
-  const strike = (times, off) => {
-    if (!has(aim - off)) { say('You miss.'); return; }
-    const d = Math.max(1, Math.round(power * times * spread())); f.foeHp -= d;
-    say(times > 1 ? `Your big swing lands hard (${d}).` : `You land a punch (${d}).`);
-    if (times > 1 && f.held) { f.held = false; say('You tear loose.'); }
+  if (move === 'start') { f.round = 1; plan(f); say(spar ? 'You touch gloves.' : 'You put your fists up.'); return; }
+  const place_ = { apart: 0, close: 8, over: 18, down: -22 }[f.pos];
+  const aim = 72 + skill('brawl') * .25 - foe.skill * .2 + (f.open ? 20 : 0) + place_, power = (7 + phys() * .09 + skill('brawl') * .07) * (perk('fight') ? 1.35 : 1) * tired * (god() ? 3 : 1) * (f.open ? 1.5 : 1);
+  let block = 1, dodged = false, bonus = false, stunned = false;
+  const free = () => { if (f.held || f.pos === 'close') { f.held = false; f.pos = 'apart'; return true; } return false; };
+  const strike = (times, off, hit, miss) => {
+    if (!has(aim - off)) { say(miss || 'You miss.'); return false; }
+    const d = Math.max(1, Math.round(power * times * spread())); f.foeHp -= d; if (!spar) f.nerve -= d * .7;
+    say(`${hit} (${d}).`); return true;
   };
-  if (move === 'punch') strike(f.intent === 'guard' ? .45 : 1, 0);
-  if (move === 'swing') { strike(2.1, 24); setup.add('energy', -4); }
+  if (move === 'punch') strike(f.intent === 'guard' && f.pos !== 'over' ? .45 : 1, 0, { apart: 'You land a punch', close: 'Your elbow finds a rib', over: 'You hit them while they\'re down', down: 'You catch a knee from the ground' }[f.pos]);
+  if (move === 'swing') { if (strike(2.1, 24, 'Your big swing lands hard') && free()) say('You tear loose.'); setup.add('energy', -4); }
+  if (move === 'kick') { const boots = worn('shoes')?.guard ? .3 : 0; if (!strike(1.4 + boots, inHeels() ? 24 : 12, boots ? 'Your boot lands, laces and all' : 'Your kick lands', 'You kick the air, and it nearly kicks back.') && has(30)) f.slip = 1; setup.add('energy', -2); }
   if (move === 'block') { block = .25; if (f.intent === 'jab') bonus = true; say('You cover up.'); }
   if (move === 'dodge') {
-    dodged = has(45 + phys() * .2 + skill('brawl') * .3 + (f.intent === 'heavy' || f.intent === 'grab' ? 32 : 0) - (f.held ? 20 : 0));
-    if (dodged) { bonus = f.intent !== 'wait' && f.intent !== 'guard'; say('You slip to the side.'); if (f.held) { f.held = false; say('You twist free.'); } } else say('You move too late.');
+    dodged = has(45 + phys() * .2 + skill('brawl') * .3 + (['heavy', 'grab', 'tackle'].includes(f.intent) ? 32 : 0) - (f.held ? 20 : 0) - (inHeels() ? 8 : 0));
+    if (dodged) { bonus = f.intent !== 'wait' && f.intent !== 'guard'; say('You slip to the side.'); if (free()) say('You twist free.'); } else say('You move too late.');
   }
+  if (move === 'shove') { if (has(48 + phys() * .4 - foe.str * 1.6 + skill('brawl') * .2)) { free(); stunned = ['heavy', 'grab', 'tackle'].includes(f.intent); bonus = stunned; f.nerve -= 5; say(stunned ? 'You shove them off balance before they\'ve started.' : 'You shove them back, and get some room.'); } else say('It\'s like pushing a wall.'); }
+  if (move === 'clinch') { if (has(58 + skill('brawl') * .3 - foe.skill * .15)) { f.pos = 'close'; say('You step inside their reach and hang on.'); } else say('They keep you at arm\'s length.'); }
+  if (move === 'throw') { if (has(36 + skill('brawl') * .4 + phys() * .3 - foe.skill * .25)) { const d = Math.max(1, Math.round(power * .9 * spread())); f.foeHp -= d; f.nerve -= 14; f.pos = 'over'; f.held = false; stunned = true; learn('brawl', .4); say(`You turn your hip, and they go over it (${d}).`); } else say('You heave. Nothing moves.'); }
+  if (move === 'up') { if (has(58 + phys() * .3)) { f.pos = 'apart'; say('You roll, and come up standing.'); } else say('You get one knee under you, and lose it.'); }
+  if (move === 'grit') { f.used.grit = 1; if (has(50 + skill('smarts') * .4)) { stunned = true; bonus = true; learn('smarts', 1); f.nerve -= 6; say('A handful of the street, right in the eyes.'); } else say('The wind takes it.'); }
+  if (move === 'heels') { f.used.heels = 1; const id = wear().shoes; State.variables.wear = { ...wear() }; delete State.variables.wear.shoes; giveItem(id, 1); say('You step out of your heels, and you\'re a different fighter.'); }
+  if (move === 'shout') {
+    f.used.shout = 1; const h = setup.hourOfDay(), whistle = perk('safe');
+    if (has((h >= 7 && h < 18 ? 60 : h >= 18 && h < 23 ? 42 : 24) + (whistle ? 30 : 0))) { f.nerve -= 42; say(whistle ? 'You blow the whistle until your ears ring. Windows go up all along the street.' : 'You shout, and a window goes up. Then another one. "I\'m calling somebody!"'); } else say('Somewhere above you, a light goes off.');
+  }
+  if (move === 'stay') { f.nerve -= 22 + rep() * .25 + skill('charm') * .2 + phys() * .1; say('"Stay down," you say. "I mean it."'); stunned = has(60); }
+  if (move === 'letup') { f.pos = 'apart'; f.nerve -= 32; stunned = true; say(`You step back, and let ${spar ? 'them' : 'them'} stand up.`); }
   if (move === 'sneak') { if (has(55 + skill('stealth') * .4)) { learn('stealth', 1.5); learn('smarts', 1); return endFight('flee', 'You step into a doorway and wait. Nobody comes.'); } say('A bottle rolls under your foot.'); }
   if (move === 'run') {
-    if (has(20 + phys() * .3 + skill('stealth') * .2 - foe.skill * .2 + (f.open ? 25 : 0) + (f.intent === 'wait' || f.intent === 'guard' || !f.round ? 20 : 0) - (f.held ? 40 : 0))) { setup.add('energy', -8); train(.3); return endFight('flee', 'You run until your lungs burn. Nobody is behind you.'); }
+    if (has(20 + phys() * .3 + skill('stealth') * .2 - foe.skill * .2 + (f.open ? 25 : 0) + (f.intent === 'wait' || f.intent === 'guard' || !f.round ? 20 : 0) - (f.held ? 40 : 0) + { apart: 0, close: -10, over: 40, down: -30 }[f.pos] - (inHeels() ? 14 : 0))) { setup.add('energy', -8); train(.3); return endFight('flee', 'You run until your lungs burn. Nobody is behind you.'); }
     say('You don\'t get far.');
   }
   if (move === 'talk') {
-    if (has(18 + skill('charm') * .5 + looks() * .15 + (f.foeHp < foe.hp * .4 ? 25 : 0) - (foe.wants === 'hurt' ? 10 : 0) - f.talks * 15)) { learn('charm', 2); return endFight('flee', `You keep your voice level and your hands open. ${N} backs off.`); }
-    f.talks++; learn('charm', .5); say('It isn\'t working.');
+    const n = Math.max(4, (15 + skill('charm') * .4 + looks() * .08 + (f.foeHp < foe.hp * .4 ? 16 : 0) + (foeLog(foe.id).won ? 8 : 0) - (foe.wants === 'hurt' ? 3 : 0) - f.talks * 1.5) * random(50, 150) / 100 * (f.round ? 1 : 1.25));
+    f.talks++; f.nerve -= n; learn('charm', .7); say(n > 28 ? ['"You don\'t want to do this," you say, and you can see them wonder if that\'s true.', 'You keep your voice level and your hands open. Something in their face shifts.'][random(0, 1)] : n > 14 ? 'They\'re listening. They don\'t want to be.' : 'It isn\'t working.');
+    if (!f.round) stunned = has(35 + skill('charm') * .4);
   }
   if (move === 'pay') { const pay = god() ? 0 : Math.round(v.money * 60) / 100; setup.earn(-pay); if (foe.id === 'collect1') payLoan(pay); return endFight('flee', `You hand over ${setup.cash(pay)}. ${N} counts it and walks away.`); }
   f.open = bonus;
-  if (f.foeHp <= 0) return endFight('win', foe.wants === 'spar' ? `${N} taps out, grinning.` : `${N} goes down and stays down.`);
-  if (f.round && foe.wants !== 'spar' && f.foeHp < foe.hp * .2 && has(30)) return endFight('win', `${N} has had enough, and runs.`);
+  if (f.foeHp <= 0) return endFight('win', spar ? `${N} taps out, grinning.` : `${N} goes down and stays down.`);
+  if (!spar && f.nerve <= 0) { if (f.talks && f.foeHp > foe.hp * .3) { f.calmed = 1; learn('charm', 1.5); return endFight('flee', `${N} backs off.`); } return endFight('win', `${N} has had enough.`); }
   // their turn
   const hit = (times, off) => {
     if (dodged) return say(`${N} hits nothing but air.`);
-    if (!has(76 + foe.skill * .2 - skill('brawl') * .15 - off)) return say(`${N} misses.`);
-    const d = god() ? 0 : Math.max(1, Math.round(foe.str * times * block * (1 - limit(outfit('guard'), 0, 40) / 60) * spread()));
-    f.hp -= d; say(times > 1 ? `${N} connects with everything (${d}).` : `${N} hits you (${d}).`);
+    if (f.pos === 'close' && times > 2) times = 1.5;                                    // no room for a real swing
+    if (!has(76 + foe.skill * .2 - skill('brawl') * .15 - off + (f.slip ? 15 : 0) + (f.pos === 'down' ? 8 : 0))) return say(`${N} misses.`);
+    const d = god() ? 0 : Math.max(1, Math.round(foe.str * times * block * (f.pos === 'down' ? 1.1 : 1) * (1 - limit(outfit('guard'), 0, 40) / 60) * spread()));
+    f.hp -= d; say(times > 1 ? `${N} connects with everything (${d}).` : `${N} hits you (${d}).`); if (!spar && has(times > 1 ? 40 : 18)) ripSomething(times > 1);
   };
-  if (f.intent === 'jab') hit(1, 0);
-  if (f.intent === 'heavy') hit(2.7, 12);
-  if (f.intent === 'guard' && move !== 'punch' && move !== 'swing') say(`${N} keeps a guard up.`);
-  if (f.intent === 'wait') { f.open = true; say(`${N} is breathing hard. That's an opening.`); }
-  if (f.intent === 'grab') { if (dodged || has(35)) say(`${N} grabs at you and misses.`); else { f.held = true; f.hp -= god() ? 0 : 2; say(`${N} has a fistful of your clothes.`); } }
-  if (f.hp <= 0) { f.hp = 0; return endFight('lose', foe.wants === 'spar' ? 'You wake up looking at the ceiling. A towel lands on your face.' : 'The ground comes up fast.'); }
+  if (stunned) { /* they lose their turn */ }
+  else if (f.pos === 'over') { if (has(48 + foe.skill * .3)) { f.pos = 'apart'; say(`${N} scrambles up.`); } else say(`${N} can't get up yet.`); }
+  else {
+    if (f.intent === 'jab') hit(1, 0);
+    if (f.intent === 'heavy') hit(2.7, 12);
+    if (f.intent === 'guard' && move !== 'punch' && move !== 'swing') say(`${N} keeps a guard up.`);
+    if (f.intent === 'wait') { f.open = true; say(`${N} is breathing hard. That's an opening.`); }
+    if (f.intent === 'grab') { if (dodged || has(35)) say(`${N} grabs at you and misses.`); else { f.held = true; f.pos = 'close'; f.hp -= god() ? 0 : 2; say(`${N} has a fistful of your clothes.`); if (!spar && has(35)) ripSomething(); } }
+    if (f.intent === 'tackle') { if (dodged || has(block < 1 ? 60 : 30)) say(`${N} charges past you.`); else { f.pos = 'down'; f.held = false; f.hp -= god() ? 0 : 4; say(`${N} hits you like a door, and you're on your back.`); } }
+  }
+  delete f.slip;
+  if (f.hp <= 0) { f.hp = 0; return endFight('lose', spar ? 'You wake up looking at the ceiling. A towel lands on your face.' : 'The ground comes up fast.'); }
+  if (!was && move === 'talk' && stunned) return;                                       // still only talking
   f.round++; plan(f);
 }
+const SPOTS = { apart: '', close: 'You\'re locked together, too close for big swings.', down: 'You\'re on the ground.', over: 'They\'re on the ground, and you\'re not.' };
 PASSAGES.Fight = () => {
   const v = State.variables, f = v.fight; if (!f) return link('Go on', 'Street', () => { place = 'Street'; });
-  const foe = f.foe, go = (label, move) => link(label, 'Fight', () => fightMove(move)) + '\n';
+  const foe = f.foe, spar = foe.wants === 'spar', pos = f.pos || 'apart', used = f.used || {}, go = (label, move) => link(label, 'Fight', () => fightMove(move)) + '\n', log = foeLog(foe.id), street = onStreet(f.back) || f.back === 'Street' || f.back === 'TestDone';
+  const nerve = f.nerve ?? 60, will = nerve > 65 ? 'Sure of it' : nerve > 38 ? 'Thinking about it' : nerve > 15 ? 'Wavering' : 'Nearly done';
+  const bar = (name, word, n, low) => `<section class="${low ? 'low' : ''}"><div><span>${esc(name)}</span><span>${word}</span></div><i><b style="width:${limit(n)}%"></b></i></section>`;
   if (!f.round) {
-    if (foe.wants === 'spar') return `${esc(foe.text)}\n` + go('Start', 'start') + link('Not today', f.back, () => { const tale = v.afterFight; delete v.fight; delete v.afterFight; place = f.back; if (tale) afterFightStory(tale, 'flee', f.back); });
-    return `${esc(foe.text)}\n` + (f.early ? 'You spotted this early.\n' + go('Slip away unseen', 'sneak') : '') + go('Fight', 'start') + go('Run', 'run') + go('Talk your way out', 'talk')
+    if (spar) return `${esc(foe.text)}\n` + go('Start', 'start') + link('Not today', f.back, () => { const tale = v.afterFight; delete v.fight; delete v.afterFight; place = f.back; if (tale) afterFightStory(tale, 'flee', f.back); });
+    return `${esc(foe.text)}\n` + (log.won > 0 ? 'They know your face. They remember how it went.\n' : log.lost > 0 ? 'They know your face. "You again," they say, pleased about it.\n' : '') + (f.talks ? `<div class="bars duel wide">${bar('Their nerve', will, nerve)}</div>\n` : '')
+      + (f.early ? 'You spotted this early.\n' + go('Slip away unseen', 'sneak') : '') + go('Fight', 'start') + go('Run', 'run') + go(f.talks ? 'Keep talking' : 'Talk to them', 'talk') + (used.shout || !street ? '' : go('Shout for help', 'shout'))
       + (foe.wants === 'money' && v.money >= 1 ? go(`Hand over most of your cash (${setup.cash(Math.round(v.money * 60) / 100)})`, 'pay') : '');
   }
-  const bar = (name, n, max, low) => `<section class="${low ? 'low' : ''}"><div><span>${esc(name)}</span><span>${Math.max(0, n)} of ${max}</span></div><i><b style="width:${limit(n / max * 100)}%"></b></i></section>`;
-  return `<div class="bars duel">${bar('You', f.hp, f.max, f.hp < f.max * .3)}${bar(foe.name, f.foeHp, foe.hp, false)}</div>\n`
-    + `<div class="intent">${esc(foe.name)} ${f.read ? INTENTS[f.intent][1] : 'is moving, and you can\'t tell what\'s coming.'}</div>\n`
-    + (f.held ? 'You\'re being held. A big swing or a dodge can break you loose.\n' : '') + (f.open ? 'You have an opening. Your next hit is more likely to land and hits harder, and it\'s a good time to run.\n' : '')
-    + '<div class="moves">' + [['Punch', 'punch'], ['Big swing', 'swing'], ['Block', 'block'], ['Dodge', 'dodge'], [foe.wants === 'spar' ? '' : 'Run', 'run'], [foe.wants === 'spar' ? '' : 'Talk', 'talk']].filter(m => m[0]).map(m => link(m[0], 'Fight', () => fightMove(m[1]))).join('') + '</div>\n'
+  const M = { punch: { close: 'Elbow', over: 'Hit them', down: 'Hit back' }[pos] || 'Punch', swing: 'Big swing', kick: pos === 'down' ? 'Kick up' : 'Kick', block: 'Block', dodge: 'Dodge', shove: 'Shove', clinch: 'Get in close', throw: 'Throw them', up: 'Roll and get up', run: 'Run', talk: 'Talk', shout: 'Shout for help', grit: 'Dirt in the eyes', stay: '"Stay down"', letup: 'Let them up', heels: 'Kick off your heels' };
+  const list = { apart: ['punch', 'kick', 'swing', 'block', 'dodge', 'shove', 'clinch'], close: ['punch', 'throw', 'swing', 'block', 'dodge', 'shove'], down: ['up', 'kick', 'block', 'punch'], over: ['punch', 'stay', 'letup'] }[pos].slice();
+  if (!spar) { list.push('talk', 'run'); if (street) { if (!used.shout) list.push('shout'); if (!used.grit && pos !== 'over') list.push('grit'); } } if (inHeels() && pos === 'apart' && !used.heels) list.push('heels');
+  return `<div class="bars duel">${bar('You', `${Math.max(0, f.hp)} of ${f.max}`, f.hp / f.max * 100, f.hp < f.max * .3)}${bar(foe.name, `${Math.max(0, f.foeHp)} of ${foe.hp}`, f.foeHp / foe.hp * 100)}</div>${spar ? '' : `<div class="bars duel wide">${bar('Their nerve', will, nerve)}</div>`}\n`
+    + `<div class="intent">${esc(foe.name)} ${pos === 'over' ? 'is trying to get up.' : f.read ? INTENTS[f.intent][1] : 'is moving, and you can\'t tell what\'s coming.'}</div>\n`
+    + (SPOTS[pos] ? SPOTS[pos] + '\n' : '') + (f.held ? 'You\'re being held. A big swing, a shove or a dodge can break you loose.\n' : '') + (f.open ? 'You have an opening. Your next hit is more likely to land and hits harder, and it\'s a good time to run.\n' : '')
+    + '<div class="moves">' + list.map(m => link(M[m], 'Fight', () => fightMove(m))).join('') + '</div>\n'
     + (foe.wants === 'money' && v.money >= 1 ? go(`Hand over most of your cash (${setup.cash(Math.round(v.money * 60) / 100)})`, 'pay') : '')
-    + (foe.wants === 'spar' ? link('Call it a day', 'Fight', () => endFight('flee', 'You bow out, sore but standing.')) : '');
+    + (spar ? link('Call it a day', 'Fight', () => endFight('flee', 'You bow out, sore but standing.')) : '');
 };
 
 
@@ -2527,6 +2776,7 @@ PASSAGES.Room = () => {
   if (h.up.radio) o += go('Listen to the radio (1 hr)', () => { setup.pass(1); addStress(-9); setup.say('A late show, two people arguing about birds.'); });
   if (canAlone() && lockItem()) o += 'You\'re locked. Time alone wouldn\'t get you very far.\n';
   else if (canAlone()) o += go('Take some time for yourself (30 min)', () => { if (!setup.pass(.5)) return; addDesire(-75); addStress(-6); setup.say('You lock the door and take your time. It\'s nobody\'s business but yours.'); v.pendMoment = 'alone'; });
+  o += mendList(go);
   o += '<h2>Keep things here</h2>\n' + `Cash box: ${cashText(h.cash)}. Nobody can rob you of what you leave here.\n`;
   if (v.money >= 1) o += go('Put all your cash away', () => { const n = v.money; setup.earn(-n); if (!god()) h.cash = Math.round((h.cash + n) * 100) / 100; });
   if (v.money > 20) o += go('Put away all but $20', () => { const n = Math.round((v.money - 20) * 100) / 100; setup.earn(-n); if (!god()) h.cash = Math.round((h.cash + n) * 100) / 100; });
@@ -2597,7 +2847,7 @@ function partShows(part) {
   }
   return true;                                          // face, neck and hands
 }
-const outfit = k => Object.keys(SLOTS).reduce((n, s) => { const x = s && worn(s); return x && (k === 'guard' || slotShows(s)) ? n + (x[k] || 0) : n; }, 0) + makeupScore(k);
+const outfit = k => Object.keys(SLOTS).reduce((n, s) => { const x = s && worn(s); return x && (k === 'guard' || slotShows(s)) ? n + (x[k] || 0) - (k === 'looks' ? tearCost(x.id) : 0) : n; }, 0) + makeupScore(k);
 
 /* ---------- skin ---------- */
 const skin = () => State.variables.skin || [];
@@ -2781,14 +3031,18 @@ function showPerson(p) {
   if (p.romance && !n.dating && feel >= 45) o += go('Ask if this could be something', () => { setNpc(p.id, { dating: true, since: day }); like(p.id, 6); addStress(-12); setup.say(`${They} ${p.pro === 'they' ? 'think' : 'thinks'} about it for about as long as it takes to breathe in. "I was wondering when you'd ask."`); });
   if (n.dating) {
     if (!done('date')) o += v.money >= 8 || god() ? go('Spend the evening together ($8, 2 hr)', () => { setup.earn(-8); setNpc(p.id, { date: day }); if (!setup.pass(2)) return; like(p.id, 5); addStress(-16); addDesire(8); setNpc(p.id, { seen: v.minutes }); setup.say(`You walk, and eat something hot out of paper, and neither of you wants to be the one to say it's late.`); }) : 'An evening out would cost $8.\n';
-    if (!done('night') && (setup.hourOfDay() >= 18 || setup.hourOfDay() < 5 || god())) o += go(`Go home together (until morning)`, () => {
-      setNpc(p.id, { night: day }); v.withWho = p.id; if (!setup.pass(8, true)) return; setup.add('energy', 90); v.hygiene = Math.max(v.hygiene, 80); like(p.id, 6); addStress(-20); const free = holder()?.id === p.id || (lockItem() && v.lock.key === 'me'), kept = free && holder(); if (free) v.freed = 1; addDesire(-90); delete v.freed; setNpc(p.id, { seen: v.minutes });
-      setup.say(`${v.home && !v.home.locked ? 'Your door closes behind you both' : `${They} ${p.pro === 'they' ? 'have' : 'has'} a key and a narrow bed`}, and the rest belongs to the two of you. In the morning there's a second cup already poured.`); if (kept) setup.say(`The key comes off its chain for the night, and goes back on it in the morning.`); v.pendMoment = kept ? 'unlocked' : 'together'; v.talkBack = v.home && !v.home.locked ? 'Room' : 'Street'; if (v.talkBack === 'Room') v.area = 'flats1'; });
+    if (!done('night') && (setup.hourOfDay() >= 18 || setup.hourOfDay() < 5 || god())) o += go(`Go home together (until morning)`, () => { setNpc(p.id, { night: day }); startClose({ who: p.id, then: 'home', back: here }); v.goTo = 'Close'; });
     o += v.ending === p.id ? go('Yes, end it', () => { delete v.ending; const key = holder()?.id === p.id; setNpc(p.id, { dating: false }); if (v.makeover?.who === p.id) delete v.makeover; like(p.id, -25); addStress(12); if (key) { v.likes = { ...v.likes, [p.id]: Math.min(-50, liking(p.id)) }; v.lock = { ...v.lock, key: 'me', until: 0, no: 0 }; addStress(8); setup.say(`You ask for the key, and for everything else back too. ${They} ${p.pro === 'they' ? 'put' : 'puts'} it in your hand without looking at you, and that's the last thing either of you says.`); return; } setup.say(`${They} ${p.pro === 'they' ? 'nod' : 'nods'} for a while. "All right," ${they} ${p.pro === 'they' ? 'say' : 'says'}.`); }) : link(holder()?.id === p.id ? 'End things, and take your key back (they won\'t forgive you)' : 'End things', here, () => { v.ending = p.id; }) + '\n';
   }
   o += rookDeals(p, go) + keyTalk(p, go) + workTalk(p, go) + kinkTalk(p, go);
   if (feel >= 30 && n.favor !== Math.floor(day / 7) && v.hunger < 60) o += go(`Ask for a meal`, () => { setNpc(p.id, { favor: Math.floor(day / 7) }); setup.add('hunger', 45); setup.add('thirst', 15); like(p.id, -2); setup.say(`${They} ${p.pro === 'they' ? 'don\'t' : 'doesn\'t'} make you ask twice.`); });
   return o + link('Leave', back, () => { delete v.justMet; delete v.ending; v.giving = false; delete v.kinkTalk; delete v.kinkPick; delete v.makeAsk; });
+}
+/* A night together. q is how it went, 0 to 100. */
+function goHome(p, q) {
+  const v = State.variables, [, they] = called(p), They = they[0].toUpperCase() + they.slice(1);
+  v.withWho = p.id; if (!setup.pass(8, true)) return; setup.add('energy', 90); v.hygiene = Math.max(v.hygiene, 80); like(p.id, 2 + q * .08); addStress(-12 - q * .15); const free = holder()?.id === p.id || (lockItem() && v.lock.key === 'me'), kept = free && holder(); if (free) v.freed = 1; addDesire(-60 - q * .5); delete v.freed; setNpc(p.id, { seen: v.minutes });
+  setup.say(`${v.home && !v.home.locked ? 'The rain keeps on at your window' : `${They} ${p.pro === 'they' ? 'have' : 'has'} a narrow bed`}, and the rest belongs to the two of you. In the morning there's a second cup already poured.`); if (kept) setup.say(`The key comes off its chain for the night, and goes back on it in the morning.`); v.pendMoment = kept ? 'unlocked' : 'together'; v.talkBack = v.home && !v.home.locked ? 'Room' : 'Street'; if (v.talkBack === 'Room') v.area = 'flats1';
 }
 /* People who are dating notice being forgotten, and some notice being one of several. */
 function heartTick() {
@@ -3081,16 +3335,21 @@ PASSAGES.Client = () => {
     if (c.kind === 'police') { delete v.client; setup.say('A badge, held low. "Sorry," they say, and might mean it.'); return caught('patrol', 2); }
     if (c.kind === 'thief') { delete v.client; setup.say('Around the corner, the voice changes. It was never about that.'); v.pend = 'mugger1'; place = 'Street'; return; }
     if (c.kind === 'rude') { addStress(5); setTrade({ tonight: trade().tonight - 1 }); return done('One wrong word, and there\'s a very large man in the doorway, being polite. The client leaves. You don\'t have to say a thing.'); }
-    if (!setup.pass(1)) return; if (safe) giveItem('condom1', -1); setup.add('energy', -6); setup.add('hygiene', -14); addStress(Math.max(2, 9 - skill('charm') / 20 - (c.back ? 4 : 0))); addDesire(lockItem() ? 9 : -12); learn('charm', 1); if (!c.house) addHeat(5);
-    if (!safe && !god() && random(1, 1000) <= NIGHT.ill * 1000 * (c.house ? .4 : 1)) v.illAt = v.minutes + 2880;
-    for (const p of partners()) hearsay(p, holder()?.id === p.id ? 20 : 8); keyholderHears();
-    if (c.kind === 'unpaid') { c.stage = 'unpaid'; return; }
-    setup.earn(c.pay - (c.house ? Math.round(c.pay * NIGHT.houseCut) : 0)); if (!c.back && random(1, 100) <= 14 + skill('charm') * .2) { setTrade({ regular: 1 }); setup.say('At the door, they ask your name, and when you\'ll be around.'); }
-    done('The door closes, and an hour goes by that belongs to nobody but the two of you. You count the money twice, out of habit.'); if (c.kinkYes) { thrill(c.kink, 6, 0, 4); v.lastPlay = { who: '', kink: c.kink }; } v.pendMoment = 'client';
+    startClose({ name: 'Your client', pro: 'they', then: 'client', back: home, data: { ...c, safe: !!safe }, ease: Math.round(38 + skill('charm') * .3 + (c.back ? 15 : 0)) }); delete v.client;
   });
   if (!c.back) o += go('Ask for the money first (street smarts helps)', () => { learn('smarts', 1); if (c.kind === 'unpaid' || c.kind === 'thief') return done('The smile goes. So do they. That tells you what you needed to know.'); if (random(1, 100) <= helped({ risk: 35, trait: 'smarts' })) return done('They don\'t like being asked, and wander off to somebody who won\'t.'); c.pay = Math.round(c.pay * 1.1); c.kind = c.kind === 'fine' ? 'fine' : c.kind; setup.say(`They count it into your hand, and round it up to ${cashText(c.pay)}.`); });
   return o + go('Say no', () => { learn('smarts', c.kind === 'fine' ? .2 : 1.2); done(c.kind === 'fine' ? '"No problem," they say, and tip their hat.' : 'You say no, and watch the face that was underneath the smile.'); });
 };
+/* The hour is over. q is how it went, 0 to 100: a good one tips, and comes back. */
+function clientDone(c, q) {
+  const v = State.variables, home = c.house ? 'Club' : 'Row'; place = home;
+  if (!setup.pass(1)) return; if (c.safe) giveItem('condom1', -1); setup.add('energy', -6); setup.add('hygiene', -14); addStress(Math.max(2, 13.5 - skill('charm') / 20 - q * .05 - (c.back ? 4 : 0))); addDesire(lockItem() ? 9 : -12); learn('charm', 1); if (!c.house) addHeat(5);
+  if (!c.safe && !god() && random(1, 1000) <= NIGHT.ill * 1000 * (c.house ? .4 : 1)) v.illAt = v.minutes + 2880;
+  for (const p of partners()) hearsay(p, holder()?.id === p.id ? 20 : 8); keyholderHears();
+  if (c.kind === 'unpaid') { v.client = { ...c, stage: 'unpaid' }; place = 'Client'; return; }
+  const tip = q > 66 ? Math.round(c.pay * (q - 60) / 300) : 0; setup.earn(c.pay - (c.house ? Math.round(c.pay * NIGHT.houseCut) : 0) + tip); if (!c.back && random(1, 100) <= 8 + skill('charm') * .2 + q * .12) { setTrade({ regular: 1 }); setup.say('At the door, they ask your name, and when you\'ll be around.'); }
+  setup.say('The door closes, and the rest of the hour belongs to nobody but the two of you. You count the money twice, out of habit.' + (tip ? ` There's ${cashText(tip)} too much. "No there isn't," they say.` : '')); if (c.kinkYes) { thrill(c.kink, 6, 0, 4); v.lastPlay = { who: '', kink: c.kink }; } v.pendMoment = 'client';
+}
 const priceRow = dest => 'Your price: ' + NIGHT.prices[trade().price || 'fair'][0].toLowerCase() + '.\n' + '<div class="moves">' + Object.keys(NIGHT.prices).map(k => link(NIGHT.prices[k][0], dest, () => setTrade({ price: k }), k === (trade().price || 'fair') ? 'main' : '')).join('') + '</div>\n';
 const whyNot = () => { const v = State.variables; return v.ill ? 'You don\'t feel right. The clinic in Old Town is open in the daytime.' : ''; };
 /* Waits for somebody. A higher price means a longer wait. */
@@ -3350,7 +3609,7 @@ PASSAGES.Dressing = () => {
   if (!stage || !sameClothes(stage)) o += go('Save this as your stage outfit', () => { setOutfit('stage', outfitNow()); setup.say('Saved as your stage outfit.'); });
   if (!street || !sameClothes(street)) o += go('Save this as what you go home in', () => { setOutfit('street', outfitNow()); setup.say('Saved. That\'s what you\'ll change into when you leave.'); });
   if (stage) o += go('Forget the stage outfit', () => setOutfit('stage', undefined));
-  o += mirrorTalk(go);
+  o += mirrorTalk(go) + mendList(go);
   o += '<h2>On the rail</h2>\n' + (Object.keys(w).filter(id => all.items[id]).length ? '' : 'Nothing yet.\n');
   for (const id of Object.keys(w).filter(id => all.items[id])) o += `<div class="ev"><strong>${esc(all.items[id].name)}${w[id] > 1 ? ` x ${w[id]}` : ''}</strong>${clothesNote(all.items[id]) ? `<span class="soft">${clothesNote(all.items[id])}</span>` : ''}<div class="moves">${link('Put it on', 'Dressing', () => wearHere(id))}${link('Put it in your bag', 'Dressing', () => { hang(id, -1); giveItem(id, 1); })}</div></div>\n`;
   if (bag.length) { o += '<h2>In your bag</h2>\n' + (bag.length > 1 ? go('Hang up all of it', () => { for (const id of bag) { const n = carrying(id); giveItem(id, -n); hang(id, n); } }) : ''); for (const id of bag) o += go(`Hang up: ${itemName(id)}`, () => { giveItem(id, -1); hang(id, 1); }); }
@@ -3461,15 +3720,15 @@ function kinkTalk(p, go) {
 
 /* ---------- trying it: ask, begin, afterwards ---------- */
 const PLAY = {
-  watched: { ask: w => `${w.N} know${w.s} a rooftop bar with one long window, and a table right in it. "Everybody'll see us," ${w.they} say${w.s}. "That's the idea, isn't it?"`, go: w => `Forty people, and every one of them has looked at least once. ${w.N} lean${w.s} in. "Third table on the left," ${w.they} say${w.s}. "They can't stop." ${w.Their} hand is on the back of your chair, and nowhere else.`, on: 'Sit up straighter, and let them look', after: w => `You don't stop laughing until the bottom of the stairs. "Did you see her face?" says ${w.N}. The rest of the night happens with the curtains closed.` },
-  tease: { ask: w => `${w.N} set${w.s} an egg timer on the table. "Until that goes," ${w.they} say${w.s}, "you don't get to touch anything. Including me."`, go: w => `${w.They} read${w.s} to you. ${w.They} fix${w.es} your collar. ${w.They} walk${w.s} past much closer than the room needs ${w.them} to. The timer has eleven minutes left. ${w.They} pick${w.s} it up, and add${w.s} ten.`, on: 'Hold still, and complain about it', after: w => `When it finally rings, ${w.they} look${w.s} at it as if ${w.they} ${w.has} never heard a bell before. "Hm," say${w.s} ${w.N}. "Tomorrow, maybe." You throw a cushion.` },
-  charge: { ask: w => `"Tell me what to do," say${w.s} ${w.N}. ${w.They} ${w.has} already sat down on the floor, back against the bed, looking up.`, go: w => `You take your time. You have ${w.them} put the lamp where you want it, and then the chair, and then ${w.them}self, more or less. Every time you say "good", ${w.they} breathe${w.s} out.`, on: 'Tell them what happens next', after: w => `Afterwards you're the one who gets the blanket, and the water, and asks how that was. "Bossy," say${w.s} ${w.N}, into your shoulder. "Do it again Thursday."` },
-  yield: { ask: w => `"Phone off," say${w.s} ${w.N}. "Shoes there. You don't decide anything else tonight. Not one thing. All right?"`, go: w => `It's astonishing how loud your head was. ${w.N} tell${w.s} you where to stand, and you stand there. ${w.They} tell${w.s} you to wait, and you wait. ${w.They} check${w.s} your face every time, before the next thing.`, on: 'Do as you\'re told', after: w => `"Back to you now," ${w.they} say${w.s}, later, and hand${w.s} you a biscuit as if it was a certificate. You sleep like something dropped down a well.` },
-  tied: { ask: w => `${w.N} lay${w.s} it out on the bed: soft cotton rope, washed so often it's gone grey, and a pair of blunt scissors where both of you can reach them. "Scissors first," ${w.they} say${w.s}. "Always."`, go: w => `Two loops, a finger's width of slack, and a knot that comes undone with one pull. ${w.They} show${w.s} you which end. "Hands warm?" They are. You lean your weight into it, and it holds you.`, on: 'Test the knot, and nod', after: w => `${w.N} rub${w.s} your wrists with ${w.their} thumbs until the lines fade. It takes ages. Neither of you is in a hurry for it to be over.` },
-  praise: { ask: w => `"I'm going to say some true things," say${w.s} ${w.N}, "and you're not allowed to argue with any of them."`, go: w => `${w.They} start${w.s} with your hands. Then the way you talk to people who are having a bad day. You open your mouth. "No arguing," ${w.they} say${w.s}, and carr${w.s ? 'ies' : 'y'} on, lower, with ${w.their} mouth by your ear.`, on: 'Don\'t argue', after: w => `"There," say${w.s} ${w.N}, at the end of all of it. "Was that so hard?" It was, a bit. You're still warm from it when you wake up.` },
-  dress: { ask: w => `${w.N} ${w.has} got tickets to nothing at all. "We're just going to get dressed as if we did," ${w.they} say${w.s}, "and see how long we last."`, go: w => `You do each other's buttons. ${w.They} step${w.s} back to look at you, and forget${w.s} what ${w.they} ${w.is} saying. There's a record on. You get as far as the door, twice.`, on: 'Ask them to help with the last button', after: w => `Neither of you ever makes it outside. It's the best-dressed you've ever been for toast.` },
-  marks: { ask: w => `${w.N} pull${w.s} the cap off a pen with ${w.their} teeth. "Somewhere only you'll know about," ${w.they} say${w.s}. "Or somewhere everybody will. You pick."`, go: w => `The nib is cold, and ${w.they} ${w.is} writing slowly on purpose. You try to work out the words by feel. "Stop wriggling," say${w.s} ${w.N}. "You'll make me misspell it."`, on: 'Hold still', after: w => `In the morning there's a word on your hip in somebody else's handwriting. You button up over it, and carry it around all day.`, mark: 1 },
-  cross: { ask: w => `${w.N} hold${w.s} the wardrobe door open, and look${w.s} from it to you. "Go on, then," ${w.they} say${w.s}. "Show me. Take as long as you like."`, go: w => `You come out before you've lost your nerve. ${w.N} ${w.do_}n't say anything for a second. Then ${w.they} make${w.s} a little circle with one finger: turn around. You turn around. "There you are," ${w.they} say${w.s}.`, on: 'Walk over there like you own the place', after: w => `Much later, ${w.they} hang${w.s} everything up for you, properly, on the good hangers. "These stay here," say${w.s} ${w.N}. "So you've got no excuse."` }
+  watched: { ask: w => `${w.N} knows a rooftop bar with one long window, and a table right in it. "Everybody'll see us," ${w.they} say${w.s}. "That's the idea, isn't it?"`, go: w => `Forty people, and every one of them has looked at least once. ${w.N} leans in. "Third table on the left," ${w.they} say${w.s}. "They can't stop." ${w.Their} hand is on the back of your chair, and nowhere else.`, on: 'Sit up straighter, and let them look', after: w => `You don't stop laughing until the bottom of the stairs. "Did you see her face?" says ${w.N}. The rest of the night happens with the curtains closed.` },
+  tease: { ask: w => `${w.N} sets an egg timer on the table. "Until that goes," ${w.they} say${w.s}, "you don't get to touch anything. Including me."`, go: w => `${w.They} read${w.s} to you. ${w.They} fix${w.es} your collar. ${w.They} walk${w.s} past much closer than the room needs ${w.them} to. The timer has eleven minutes left. ${w.They} pick${w.s} it up, and add${w.s} ten.`, on: 'Hold still, and complain about it', after: w => `When it finally rings, ${w.they} look${w.s} at it as if ${w.they} ${w.has} never heard a bell before. "Hm," says ${w.N}. "Tomorrow, maybe." You throw a cushion.` },
+  charge: { ask: w => `"Tell me what to do," says ${w.N}. ${w.They} ${w.has} already sat down on the floor, back against the bed, looking up.`, go: w => `You take your time. You have ${w.them} put the lamp where you want it, and then the chair, and then ${w.them}self, more or less. Every time you say "good", ${w.they} breathe${w.s} out.`, on: 'Tell them what happens next', after: w => `Afterwards you're the one who gets the blanket, and the water, and asks how that was. "Bossy," says ${w.N}, into your shoulder. "Do it again Thursday."` },
+  yield: { ask: w => `"Phone off," says ${w.N}. "Shoes there. You don't decide anything else tonight. Not one thing. All right?"`, go: w => `It's astonishing how loud your head was. ${w.N} tells you where to stand, and you stand there. ${w.They} tell${w.s} you to wait, and you wait. ${w.They} check${w.s} your face every time, before the next thing.`, on: 'Do as you\'re told', after: w => `"Back to you now," ${w.they} say${w.s}, later, and hand${w.s} you a biscuit as if it was a certificate. You sleep like something dropped down a well.` },
+  tied: { ask: w => `${w.N} lays it out on the bed: soft cotton rope, washed so often it's gone grey, and a pair of blunt scissors where both of you can reach them. "Scissors first," ${w.they} say${w.s}. "Always."`, go: w => `Two loops, a finger's width of slack, and a knot that comes undone with one pull. ${w.They} show${w.s} you which end. "Hands warm?" They are. You lean your weight into it, and it holds you.`, on: 'Test the knot, and nod', after: w => `${w.N} rubs your wrists with ${w.their} thumbs until the lines fade. It takes ages. Neither of you is in a hurry for it to be over.` },
+  praise: { ask: w => `"I'm going to say some true things," says ${w.N}, "and you're not allowed to argue with any of them."`, go: w => `${w.They} start${w.s} with your hands. Then the way you talk to people who are having a bad day. You open your mouth. "No arguing," ${w.they} say${w.s}, and carr${w.s ? 'ies' : 'y'} on, lower, with ${w.their} mouth by your ear.`, on: 'Don\'t argue', after: w => `"There," says ${w.N}, at the end of all of it. "Was that so hard?" It was, a bit. You're still warm from it when you wake up.` },
+  dress: { ask: w => `${w.N} has got tickets to nothing at all. "We're just going to get dressed as if we did," ${w.they} say${w.s}, "and see how long we last."`, go: w => `You do each other's buttons. ${w.They} step${w.s} back to look at you, and forget${w.s} what ${w.they} ${w.is} saying. There's a record on. You get as far as the door, twice.`, on: 'Ask them to help with the last button', after: w => `Neither of you ever makes it outside. It's the best-dressed you've ever been for toast.` },
+  marks: { ask: w => `${w.N} pulls the cap off a pen with ${w.their} teeth. "Somewhere only you'll know about," ${w.they} say${w.s}. "Or somewhere everybody will. You pick."`, go: w => `The nib is cold, and ${w.they} ${w.is} writing slowly on purpose. You try to work out the words by feel. "Stop wriggling," says ${w.N}. "You'll make me misspell it."`, on: 'Hold still', after: w => `In the morning there's a word on your hip in somebody else's handwriting. You button up over it, and carry it around all day.`, mark: 1 },
+  cross: { ask: w => `${w.N} holds the wardrobe door open, and looks from it to you. "Go on, then," ${w.they} say${w.s}. "Show me. Take as long as you like."`, go: w => `You come out before you've lost your nerve. ${w.N} doesn't say anything for a second. Then ${w.they} make${w.s} a little circle with one finger: turn around. You turn around. "There you are," ${w.they} say${w.s}.`, on: 'Walk over there like you own the place', after: w => `Much later, ${w.they} hang${w.s} everything up for you, properly, on the good hangers. "These stay here," says ${w.N}. "So you've got no excuse."` }
 };
 PASSAGES.Play = () => {
   const v = State.variables, q = v.play, p = q && all.people[q.who], P = q && PLAY[q.kink]; if (!p || !P) return link('Go on', 'Play', () => { delete v.play; place = 'Street'; });
@@ -3477,44 +3736,49 @@ PASSAGES.Play = () => {
   if (!q.beat) return `${P.ask(w)}\nYou've agreed on a word, and it's "lamplighter". If either of you says it, everything stops, and nobody has to explain.\n`
     + go('Say yes', () => { q.beat = 1; }) + go('Say yes, but gently', () => { q.beat = 1; q.gentle = 1; }) + go('Not tonight', () => { like(p.id, 1); out(`"Not tonight," you say, and ${w.they} put${w.s} the kettle on instead. That's nice too.`); });
   return `${P.go(w)}\n` + (q.gentle ? `${w.They} check${w.s} in more than ${w.they} need${w.s} to. You like that ${w.they} do${w.es}.\n` : '') + go(P.on, () => {
-    const k = q.kink, g = q.gentle; setNpc(p.id, { play: setup.day() }); delete v.play; place = home; v.withWho = p.id; v.lastPlay = { who: p.id, kink: k }; if (!setup.pass(2)) return; setNpc(p.id, { seen: v.minutes });
-    like(p.id, 6); setup.add('energy', -6); addDesire(k === 'tease' ? 25 : g ? -40 : -60); addStress(g ? -10 : -6); thrill(k, 14, 0, 8); if (P.mark && !markOn('hips', 'writing')) addMark('hips', 'writing', ['mine', 'good', 'ask me', 'Tuesday'][random(0, 3)]);
-    setup.say(P.after(w)); v.pendMoment = 'play';
-  }) + (q.gentle ? '' : go('Ask to slow down', () => { q.gentle = 1; setup.say(`"Slower?" say${w.s} ${w.N}. "Slower's good." It is.`); })) + go('Say the word', () => { like(p.id, 3); addStress(-5); setNpc(p.id, { play: setup.day() }); out(`"Lamplighter," you say, and it all just stops. ${w.N} get${w.s} you a blanket and a glass of water, and ${w.do_}n't ask. "Thank you for saying it," ${w.they} tell${w.s} you, after a while.`); });
+    const d = { kink: q.kink, gentle: q.gentle }; setNpc(p.id, { play: setup.day() }); delete v.play; place = home;
+    if (['watched', 'tease', 'dress'].includes(d.kink)) return playDone(p, d, 60); startClose({ who: p.id, then: 'play', back: home, data: d, heat: 30, ease: Math.round(limit(52 + liking(p.id) * .3 + (d.gentle ? 10 : 0), 30, 90)) });
+  }) + (q.gentle ? '' : go('Ask to slow down', () => { q.gentle = 1; setup.say(`"Slower?" says ${w.N}. "Slower's good." It is.`); })) + go('Say the word', () => { like(p.id, 3); addStress(-5); setNpc(p.id, { play: setup.day() }); out(`"Lamplighter," you say, and it all just stops. ${w.N} gets you a blanket and a glass of water, and doesn't ask. "Thank you for saying it," ${w.they} tell${w.s} you, after a while.`); });
 };
+
+function playDone(p, d, q) {
+  const v = State.variables, k = d.kink, g = d.gentle, P = PLAY[k], w = who(p); v.withWho = p.id; v.lastPlay = { who: p.id, kink: k }; if (!setup.pass(2)) return; setNpc(p.id, { seen: v.minutes });
+  like(p.id, 3 + q * .05); setup.add('energy', -6); addDesire(k === 'tease' ? 25 : g ? -40 : -60); addStress((g ? -7 : -3) - q * .06); thrill(k, 14, 0, 8); if (P.mark && !markOn('hips', 'writing')) addMark('hips', 'writing', ['mine', 'good', 'ask me', 'Tuesday'][random(0, 3)]);
+  setup.say(P.after(w)); v.pendMoment = 'play';
+}
 
 /* ---------- made over: a game with orders in it ---------- */
 const overName = () => esc(State.variables.overName || '');
 const ORDERS = [
-  { n: 1, wear: ['laceund1'], order: w => `There's something in tissue paper on your side of the bed. "You'll wear those today," say${w.s} ${w.N}, not looking up from the paper. "Under everything. Nobody'll know but me."`, seen: w => `${w.They} hook${w.s} one finger in your waistband, look${w.s}, and let${w.s} go. "Good," ${w.they} say${w.s}. "All day? Good."` },
-  { n: 1, wear: ['laceund1', 'softbra1', 'stock1'], order: w => `"One thing was easy," say${w.s} ${w.N}. "Today it's a set." ${w.They} ${w.has} ironed them. You didn't know you could iron those.`, seen: w => `${w.They} make${w.s} you roll up one trouser leg to prove it. "Straight seams," ${w.they} say${w.s}. "Somebody's been practicing."` },
-  { n: 2, makeup: true, order: w => `${w.N} pat${w.s} the stool in front of the mirror. "Sit. Chin up. If you move, we start again." ${w.They} ${w.has} the brushes laid out like a surgeon.`, seen: w => `${w.They} tilt${w.s} your chin to the lamp. "I'm very good at this," ${w.they} say${w.s}, and then, quieter: "You're very pretty. Shut up. You are."` },
-  { n: 2, wear: ['blouse1', 'pleat1', 'mary1'], order: w => `Blouse, skirt, shoes with a strap. They're hanging on the back of the door, and your own clothes are nowhere to be seen. "In the wash," say${w.s} ${w.N}, smiling. They're folded on the chair behind you, where you can both see them.`, seen: w => `"Walk to the window and back," say${w.s} ${w.N}. You do it. "Smaller steps." You do it again. ${w.They} clap${w.s}, twice.` },
-  { n: 2, wear: ['wig1', 'dress1', 'heels1'], makeup: true, order: w => `"All of it, today," say${w.s} ${w.N}. The dress, the heels, the hair on its stand. "And you'll answer to ${overName() ? `'${overName()}'` : 'whatever I call you'}." ${w.They} hold${w.s} up the zip. "Well?"`, seen: w => `${w.N} walk${w.s} all the way around you. "${overName() || 'Darling'}," ${w.they} say${w.s}, trying it out, and you turn your head before you've thought about it. You both notice.` },
-  { n: 3, wear: ['wig1', 'dress1', 'heels1'], makeup: true, order: w => `"Get your coat," say${w.s} ${w.N}. "No, leave it. I want them to see you. We've got a table at eight, and I've booked it under ${overName() ? `'${overName()}'` : 'your other name'}."`, seen: w => `The waiter says "This way, miss," and holds your chair. ${w.N} watch${w.es} you over the menu for the entire evening, and never once look${w.s} at the food.`, out: 1 }
+  { n: 1, wear: ['laceund1'], order: w => `There's something in tissue paper on your side of the bed. "You'll wear those today," says ${w.N}, not looking up from the paper. "Under everything. Nobody'll know but me."`, seen: w => `${w.They} hook${w.s} one finger in your waistband, look${w.s}, and let${w.s} go. "Good," ${w.they} say${w.s}. "All day? Good."` },
+  { n: 1, wear: ['laceund1', 'softbra1', 'stock1'], order: w => `"One thing was easy," says ${w.N}. "Today it's a set." ${w.They} ${w.has} ironed them. You didn't know you could iron those.`, seen: w => `${w.They} make${w.s} you roll up one trouser leg to prove it. "Straight seams," ${w.they} say${w.s}. "Somebody's been practicing."` },
+  { n: 2, makeup: true, order: w => `${w.N} pats the stool in front of the mirror. "Sit. Chin up. If you move, we start again." ${w.They} ${w.has} the brushes laid out like a surgeon.`, seen: w => `${w.They} tilt${w.s} your chin to the lamp. "I'm very good at this," ${w.they} say${w.s}, and then, quieter: "You're very pretty. Shut up. You are."` },
+  { n: 2, wear: ['blouse1', 'pleat1', 'mary1'], order: w => `Blouse, skirt, shoes with a strap. They're hanging on the back of the door, and your own clothes are nowhere to be seen. "In the wash," says ${w.N}, smiling. They're folded on the chair behind you, where you can both see them.`, seen: w => `"Walk to the window and back," says ${w.N}. You do it. "Smaller steps." You do it again. ${w.They} clap${w.s}, twice.` },
+  { n: 2, wear: ['wig1', 'dress1', 'heels1'], makeup: true, order: w => `"All of it, today," says ${w.N}. The dress, the heels, the hair on its stand. "And you'll answer to ${overName() ? `'${overName()}'` : 'whatever I call you'}." ${w.They} hold${w.s} up the zip. "Well?"`, seen: w => `${w.N} walks all the way around you. "${overName() || 'Darling'}," ${w.they} say${w.s}, trying it out, and you turn your head before you've thought about it. You both notice.` },
+  { n: 3, wear: ['wig1', 'dress1', 'heels1'], makeup: true, order: w => `"Get your coat," says ${w.N}. "No, leave it. I want them to see you. We've got a table at eight, and I've booked it under ${overName() ? `'${overName()}'` : 'your other name'}."`, seen: w => `The waiter says "This way, miss," and holds your chair. ${w.N} watches you over the menu for the entire evening, and never once looks at the food.`, out: 1 }
 ];
 const orderNow = m => ORDERS.map((o, i) => [o, i]).filter(([o]) => o.n <= m.limit);
 const dressedAs = o => (o.wear || []).every(wearing) && (!o.makeup || madeUp());
 function makeoverTalk(p, go) {
   const v = State.variables, n = npc(p.id), m = v.makeover, w = who(p), day = setup.day(); if (!n.dating || !kinkLevel('femme') || !n.kinkSaid?.femme || !p.kinks.femme) return '';
-  if (!m) return go(`Ask ${w.them} to make you over`, () => { v.makeAsk = p.id; }) + (v.makeAsk === p.id ? `<div class="intent">"So here's the game," say${w.s} ${w.N}. "I give the orders. You say you couldn't possibly. Then you do it. And if you mean no, you say 'not today', and I'll put it all away and never mention it. How far do we go?"</div>\n` + [[1, 'Only things nobody can see'], [2, 'Everything, but not on purpose in public'], [3, 'Everything, and out on the town']].map(([l, t]) => go(t, () => { delete v.makeAsk; v.makeover = { who: p.id, limit: l, stage: 0, day: 0 }; like(p.id, 6); addDesire(8); setup.say(`You shake on it, very seriously. "I'd never agree to this," you say. "No," say${w.s} ${w.N}. "Of course not."`); })).join('') + go('Think about it some more', () => { delete v.makeAsk; }) : '');
+  if (!m) return go(`Ask ${w.them} to make you over`, () => { v.makeAsk = p.id; }) + (v.makeAsk === p.id ? `<div class="intent">"So here's the game," says ${w.N}. "I give the orders. You say you couldn't possibly. Then you do it. And if you mean no, you say 'not today', and I'll put it all away and never mention it. How far do we go?"</div>\n` + [[1, 'Only things nobody can see'], [2, 'Everything, but not on purpose in public'], [3, 'Everything, and out on the town']].map(([l, t]) => go(t, () => { delete v.makeAsk; v.makeover = { who: p.id, limit: l, stage: 0, day: 0 }; like(p.id, 6); addDesire(8); setup.say(`You shake on it, very seriously. "I'd never agree to this," you say. "No," says ${w.N}. "Of course not."`); })).join('') + go('Think about it some more', () => { delete v.makeAsk; }) : '');
   if (m.who !== p.id) return '';
   const list = orderNow(m), o = m.task != null && ORDERS[m.task]; let t = '<h2>The game</h2>\n';
   if (o) {
     if (dressedAs(o) && v.minutes >= m.since + (o.out ? 0 : 180)) t += go(o.out ? 'Go to dinner, exactly like this (2 hr)' : `Let ${w.them} see that you did as you were told`, () => { m.task = null; m.stage = Math.max(m.stage, ORDERS.indexOf(o) + 1); m.done = (m.done || 0) + 1; if (o.out && !setup.pass(2)) return; like(p.id, 7); addStress(-8); addDesire(10); thrill('femme', 12, 6, 8); setup.say(o.seen(w)); v.lastPlay = { who: p.id, kink: 'femme' }; v.withWho = p.id; v.pendMoment = 'madeover'; });
-    else t += dressedAs(o) ? `"Not yet," say${w.s} ${w.N}. "Keep it on a few hours. Go about your day."\n` : `You're not wearing it any more. ${w.N} raise${w.s} one eyebrow, and leave${w.s} it at that.\n` + go('Put it back on', () => dressMe(o));
+    else t += dressedAs(o) ? `"Not yet," says ${w.N}. "Keep it on a few hours. Go about your day."\n` : `You're not wearing it any more. ${w.N} raises one eyebrow, and leaves it at that.\n` + go('Put it back on', () => dressMe(o));
     t += go('"Not today," you say, and mean it', () => { m.task = null; m.day = day; addStress(-3); setup.say(`${w.They} nod${w.s} at once, and the voice ${w.they} give${w.s} orders in goes away. "Course. Do you want your jumper?"`); });
   } else if (m.day !== day || god()) {
     const next = list.find(([, i]) => i >= m.stage) || list[random(0, list.length - 1)], [x, i] = [ORDERS[m.offer ?? next[1]], m.offer ?? next[1]];
     if (m.offer == null) t += go(`See what ${w.they} ${w.has} planned for you`, () => { m.offer = next[1]; });
     else {
       const yes = text => { delete m.offer; m.day = day; m.task = i; m.since = v.minutes; dressMe(x); thrill('femme', 4, 8, 3); setup.say(text); };
-      t += `<div class="intent">${x.order(w)}</div>\n` + go('"I couldn\'t possibly," you say, and do it', () => { like(p.id, 2); yes([`"You could," say${w.s} ${w.N}. You could. You put up exactly as much of a fight as it takes to be fun.`, `"It wasn't a question," say${w.s} ${w.N}, with ${w.their} eyes shining. You sigh as loudly as you can, and hold out your arms.`, `You list six excellent reasons. ${w.N} listen${w.s} to all of them, nodding, and do${w.es} up your buttons.`][random(0, 2)]); })
-        + go('Do it without a word', () => yes(`${w.N} look${w.s} a little surprised, and then very pleased.`)) + go('"Not today," you say, and mean it', () => { delete m.offer; m.day = day; addStress(-3); setup.say(`"Not today," ${w.they} say${w.s}, and it's all back in the drawer before you've finished feeling bad about it. "Tea?"`); });
+      t += `<div class="intent">${x.order(w)}</div>\n` + go('"I couldn\'t possibly," you say, and do it', () => { like(p.id, 2); yes([`"You could," says ${w.N}. You could. You put up exactly as much of a fight as it takes to be fun.`, `"It wasn't a question," says ${w.N}, with ${w.their} eyes shining. You sigh as loudly as you can, and hold out your arms.`, `You list six excellent reasons. ${w.N} listens to all of them, nodding, and does up your buttons.`][random(0, 2)]); })
+        + go('Do it without a word', () => yes(`${w.N} looks a little surprised, and then very pleased.`)) + go('"Not today," you say, and mean it', () => { delete m.offer; m.day = day; addStress(-3); setup.say(`"Not today," ${w.they} say${w.s}, and it's all back in the drawer before you've finished feeling bad about it. "Tea?"`); });
     }
   } else t += 'Nothing more today.\n';
-  t += m.limit < 3 ? go('Say you\'d go further than you agreed', () => { m.limit++; delete m.offer; setup.say(`"Oh, would you," say${w.s} ${w.N}.`); }) : ''; t += m.limit > 1 ? go('Ask to keep it smaller', () => { m.limit--; delete m.offer; if (ORDERS[m.task]?.n > m.limit) m.task = null; setup.say(`"Done," say${w.s} ${w.N}. "Your game too."`); }) : '';
-  return t + go('Stop playing', () => { delete v.makeover; like(p.id, 1); setup.say(`"All right," say${w.s} ${w.N}, and kiss${w.es} you on the forehead. "It was a good game." The clothes are yours to keep.`); });
+  t += m.limit < 3 ? go('Say you\'d go further than you agreed', () => { m.limit++; delete m.offer; setup.say(`"Oh, would you," says ${w.N}.`); }) : ''; t += m.limit > 1 ? go('Ask to keep it smaller', () => { m.limit--; delete m.offer; if (ORDERS[m.task]?.n > m.limit) m.task = null; setup.say(`"Done," says ${w.N}. "Your game too."`); }) : '';
+  return t + go('Stop playing', () => { delete v.makeover; like(p.id, 1); setup.say(`"All right," says ${w.N}, and kiss${w.es} you on the forehead. "It was a good game." The clothes are yours to keep.`); });
 }
 function dressMe(o) { const v = State.variables; for (const id of o.wear || []) { if (wearing(id)) continue; if (!carrying(id)) { if (v.wardrobe?.[id]) hang(id, -1); giveItem(id, 1); } wearItem(id); } if (o.makeup) v.madeUp = v.minutes + 12 * 60; }
 
@@ -3525,6 +3789,149 @@ const clientKink = () => { const k = Object.keys(CLIENT_KINKS).filter(x => kinkL
 /* ---------- Odette and the mirror ---------- */
 const mirrorTalk = go => (kinkLevel('cross') || kinkLevel('femme')) && !madeUp() ? go('Ask Odette to do your face (30 min)', () => { const v = State.variables; if (!setup.pass(.5)) return; v.madeUp = v.minutes + 12 * 60; like('odette1', 3); addStress(-5); thrill('cross', 4, 2, 3); setup.say([`"Look up," says Odette. "I've done this for bankers, sailors, and one bishop. Everybody blinks. Don't blink."`, `She turns you to the mirror by the shoulders, and doesn't say anything. She doesn't have to.`, `"Whoever you are tonight," says Odette, doing the last corner, "stand up straight when you're them."`][random(0, 2)]); }) : '';
 
+/* =====================================================================
+   ENCOUNTERS: talking (Meet) and being close (Close). Fights are in fight.js. All three show a line that hints at what the other person wants this turn.
+   What can turn into what: talk to fight, fight to talk, talk to a drink, a drink to being close. A fight never leads to anything intimate, and being close never turns into a fight.
+   v.meet = { id, temper -100..100, patience, want, run, last, said, flirts, back, fresh }   v.known = { stranger id: { stage, day, choice, tale } }
+   v.close = { who, name, pro, then, heat, ease, want, wantFor, n, last, run, off, theirs, ev, evs, back, data }
+   Being close: both people have already said yes. "Stop here" is always there and never costs anything. If ease drops too low, they ask to slow down, and it can't be pushed past that.
+   Not explicit. It fades out, and the player can write their own move text on their own device.
+   ===================================================================== */
+const TALK = { patience: 7, warm: 60, cold: -50, chance: 24, gap: 150 };
+const strangerOf = id => STRANGERS.find(s => s.id === id), knownTo = id => State.variables.known?.[id] || {}, setKnown = (id, x) => { const v = State.variables; v.known = { ...v.known, [id]: { ...knownTo(id), ...x } }; };
+const WANTS_TALK = {
+  listen: ['They\'ve got something to say, and they\'re waiting to see if you\'ll ask.', 'They start a sentence, and don\'t finish it.'], joke: ['The corner of their mouth is trying not to do something.', 'They\'re looking for an excuse to laugh.'],
+  kind: ['They look tired, all of a sudden.', 'They\'re holding on to their own sleeve.'], straight: ['They\'re looking right at you. No nonsense, that look says.', 'They\'re weighing you up.'], space: ['They\'ve taken half a step back.', 'They look past you, at the street.']
+};
+/* What people notice first. The first one that fits is used. */
+const REMARKS = [
+  [() => State.variables.hygiene < 25, 'They breathe through their mouth, politely.', -12], [() => hurt() > 25, 'They look at the state of your face. "Who did that?"', 5], [() => crossed() && madeUp(), 'They look at you, all of you, the way people look at a good painting. "Well, now," they say.', 9],
+  [() => ['outer', 'upper', 'lower'].some(s => worn(s) && tearOf(worn(s).id) >= 80), 'They look at what\'s left of your clothes, and then very hard at something else.', -5], [() => rep() >= 45, 'They know who you are. You can see them remember what they\'ve heard.', -4], [() => (State.variables.fans || 0) > 40, '"You\'re the dancer," they say, delighted.', 10],
+  [() => looks() >= 78, 'They stand up a bit straighter when they see you.', 8], [() => skin().some(m => m.part === 'face' || m.part === 'hands' || m.part === 'neck'), 'They read your skin before they look at your eyes.', 0], [() => worn('hat')?.id === 'tophat1', '"Nice hat," they say. They mean it.', 6], [() => State.variables.energy < 25, '"You look worse than I feel," they say.', 2]
+];
+const newWant = m => { const k = Object.keys(WANTS_TALK).filter(x => x !== m.want); m.want = k[random(0, k.length - 1)]; m.clue = random(0, 1); };
+
+/* ---------- talking ---------- */
+function talkTo(s, back, extra = 0) {
+  const v = State.variables, k = knownTo(s.id), r = REMARKS.find(x => x[0]()); v.lastMeet = v.minutes;
+  v.meet = { id: s.id, temper: limit((s.start || 0) + extra + (looks() - 50) * .15 + skill('charm') * .12 + (r ? r[2] : 0) + (k.stage ? 15 : 0), -40, 45), patience: TALK.patience, back, fresh: 1, flirts: 0, tale: k.tale || 0, note: r && !k.stage ? r[1] : '' }; newWant(v.meet); place = 'Meet';
+}
+/* Rolled when you step onto a street and time has passed. */
+function passerby(dest) {
+  const v = State.variables; if (!onStreet(dest) || v.minutes < (v.lastMeet ?? -999) + TALK.gap || random(1, 100) > TALK.chance) return null;
+  const id = areaNow(), day = setup.day(), here = STRANGERS.filter(s => (s.area === 'any' || s.area.includes(id)) && isTime(s.when) && knownTo(s.id).day !== day && (s.foe ? foeLog(s.foe).spared && knownTo(s.id).stage : true));
+  const old = here.filter(s => knownTo(s.id).stage && knownTo(s.id).stage < 3), pool = old.length && random(1, 100) <= 65 ? old : here; return pool.length ? pool[random(0, pool.length - 1)] : null;
+}
+const giveFx = fx => { const v = State.variables; for (const k in fx || {}) { if (k === 'stress') addStress(fx[k]); else if (k === 'money') setup.earn(fx[k]); else if (k === 'rep') addRep(fx[k]); else if (k === 'phys') train(fx[k]); else if (k !== 'hours') setup.add(k, fx[k]); } if (fx?.hours) return setup.pass(fx.hours); return true; };
+
+function endTalk(text, x) { const v = State.variables, m = v.meet, s = strangerOf(m.id); if (s && !testing) setKnown(s.id, { day: setup.day(), tale: m.tale, ...x }); delete v.meet; place = m.back; if (text) setup.say(text); }
+function speak(move) {
+  const v = State.variables, m = v.meet, s = strangerOf(m.id), hit = m.want === move, taste = s.taste?.[move] || 0; let d = (hit ? 13 : 1) + taste, text = '';
+  m.fresh = 0; m.note = ''; m.run = m.last === move ? (m.run || 1) + 1 : 1; m.last = move; if (m.run > 2) d -= 7 * (m.run - 2); setup.pass(1 / 20); if (v.collapsed) { delete v.meet; return; }
+  if (move === 'listen') { if (m.tale < s.tale.length) { text = s.tale[m.tale++]; d += 5; } else { text = 'You\'ve heard the rest of it. You listen anyway.'; d -= 3; } learn('smarts', .3); }
+  if (move === 'joke') { const ok = random(1, 100) <= 48 + skill('charm') * .45 + (hit ? 20 : 0); learn('charm', .5); if (ok) { d += 4; text = [`${s.name} laughs, and looks surprised about it.`, `It gets a snort, which from ${s.name} you suspect is a lot.`, 'You tell the one about the ferryman and the goose. It works. It always works.'][random(0, 2)]; } else { d = -9 + Math.min(0, taste); text = ['It lands on the pavement between you, and lies there.', 'You get to the end of it. "Is that the end of it?"'][random(0, 1)]; } }
+  if (move === 'kind') { text = d > 8 ? ['You say it simply, and it goes in.', `${s.name} doesn't answer for a bit. "Well," ${s.pro} say${s.pro === 'they' ? '' : 's'}. "Thank you."`][random(0, 1)] : d > 0 ? '"That\'s nice of you," you\'re told, in the voice people use for that.' : `"I don't need you to be nice to me," says ${s.name}.`; learn('charm', .3); }
+  if (move === 'straight') { text = d > 8 ? [`You say what you actually think. ${s.name} nods slowly. "Finally," says the nod.`, `"You don't dress it up, do you?" says ${s.name}. It sounds like a compliment.`][random(0, 1)] : d > 0 ? 'You say it plainly. It gets a shrug.' : 'That was a bit too plain.'; learn('smarts', .3); }
+  if (move === 'space') { d += hit ? 4 : 0; m.patience += hit ? 1 : 0; text = d > 8 ? ['You lean on the wall, and look at the street too, and don\'t say anything. It helps.', 'You let it be quiet. After a while, it\'s a different kind of quiet.'][random(0, 1)] : 'You both look at the street. It goes on a bit long.'; }
+  if (move === 'flirt') { const ok = s.date && random(1, 100) <= 30 + looks() * .4 + skill('charm') * .25 + m.temper * .3; learn('charm', .6); if (ok) { d = 8 + taste; m.flirts++; addDesire(3); text = [`${s.name} looks at you, and then looks again.`, `"Are you like this with everybody?" says ${s.name}. "No," you say. It's nearly true.`][random(0, 1)]; } else { d = s.date ? -5 : -4; text = s.date ? 'It sails right past.' : `"That's sweet," says ${s.name}, "and no."`; } }
+  if (move === 'food') { const id = ['sand1', 'pistach1', 'fishpie1', 'coffee1'].find(carrying); giveItem(id, -1); d = 16; m.fed = 1; addStress(-2); text = `You hold out the ${all.items[id].name.toLowerCase()}, and ${s.name} takes half and gives you half back.`; setup.add('hunger', 8); }
+  if (move === 'tough') { const ok = random(1, 100) <= 25 + rep() * .6 + phys() * .3; d = ok ? -18 : -28; if (ok) m.patience = 0; text = ok ? `You let your face go flat. ${s.name} finds a reason to be somewhere else.` : `"Oh, are we doing that?" says ${s.name}.`; addRep(ok ? .6 : 0); }
+  m.temper = limit(m.temper + d, -100, 100); if (!m.patience && move === 'tough') return endTalk(text); m.patience--; setup.say(text); newWant(m);
+  if (m.temper <= TALK.cold) { const foe = s.foe && all.foes[s.foe], back = m.back; if (foe) { noteFoe(foe.id, { spared: 0 }); endTalk('That does it.'); return startFight(foe, back); } return endTalk(`"We're done here," says ${s.name}, and is gone.`); }
+  if (m.temper >= TALK.warm && !m.warm) { m.warm = 1; const k = knownTo(s.id); if (!k.stage) { setup.say(s.warm); giveFx(s.warmFx); if (!testing) setKnown(s.id, { stage: 1, day: setup.day() }); learn('charm', 1); } m.patience = Math.max(m.patience, 2); }
+  else if (m.patience <= 0) endTalk(m.temper > 20 ? `"I should get on," says ${s.name}. "I'll see you around."` : `${s.name} nods, and that seems to be that.`, m.temper > 20 && !knownTo(s.id).stage ? { stage: 1 } : {});
+}
+const moodWord = t => t >= 75 ? 'Very fond of you' : t >= TALK.warm ? 'Warm' : t >= 25 ? 'Easing up' : t >= 0 ? 'Wary' : t >= -25 ? 'Annoyed' : 'About to snap';
+const talkBar = (name, word, n) => `<section><div><span>${esc(name)}</span><span>${word}</span></div><i><b style="width:${limit(n)}%"></b></i></section>`;
+PASSAGES.Meet = () => {
+  const v = State.variables, m = v.meet, s = m && strangerOf(m.id); if (!s) return link('Go on', 'Meet', () => { delete v.meet; place = 'Street'; });
+  const k = knownTo(s.id), go = (label, f) => link(label, 'Meet', f) + '\n', bye = () => link('Say goodbye', 'Meet', () => endTalk('You leave it there.', !k.stage && m.temper > 20 ? { stage: 1 } : {}));
+  /* the second meeting asks for something, and the third remembers */
+  if (k.stage === 1 && !m.asked && k.day !== setup.day()) return `${s.again}\n` + (() => { const F = s.favor, opt = (c, yes) => { const [label, text, fx, trait, risk, bad] = c, broke = fx?.money < 0 && v.money < -fx.money; return broke ? '' : go(label, () => { endTalk('', { stage: 2, choice: yes ? 'yes' : 'no' }); if (risk && random(1, 100) <= helped({ risk, trait })) { setup.say(bad); addStress(2); giveFx({ hours: fx.hours, money: fx.money > 0 ? Math.round(fx.money / 2) : 0 }); } else { setup.say(text); giveFx(fx); } if (trait) learn(trait, 1.5); }); }; return opt(F.yes, 1) + opt(F.no, 0); })();
+  if (k.stage === 2 && k.day !== setup.day()) return `${k.choice === 'yes' ? s.endYes : s.endNo}\n` + go('Stay a while', () => { const good = k.choice === 'yes'; giveFx(good ? s.giftYes : s.giftNo); endTalk(good ? 'It\'s a good hour. You don\'t get so many of those that you can\'t count them.' : '', { stage: 3 }); setup.pass(.5); }) + (s.date && k.choice === 'yes' && !m.drinks ? go(`Ask ${esc(s.name)} for a drink`, () => { giveFx(s.giftYes); setKnown(s.id, { stage: 3, day: setup.day() }); m.drinks = 1; m.temper = 80; m.flirts = 2; setup.say(`"I thought you'd never," says ${s.name}.`); }) : '') + go('Not now', () => endTalk('You wave, and keep going.', { day: setup.day() }));
+  if (m.drinks === 2) return `The place ${esc(s.name)} picks has six stools and no sign. You talk until they start putting the other stools up. Outside, neither of you starts walking.\n` + go('Say goodnight', () => endTalk(`${s.name} kisses you on the cheek, just the once, near the corner of your mouth. You think about the geography of it all the way home.`, { date: 1 }))
+    + go(`"Do you want to go somewhere quieter?"`, () => { const back = m.back; endTalk(`"Yes," says ${s.name}, straight away, and then laughs at how fast that was.`, { date: 1 }); startClose({ name: s.name, pro: s.pro, then: 'fling', back, data: { id: s.id }, ease: 52 }); });
+  let o = m.fresh ? `${k.stage >= 3 ? s.later : s.first}\n` + (m.note ? m.note + '\n' : '') : '';
+  o += `<div class="bars duel">${talkBar(s.name, moodWord(m.temper), (m.temper + 100) / 2)}${talkBar('Time for you', m.patience > 4 ? 'Plenty' : m.patience > 2 ? 'Some' : 'Not much', m.patience / (TALK.patience + 1) * 100)}</div>\n<div class="intent">${WANTS_TALK[m.want][m.clue]}</div>\n`;
+  if (m.warm) o += `${esc(s.name)} is glad you stopped.\n`;
+  const b = (label, x) => link(label, 'Meet', () => speak(x)); o += '<div class="moves">' + b(m.tale < s.tale.length ? 'Ask, and listen' : 'Listen', 'listen') + b('Joke', 'joke') + b('Be kind', 'kind') + b('Be straight', 'straight') + b('Give them space', 'space') + b('Flirt', 'flirt') + (!m.fed && ['sand1', 'pistach1', 'fishpie1', 'coffee1'].some(carrying) ? b('Share your food', 'food') : '') + b('Stare them down', 'tough') + '</div>\n';
+  if (s.date && m.flirts >= 2 && m.temper >= TALK.warm && (v.money >= 6 || god())) o += go('Ask them for a drink ($6, 1 hr)', () => { setup.earn(-6); if (!setup.pass(1)) return; setup.add('thirst', 12); addStress(-10); addDesire(8); for (const p of partners()) hearsay(p, 10); m.drinks = 2; });
+  return o + bye();
+};
+
+/* ---------- being close ---------- */
+const CLOSE_WANTS = {
+  slow: [w => `${w.N} is in no hurry at all.`, w => `${w.They} close${w.s} ${w.their} eyes, and breathe${w.s} out slowly.`], playful: [w => `There's a grin starting at one side of ${w.their} mouth.`, w => `${w.N} raises an eyebrow at you, like a dare.`],
+  sure: [w => `${w.They} wait${w.s} to see what you'll do.`, w => `${w.N} is holding very still, and watching your hands.`], close: [w => `${w.They} ${w.has} got hold of your sleeve, and ${w.is}n't letting go.`, w => `${w.N} looks at you as if ${w.they} ${w.is} trying to learn you by heart.`]
+};
+/* Fills in a move's text. Verbs follow the name or the pronoun, whichever came last: "Wren laughs", "they laugh". */
+const say4 = (t, w) => {
+  let named = false;
+  return t.replace(/\{(who|he|him|his|s|es|is|was|has)\}|[.?!"\n]/gi, (m, k, at) => {
+    if (!k) { named = false; return m; } const l = k.toLowerCase(); if (l === 'who') named = !/\b(to|with|for|of|at|says?|\{s\}) $/i.test(t.slice(0, at)); if (l === 'he') named = false;
+    const one = !!w.s || named || /^ \{who\}/i.test(t.slice(at + m.length)), r = { who: w.N, he: w.they, him: w.them, his: w.their, s: one ? 's' : '', es: one ? 'es' : '', is: one ? 'is' : 'are', was: one ? 'was' : 'were', has: one ? 'has' : 'have' }[l];
+    return k[0] !== l[0] ? r[0].toUpperCase() + r.slice(1) : r; });
+};
+const closeWho = c => who({ name: c.name, pro: c.pro }), closeP = c => c.who && all.people[c.who];
+const newMood = c => { const k = Object.keys(CLOSE_WANTS).filter(x => x !== c.want); c.want = k[random(0, k.length - 1)]; c.clue = random(0, 1); c.wantFor = random(1, 3); };
+/* then says what happens at the end: home, client, play, fling or test. */
+function startClose(o) {
+  const v = State.variables, p = o.who && all.people[o.who]; v.close = { name: p?.name, pro: p?.pro, heat: 12 + Math.round(desire() * .1), ease: o.ease ?? Math.round(limit(40 + liking(p?.id) * .35, 30, 80)), n: 0, off: [], theirs: 0, evs: [], ...o }; newMood(v.close); place = 'Close';
+}
+const isFree = c => !lockItem() || v_free(c), v_free = c => holder()?.id === c.who || State.variables.lock?.key === 'me';
+const closePhase = c => c.heat >= 72 ? 'late' : c.heat >= 36 ? 'middle' : 'start', PHASES = { start: 'At the start', middle: 'Once it\'s warmer', late: 'Near the end' }, CLOSE_MOODS = { slow: 'Slow', playful: 'Playful', sure: 'Sure of yourself', close: 'Tender' };
+function closeMove(x) {
+  const v = State.variables, c = v.close, w = closeWho(c), hit = c.want === x.mood, p = closeP(c), lines = x.text.split('\n').filter(Boolean), pick = lines.filter(l => l !== c.line); c.line = pick[random(0, pick.length - 1)] || lines[0] || '';
+  c.run = c.last === x.id ? (c.run || 1) + 1 : 1; c.last = x.id; let heat = x.heat * (hit ? 1.35 : .75), ease = x.ease + (hit ? 5 : x.mood === 'sure' && c.want === 'slow' ? -14 : -5);
+  if (x.kink && (p ? p.kinks[x.kink] : 1)) { heat += 4; thrill(x.kink, 2, 1, 1); } if (p && npc(p.id).favs?.includes(x.id)) { heat += 5; ease += 3; } if (c.run > 1) { heat -= 4 * (c.run - 1); ease -= 2; }
+  c.heat = limit(c.heat + heat); c.ease = limit(c.ease + ease); c.n++; addDesire(1.2); setup.add('energy', -.6); learn('charm', .15);
+  setup.say(say4(c.line, w) + (hit && c.n % 2 ? ' That\'s exactly what was wanted.' : '')); if (hit && p && c.run === 1 && random(1, 100) <= 14 && !(npc(p.id).favs || []).includes(x.id)) { setNpc(p.id, { favs: [...(npc(p.id).favs || []), x.id].slice(-6) }); setup.say(`(You'll remember that ${p.name.split(' ')[0]} likes that.)`); }
+  closeTick(c);
+}
+function closeTick(c) { if (--c.wantFor <= 0) newMood(c); if (c.ease < 22) { c.ev = 'wait'; return; } if (c.n > 2 && c.evs.length < 3 && random(1, 100) <= 17) { const k = Object.keys(HITCHES).filter(k => k !== 'wait' && !c.evs.includes(k) && (!HITCHES[k].ok || HITCHES[k].ok(c))); if (k.length) { c.ev = k[random(0, k.length - 1)]; c.evs.push(c.ev); } } }
+const nudge = (heat, ease, text) => { const c = State.variables.close; c.heat = limit(c.heat + heat); c.ease = limit(c.ease + ease); delete c.ev; setup.say(text); };
+/* Small real things that happen. */
+const HITCHES = {
+  wait: { text: w => `"Wait," says ${w.N}. "Can we slow down?"`, does: (c, w) => [['"Of course." Stop, and just stay close', () => nudge(-12, 34, `You stop. You stay where you are, and breathe. After a while, ${w.they} find${w.s} your hand. "Okay," ${w.they} say${w.s}. "Thank you. Hi."`)], ['Leave it there for tonight', () => stopClose('You leave it there, and it\'s all right.')]] },
+  elbow: { text: w => `Somebody's elbow meets somebody's nose. It's your elbow, and it's ${w.their} nose.`, does: (c, w) => [['Laugh', () => nudge(2, 9, `${w.They} laugh${w.s} first. Then neither of you can stop.`)], ['Kiss it better', () => nudge(6, 6, `"Bit to the left," says ${w.N}. "No, my left."`)]] },
+  sure: { text: w => `${w.N} stops for a second. "Is this all right?" ${w.they} ask${w.s}. "Actually all right?"`, does: (c, w) => [['"Yes," and mean it', () => { addStress(-3); nudge(8, 10, 'You say it out loud. It turns out that\'s nice to say, and nice to hear.'); }], ['"Go a bit slower"', () => nudge(-5, 16, `"Slower," ${w.they} say${w.s}, as if you'd given ${w.them} a present.`)], ['"Not tonight, actually"', () => stopClose(`"Then not tonight," says ${w.N}, and pull${w.s} the blanket up over both of you.`)]] },
+  phone: { ok: c => c.then !== 'client', text: () => 'A phone starts buzzing its way across the floor.', does: (c, w) => [['Let it', () => nudge(4, 2, 'It gets as far as the skirting board, and gives up.')], ['Kick it under the bed', () => nudge(6, 1, `"That was mine," says ${w.N}. ${w.They} do${w.es}n't seem upset.`)]] },
+  wall: { text: () => 'Someone bangs on the wall. Three times, with feeling.', does: (c, w) => [['Shush each other, badly', () => nudge(5, 7, 'It makes it much, much worse.')], ['Bang back', () => nudge(8, 2, 'There\'s a silence. Then, faintly, applause.')]] },
+  lock: { ok: () => !!lockItem(), text: w => `${w.Their} hand finds the lock, and stops.`, does: (c, w) => { const key = holder(); return key && key.id === c.who ? [['Look at the chain round their neck', () => nudge(12, 6, `${w.They} take${w.s} the key out, look${w.s} at it, and look${w.s} at you. "Ask me nicely," says ${w.N}. You ask very nicely.`)], ['"Leave it on"', () => { thrill('tease', 6, 6, 4); nudge(12, 4, `"Leave it on," ${w.they} say${w.s} after you, slowly, and smile${w.s}.`); }]] : [['"There\'s plenty else"', () => { thrill('tease', 4, 5, 3); nudge(8, 6, 'There is, too. You spend a while proving it.'); }], ['Tell them about it', () => nudge(3, 9, `You explain. ${w.N} listens all the way to the end. "That," ${w.they} say${w.s}, "is the best thing I've heard all week."`)]]; } },
+  tear: { ok: () => ['upper', 'lower', 'outer'].some(s => worn(s) && tearOf(worn(s).id) >= 45), text: w => `${w.N} finds the place where your clothes are torn, and looks up at you.`, does: (c, w) => [['"You should see the other one"', () => nudge(7, 3, `${w.They} laugh${w.s}, but ${w.they} kiss${w.es} your knuckles anyway, all of them.`)], ['Tell them what happened', () => { addStress(-6); nudge(1, 11, 'You tell it. You didn\'t know you\'d been carrying it around.'); }]] }
+};
+/* The end. q is how good it was, 0 to 100. */
+const closeScore = c => c.n ? Math.round(limit(c.heat * .55 + c.ease * .45)) : 55;
+const ENDINGS = {
+  home: (c, q) => goHome(all.people[c.who], q), client: (c, q) => clientDone(c.data, q), play: (c, q) => playDone(all.people[c.who], c.data, q), test: () => { place = 'TestDone'; },
+  fling: (c, q) => { const s = strangerOf(c.data.id), free = isFree(c); if (!setup.pass(2)) return; addStress(-8 - q * .1); if (free) State.variables.freed = 1; addDesire(free ? -50 - q * .3 : 8); delete State.variables.freed; setup.say(`Later, ${s.name} walks you back as far as your street, and doesn't make any promises, and doesn't need to.`); State.variables.withWho = ''; State.variables.pendMoment = 'together'; }
+};
+function finishClose() { const v = State.variables, c = v.close, q = closeScore(c); delete v.close; place = c.back; if (q >= 75 && c.n) setup.say('It was one of the good ones.'); ENDINGS[c.then](c, q); }
+function stopClose(text) {
+  const v = State.variables, c = v.close, p = closeP(c); delete v.close; place = c.back; setup.say(text); addStress(-3);
+  if (c.then === 'home') { if (!setup.pass(8, true)) return; setup.add('energy', 85); like(p.id, 3); setNpc(p.id, { seen: v.minutes }); setup.say(`You both sleep like stones. In the morning there's a second cup already poured.`); v.talkBack = v.home && !v.home.locked ? 'Room' : 'Street'; if (v.talkBack === 'Room') v.area = 'flats1'; }
+  if (c.then === 'client') { const part = Math.round(c.data.pay * .4); setup.pass(.5); setup.earn(part); delete v.client; setup.say(`They pay for the time, ${cashText(part)}, and hold the door for you. Those are the rules, and they knew them.`); }
+  if (c.then === 'play') { like(p.id, 3); setup.pass(.5); }
+}
+/* What comes off next, theirs and yours. It stays a list of coats and shirts. */
+const THEIR_LAYERS = [w => `You help ${w.them} out of ${w.their} coat. It gets hung up, which is the last thing tonight that does.`, w => `${w.Their} shirt has a great many buttons, and you both lose count.`, w => `${w.They} step${w.s} out of the rest of it, and make${w.s} no fuss about it at all.`];
+PASSAGES.Close = () => {
+  const v = State.variables, c = v.close; if (!c) return link('Go on', 'Close', () => { place = 'Street'; });
+  const w = closeWho(c), p = closeP(c), go = (label, f, cls) => link(label, 'Close', f, cls) + '\n', phase = closePhase(c), free = isFree(c), favs = p ? npc(p.id).favs || [] : [];
+  let o = `<div class="bars duel">${talkBar(c.name === 'Your client' ? 'Them' : c.name.split(' ')[0], c.heat < 36 ? 'Warming up' : c.heat < 72 ? 'Flushed' : 'Barely holding on', c.heat)}${talkBar('At ease', c.ease < 35 ? 'Nervous' : c.ease < 65 ? 'Comfortable' : 'Completely', c.ease)}</div>\n`;
+  const stop = () => go('Stop here', () => stopClose(`"Let's stop there," you say, and that's all you have to say.`));
+  if (c.ev && HITCHES[c.ev]) return o + `<div class="intent">${HITCHES[c.ev].text(w)}</div>\n` + HITCHES[c.ev].does(c, w).map(([l, f]) => go(l, f)).join('') + (c.ev === 'wait' ? '' : stop());
+  o += `<div class="intent">${CLOSE_WANTS[c.want][c.clue](w)}</div>\n`;
+  if (c.heat >= 72) o += go(c.ease < 40 ? 'Turn the lamp off, and hold on to each other' : 'Turn the lamp off', finishClose, 'main');
+  const list = byName('moves').filter(x => x.on && (x.phase === phase || (phase === 'late' && x.phase === 'middle' && favs.includes(x.id))) && (!x.kink || (kinkLevel(x.kink) && (!p || npc(p.id).kinkSaid?.[x.kink] !== false))) && (!x.free || free));
+  o += '<div class="moves">' + list.map(x => link(x.name + (favs.includes(x.id) ? ' *' : ''), 'Close', () => closeMove(x))).join('');
+  o += link('Ask what they\'d like', 'Close', () => { c.asked = c.n; c.ease = limit(c.ease + 6); c.n++; setup.say(`You ask. ${w.N} ${{ slow: `say${w.s}, "Slowly."`, playful: `say${w.s}, "Surprise me."`, sure: `say${w.s}, "You decide."`, close: `say${w.s}, "Just come here."` }[c.want]}`); });
+  const off = phase !== 'start' || c.n > 1 ? offLeft(c.off).filter(k => phase === 'late' || !/^under/.test(k))[0] : ''; if (off) o += link(`Take off your ${worn(off).name.toLowerCase()}`, 'Close', () => { c.off.push(off); c.heat = limit(c.heat + 6); c.ease = limit(c.ease + 2); c.n++; setup.say(`Your ${worn(off).name.toLowerCase()} end${/s$/i.test(worn(off).name) ? '' : 's'} up on the back of the chair, more or less.`); closeTick(c); });
+  if (c.theirs < THEIR_LAYERS.length && (c.theirs === 0 || phase !== 'start')) o += link(['Help them out of their coat', 'Undo their buttons', 'And the rest of it'][c.theirs], 'Close', () => { setup.say(THEIR_LAYERS[c.theirs](w)); c.theirs++; c.heat = limit(c.heat + 6); c.ease = limit(c.ease + (c.want === 'slow' ? 3 : 0)); c.n++; closeTick(c); });
+  o += '</div>\n' + (favs.length ? `<p class="soft">* You've learned that ${w.they} like${w.s} this.</p>` : '');
+  return o + (c.heat < 72 ? go('Let the rest fade out', finishClose) : '') + stop();
+};
+
 
 /* =====================================================================
    DEV MODE: change anything and force any encounter. It edits the real run.
@@ -3534,7 +3941,7 @@ let devOpen = {};
 function devDo(f, leave) {
   State.variables = JSON.parse(JSON.stringify(saved.vars)); place = saved.place;
   const v = State.variables; v.msg = '';
-  if (leave || place === 'Collapse' || place === 'Start') { for (const k of ['fight', 'tale', 'pend', 'pendStory', 'pendMoment', 'afterFight', 'caught', 'arrest', 'jail', 'job', 'show', 'priv', 'play', 'client', 'goTo']) delete v[k]; v.collapsed = ''; if (!placeOk(place) || ['Collapse', 'Start', 'Fight', 'Event', 'Story', 'Map', 'Create', 'Crime', 'Lift', 'House', 'Caught', 'Station', 'Jail', 'Stage', 'Private', 'Kinks', 'Play', 'Row', 'Client'].includes(place) || personAt(place)) place = streetOf(areaNow()); }
+  if (leave || place === 'Collapse' || place === 'Start') { for (const k of ['fight', 'tale', 'pend', 'pendStory', 'pendMoment', 'afterFight', 'caught', 'arrest', 'jail', 'job', 'show', 'priv', 'play', 'meet', 'close', 'after', 'client', 'goTo']) delete v[k]; v.collapsed = ''; if (!placeOk(place) || ['Collapse', 'Start', 'Fight', 'Event', 'Story', 'Map', 'Create', 'Crime', 'Lift', 'House', 'Caught', 'Station', 'Jail', 'Stage', 'Private', 'Kinks', 'Play', 'Meet', 'Close', 'After', 'Row', 'Client'].includes(place) || personAt(place)) place = streetOf(areaNow()); }
   f(v); render();
 }
 const devGo = f => { devDo(f, true); show('game'); };
@@ -3557,6 +3964,7 @@ function drawDev() {
     + box('life', 'Rent and debt', act('room', v.home ? 'Give up the room' : 'Give me the back room') + (v.home ? act('due', 'Make rent due now') + act('lock', v.home.locked ? 'Let me back in' : 'Lock me out') : '') + act('loan', v.loan ? 'Clear my debt to Crane' : 'Owe Crane $120, already late') + act('clinic', 'Collapse and wake at the clinic'))
     + box('crime', 'Crime and police', slide('heat', 'Police attention here', heatIn(areaNow())) + slide('rep', 'Street name', rep()) + act('stop', 'Get stopped by the police') + act('arrest', 'Get arrested') + act('jail', 'Go to jail for 3 days') + act('house', 'Start a break-in here') + act('loot', 'Give me one of each stolen thing') + act('wipe', 'Clear my record and all heat'))
     + box('night', 'Marigold House and chastity', act('stage', 'Go on stage') + act('bardance', 'Dance on the bar') + act('busk', 'Dance on the street') + choose('dturn', Object.fromEntries(Object.keys(TURNS).map(k => [k, k])), 'What happens') + act('turn', 'Make it happen in a set') + act('private', 'Give a private dance') + act('client', 'Meet a client on the street') + act('client2', 'Meet a client in the house') + act('lockme', lockItem() ? 'Unlock me' : 'Lock me') + choose('dl', names('people'), 'Who holds the key') + act('givekey', 'Give them the key') + act('ill', v.ill ? 'Cure me' : 'Make me ill') + act('again', 'Let me work and dance again tonight'))
+    + box('meet', 'Encounters', choose('dms', Object.fromEntries(STRANGERS.map(s => [s.id, s.name])), 'Stranger') + choose('dmn', { 0: 'First meeting', 1: 'Second meeting', 2: 'Third, if you helped', 4: 'Third, if you didn\'t', 3: 'After that' }, 'Which meeting') + act('meet', 'Meet them') + choose('dmc', Object.fromEntries(byName('people').filter(p => p.romance).map(p => [p.id, p.name])), 'Somebody') + act('close', 'Be close with them') + act('rip', 'Tear my clothes') + act('strangers', 'Make every stranger forget me'))
     + box('kinks', 'Kinks', act('kinkall', 'Turn them all on') + act('kinkoff', 'Turn them all off') + choose('dkp', Object.fromEntries(byName('people').filter(p => p.romance).map(p => [p.id, p.name])), 'With') + choose('dkk', Object.fromEntries(Object.keys(PLAY).map(k => [k, KINKS[k][0]])), 'Which') + act('kinkplay', 'Try it together') + act('kinkknow', 'Start dating them, with everything talked about') + act('kinkmake', 'Start the makeover game with them') + act('kinkface', madeUp() ? 'Take my makeup off' : 'Do my makeup'))
     + box('skin', 'Tattoos and writing', choose('dp', PARTS, 'Where') + `<label for="dt">Words</label><input id="dt" maxlength="60" autocomplete="off">` + choose('dd', Object.fromEntries(Object.entries(DESIGNS).map(([k, d]) => [k, d[0]])), 'Tattoo design') + act('ink', 'Add the tattoo') + act('write', 'Write the words') + act('clean', 'Clear all skin'));
 }
@@ -3589,6 +3997,9 @@ const DEV_GO = {
   me: v => { v.meBack = place; delete v.me; meDraft = null; place = 'Create'; },
   stop: () => caught('patrol', 1), arrest: () => arrest(2), jail: v => { v.jail = { left: 3, full: 3 }; place = 'Jail'; },
   house: v => { v.job = { area: areaNow(), name: 'A dark house', rich: 1, noise: 0, limit: 100, rooms: Object.keys(CRIME.rooms).slice(0, 4).map(k => ({ k, left: 2 })), inside: false, took: 0 }; place = 'House'; },
+  meet: v => { const s = strangerOf($('dms').value), n = +$('dmn').value; v.known = { ...v.known, [s.id]: n ? { stage: n === 4 ? 2 : n, choice: n === 4 ? 'no' : 'yes', day: 0, tale: 1 } : {} }; if (s.foe) noteFoe(s.foe, { spared: 1 }); talkTo(s, streetOf(areaNow())); },
+  close: v => { const id = $('dmc').value; setNpc(id, { dating: true, seen: v.minutes }); v.likes = { ...v.likes, [id]: Math.max(50, liking(id)) }; v.talkBack = streetOf(areaNow()); startClose({ who: id, then: 'home', back: 'with:' + id }); },
+  rip: v => { for (const s of ['outer', 'upper', 'lower']) if (worn(s)) setTear(worn(s).id, tearOf(worn(s).id) + 35); }, strangers: v => { delete v.known; delete v.foes; },
   kinkall: v => { v.kinks = Object.fromEntries(Object.keys(KINKS).map(k => [k, 2])); }, kinkoff: v => { delete v.kinks; delete v.makeover; }, kinkface: v => { v.madeUp = madeUp() ? 0 : v.minutes + 720; },
   kinkknow: v => { const id = $('dkp').value; setNpc(id, { dating: true, seen: v.minutes, kinkSaid: Object.fromEntries(Object.keys(KINKS).map(k => [k, !!all.people[id].kinks[k]])), play: 0 }); v.likes = { ...v.likes, [id]: Math.max(60, liking(id)) }; v.talkBack = streetOf(areaNow()); place = 'with:' + id; },
   kinkplay: v => { const id = $('dkp').value, k = $('dkk').value; v.kinks = { ...v.kinks, [k]: v.kinks?.[k] || 2 }; setNpc(id, { dating: true, seen: v.minutes }); v.likes = { ...v.likes, [id]: Math.max(60, liking(id)) }; v.talkBack = streetOf(areaNow()); v.play = { who: id, kink: k, beat: 0 }; place = 'Play'; },
@@ -3700,7 +4111,8 @@ $('story').addEventListener('click', e => {
   if (testing && place === 'TestDone') return endTest();
   const onMap = place === 'Map', since = State.variables.minutes, was = place;
   run();
-  if (['Create', 'Crime', 'Lift', 'House', 'Caught', 'Station', 'Jail', 'Stage', 'Private', 'Kinks', 'Play', 'Row', 'Client'].includes(was) && !testing) { /* the creator decides */ }
+  if (['Create', 'Crime', 'Lift', 'House', 'Caught', 'Station', 'Jail', 'Stage', 'Private', 'Kinks', 'Play', 'Meet', 'Close', 'After', 'Row', 'Client'].includes(was) && !testing) { /* the creator decides */ }
+  else if (testing && was === 'Close') place = State.variables.close ? 'Close' : 'TestDone';
   else if (was === 'Fight') place = State.variables.fight ? 'Fight' : place;            // fights and stories decide where they go
   else if (was === 'Story') { /* already set */ }
   else place = testing ? 'TestDone' : dest;
@@ -3716,12 +4128,12 @@ $('story').addEventListener('click', e => {
   if (foe && place !== 'Collapse') startFight(foe, place);
   else if (tale && !['Collapse', 'Story', 'Fight'].includes(place) && canBegin(tale)) startStory(tale, place);
   else if (moment && !testing && !['Collapse', 'Story', 'Fight'].includes(place) && playMoment(moment, place)) { /* the player's own scene */ }
-  else if (!testing && !['Event', 'Story', 'Fight', 'Collapse', 'Create', 'Start', 'Caught', 'Station', 'House', 'Stage', 'Private', 'Kinks', 'Play', 'Row', 'Client', 'Club', 'Dressing'].includes(was) && !['Caught', 'Station', 'House', 'Stage', 'Private', 'Kinks', 'Play', 'Row', 'Client', 'Club', 'Dressing'].includes(place) && State.variables.minutes !== since) {   // events only when time has passed
+  else if (!testing && !['Event', 'Story', 'Fight', 'Collapse', 'Create', 'Start', 'Caught', 'Station', 'House', 'Stage', 'Private', 'Kinks', 'Play', 'Meet', 'Close', 'After', 'Row', 'Client', 'Club', 'Dressing'].includes(was) && !['Caught', 'Station', 'House', 'Stage', 'Private', 'Kinks', 'Play', 'Meet', 'Close', 'After', 'Row', 'Client', 'Club', 'Dressing'].includes(place) && State.variables.minutes !== since) {   // events only when time has passed
     if (patrol(place)) { render(); return $('clock').scrollIntoView({ block: 'nearest' }); }
     const tell = storyFor(place), hit = tell ? null : pickEvent(place);
     if (tell) tell();
     else if (hit) { State.variables.ev = { event: hit, back: place }; place = 'Event'; }
-    else { const who = collector(place) || ambush(place); if (who) startFight(who, place); }
+    else { const who = collector(place) || ambush(place), some = who ? null : passerby(place); if (who) startFight(who, place); else if (some) talkTo(some, place); }
   }
   render(); if (!onMap || place !== 'Map') $('clock').scrollIntoView({ block: 'nearest' });
 });

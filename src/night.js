@@ -92,16 +92,21 @@ PASSAGES.Client = () => {
     if (c.kind === 'police') { delete v.client; setup.say('A badge, held low. "Sorry," they say, and might mean it.'); return caught('patrol', 2); }
     if (c.kind === 'thief') { delete v.client; setup.say('Around the corner, the voice changes. It was never about that.'); v.pend = 'mugger1'; place = 'Street'; return; }
     if (c.kind === 'rude') { addStress(5); setTrade({ tonight: trade().tonight - 1 }); return done('One wrong word, and there\'s a very large man in the doorway, being polite. The client leaves. You don\'t have to say a thing.'); }
-    if (!setup.pass(1)) return; if (safe) giveItem('condom1', -1); setup.add('energy', -6); setup.add('hygiene', -14); addStress(Math.max(2, 9 - skill('charm') / 20 - (c.back ? 4 : 0))); addDesire(lockItem() ? 9 : -12); learn('charm', 1); if (!c.house) addHeat(5);
-    if (!safe && !god() && random(1, 1000) <= NIGHT.ill * 1000 * (c.house ? .4 : 1)) v.illAt = v.minutes + 2880;
-    for (const p of partners()) hearsay(p, holder()?.id === p.id ? 20 : 8); keyholderHears();
-    if (c.kind === 'unpaid') { c.stage = 'unpaid'; return; }
-    setup.earn(c.pay - (c.house ? Math.round(c.pay * NIGHT.houseCut) : 0)); if (!c.back && random(1, 100) <= 14 + skill('charm') * .2) { setTrade({ regular: 1 }); setup.say('At the door, they ask your name, and when you\'ll be around.'); }
-    done('The door closes, and an hour goes by that belongs to nobody but the two of you. You count the money twice, out of habit.'); if (c.kinkYes) { thrill(c.kink, 6, 0, 4); v.lastPlay = { who: '', kink: c.kink }; } v.pendMoment = 'client';
+    startClose({ name: 'Your client', pro: 'they', then: 'client', back: home, data: { ...c, safe: !!safe }, ease: Math.round(38 + skill('charm') * .3 + (c.back ? 15 : 0)) }); delete v.client;
   });
   if (!c.back) o += go('Ask for the money first (street smarts helps)', () => { learn('smarts', 1); if (c.kind === 'unpaid' || c.kind === 'thief') return done('The smile goes. So do they. That tells you what you needed to know.'); if (random(1, 100) <= helped({ risk: 35, trait: 'smarts' })) return done('They don\'t like being asked, and wander off to somebody who won\'t.'); c.pay = Math.round(c.pay * 1.1); c.kind = c.kind === 'fine' ? 'fine' : c.kind; setup.say(`They count it into your hand, and round it up to ${cashText(c.pay)}.`); });
   return o + go('Say no', () => { learn('smarts', c.kind === 'fine' ? .2 : 1.2); done(c.kind === 'fine' ? '"No problem," they say, and tip their hat.' : 'You say no, and watch the face that was underneath the smile.'); });
 };
+/* The hour is over. q is how it went, 0 to 100: a good one tips, and comes back. */
+function clientDone(c, q) {
+  const v = State.variables, home = c.house ? 'Club' : 'Row'; place = home;
+  if (!setup.pass(1)) return; if (c.safe) giveItem('condom1', -1); setup.add('energy', -6); setup.add('hygiene', -14); addStress(Math.max(2, 13.5 - skill('charm') / 20 - q * .05 - (c.back ? 4 : 0))); addDesire(lockItem() ? 9 : -12); learn('charm', 1); if (!c.house) addHeat(5);
+  if (!c.safe && !god() && random(1, 1000) <= NIGHT.ill * 1000 * (c.house ? .4 : 1)) v.illAt = v.minutes + 2880;
+  for (const p of partners()) hearsay(p, holder()?.id === p.id ? 20 : 8); keyholderHears();
+  if (c.kind === 'unpaid') { v.client = { ...c, stage: 'unpaid' }; place = 'Client'; return; }
+  const tip = q > 66 ? Math.round(c.pay * (q - 60) / 300) : 0; setup.earn(c.pay - (c.house ? Math.round(c.pay * NIGHT.houseCut) : 0) + tip); if (!c.back && random(1, 100) <= 8 + skill('charm') * .2 + q * .12) { setTrade({ regular: 1 }); setup.say('At the door, they ask your name, and when you\'ll be around.'); }
+  setup.say('The door closes, and the rest of the hour belongs to nobody but the two of you. You count the money twice, out of habit.' + (tip ? ` There's ${cashText(tip)} too much. "No there isn't," they say.` : '')); if (c.kinkYes) { thrill(c.kink, 6, 0, 4); v.lastPlay = { who: '', kink: c.kink }; } v.pendMoment = 'client';
+}
 const priceRow = dest => 'Your price: ' + NIGHT.prices[trade().price || 'fair'][0].toLowerCase() + '.\n' + '<div class="moves">' + Object.keys(NIGHT.prices).map(k => link(NIGHT.prices[k][0], dest, () => setTrade({ price: k }), k === (trade().price || 'fair') ? 'main' : '')).join('') + '</div>\n';
 const whyNot = () => { const v = State.variables; return v.ill ? 'You don\'t feel right. The clinic in Old Town is open in the daytime.' : ''; };
 /* Waits for somebody. A higher price means a longer wait. */
