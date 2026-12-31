@@ -9,7 +9,7 @@
    A choice can also have min: { stat, n }, has: an item id, and sleep. fx can hold item + count.
    One person: { id, name, about, start }       feelings run from -100 to 100
    ===================================================================== */
-const PLACES = { any: 'Anywhere', linked: 'Only when something else leads to it', outside: 'On any street', Street: 'The Grates, on the street', Market: 'Corner market', Laundromat: 'Laundromat', 'Soup Kitchen': 'Soup kitchen', 'Labor Hall': 'Labor hall', Hostel: 'Hostel', Room: 'Your room', Landlord: 'Building office', Lender: 'Crane\'s table', Parlor: 'Tattoo parlor', Jail: 'In jail', Club: 'Marigold House', Clinic: 'Walk-in clinic', client: 'Private moment: with a client', onstage: 'Private moment: during a set, between songs', stage: 'Private moment: after a set on stage', private: 'Private moment: after a private dance', locked: 'Private moment: giving somebody your key', unlocked: 'Private moment: being unlocked', askkey: 'Private moment: getting the key back', refused: 'Private moment: being told no', alone: 'Private moment: time alone', together: 'Private moment: going home with someone' };
+const PLACES = { any: 'Anywhere', linked: 'Only when something else leads to it', outside: 'On any street', Street: 'The Grates, on the street', Market: 'Corner market', Laundromat: 'Laundromat', 'Soup Kitchen': 'Soup kitchen', 'Labor Hall': 'Labor hall', Hostel: 'Hostel', Room: 'Your room', Landlord: 'Building office', Lender: 'Crane\'s table', Parlor: 'Tattoo parlor', Jail: 'In jail', Club: 'Marigold House', Clinic: 'Walk-in clinic', client: 'Private moment: with a client', onstage: 'Private moment: during a set, between songs', stage: 'Private moment: after a set on stage', private: 'Private moment: after a private dance', locked: 'Private moment: giving somebody your key', unlocked: 'Private moment: being unlocked', askkey: 'Private moment: getting the key back', refused: 'Private moment: being told no', play: 'Private moment: trying something you\'re both into', madeover: 'Private moment: after an order in the makeover game', alone: 'Private moment: time alone', together: 'Private moment: going home with someone' };
 const WHENS = { any: ['Any time', 0, 24], morning: ['Morning, 5 AM to noon', 5, 12], afternoon: ['Afternoon, noon to 6 PM', 12, 18], evening: ['Evening, 6 to 10 PM', 18, 22], night: ['Night, 10 PM to 5 AM', 22, 29], day: ['Daytime, 8 AM to 6 PM', 8, 18], late: ['After dark, 6 PM to 5 AM', 18, 29] };
 const CHANCES = { 5: 'Rarely (5%)', 15: 'Sometimes (15%)', 35: 'Often (35%)', 100: 'Every time (100%)' };
 const FX = { money: ['Cash', 500], thirst: ['Thirst', 100], hunger: ['Hunger', 100], energy: ['Energy', 100], hygiene: ['Hygiene', 100], hours: ['Hours', 12], phys: ['Physique', 20], stress: ['Stress', 100], desire: ['Arousal', 100], heat: ['Police attention', 100], rep: ['Street name', 100] };
@@ -23,7 +23,12 @@ const PERKS = { '': 'Nothing special', sleep: 'Sleeping rough', safe: 'Not getti
 const SCENES = { city: 'Old city street', downtown: 'Glass towers', towers: 'Apartment towers', rich: 'Nice houses', neon: 'Nightlife', factory: 'Factories', rails: 'Railyard', water: 'Harbor', beach: 'Beach', park: 'Park', woods: 'Woods' };
 const REST = 8 * 60;                      // minutes before a repeating event can come back
 
-const COND = { '': 'Always', mark: 'If the game remembers', nomark: 'Unless the game remembers', seen: 'If they went through this scene', noseen: 'Unless they went through this scene', stat: 'If the player\'s stat is', bond: 'If a person\'s feeling is', item: 'If they\'re carrying', noitem: 'Unless they\'re carrying', wears: 'If they\'re wearing', nowears: 'Unless they\'re wearing', shows: 'If a tattoo or writing shows on', noshows: 'Unless a tattoo or writing shows on', dating: 'If they\'re seeing', nodating: 'Unless they\'re seeing', withwho: 'If they just went home with', from: 'If their past is', trait: 'If they have the trait', body: 'If their anatomy is', pro: 'If their pronouns are', record: 'If they\'ve been arrested', norecord: 'Unless they\'ve been arrested', islocked: 'If they\'re locked', holdskey: 'If the key is held by', worker: 'If they\'ve done sex work', dancer: 'If they\'ve danced on stage' };
+const KINKS = {      // name, how the player says it, a surprised one-word echo, what the other person likes about it
+  watched: ['Being watched', 'being watched', 'Being looked at', 'watching other people look at you'], tease: ['Teasing and denial', 'being teased and made to wait', 'Making you wait', 'making you wait'], charge: ['Being in charge', 'being in charge', 'You, giving orders', 'being told what to do'], yield: ['Giving up control', 'giving up control', 'Me, giving orders', 'being the one who decides'],
+  tied: ['Being tied up', 'being tied up', 'Rope', 'rope, and being careful with it'], praise: ['Praise', 'being told you\'re good', 'Telling you you\'re good', 'telling you exactly how good you are'], dress: ['Dressing up', 'dressing up', 'Dressing up', 'getting dressed up for no reason'], marks: ['Marks and body writing', 'being marked and written on', 'Writing on you', 'writing on people'],
+  cross: ['Crossdressing', 'crossdressing', 'Wearing that', 'seeing you in the clothes nobody handed you'], femme: ['Forcefem, as an agreed game', 'being "made" to dress up pretty', 'Making you over', 'making you over, and pretending you\'ve got no choice']
+};
+const COND = { '': 'Always', mark: 'If the game remembers', nomark: 'Unless the game remembers', seen: 'If they went through this scene', noseen: 'Unless they went through this scene', stat: 'If the player\'s stat is', bond: 'If a person\'s feeling is', item: 'If they\'re carrying', noitem: 'Unless they\'re carrying', wears: 'If they\'re wearing', nowears: 'Unless they\'re wearing', shows: 'If a tattoo or writing shows on', noshows: 'Unless a tattoo or writing shows on', dating: 'If they\'re seeing', nodating: 'Unless they\'re seeing', withwho: 'If they just went home with', from: 'If their past is', trait: 'If they have the trait', body: 'If their anatomy is', pro: 'If their pronouns are', record: 'If they\'ve been arrested', norecord: 'Unless they\'ve been arrested', islocked: 'If they\'re locked', holdskey: 'If the key is held by', worker: 'If they\'ve done sex work', dancer: 'If they\'ve danced on stage', into: 'If they\'re into (or curious about)', notinto: 'Unless they\'re into', shares: 'If the person they\'re with is into it too', played: 'If they\'ve just tried', crossed: 'If they\'re crossdressed', madeup: 'If they\'re wearing makeup', madeover: 'If they\'re playing the makeover game' };
 const PARTS = { face: 'Face', neck: 'Neck', chest: 'Chest', back: 'Back', arms: 'Arms', hands: 'Hands', belly: 'Belly', hips: 'Hips', butt: 'Backside', groin: 'Groin', thighs: 'Thighs', calves: 'Lower legs', feet: 'Feet' };
 const COLORS = { orange: ['Orange', '#d98b4a'], teal: ['Teal', '#7fa9b5'], gold: ['Gold', '#c9a05c'], red: ['Red', '#b56b6b'], green: ['Green', '#8fae82'], violet: ['Violet', '#a08cba'], grey: ['Grey', '#a8a29a'] };
 const FEELINGS = [[75, 'Devoted to you'], [45, 'Trusts you'], [15, 'Likes you'], [-14, 'Neutral'], [-44, 'Dislikes you'], [-100, 'Hates you']];
@@ -52,7 +57,7 @@ function cleanFx(f) {
   if (ID.test(f?.item)) { const n = Math.round(num(f.count ?? 1, -20, 20)); if (n) { o.item = f.item; o.count = n; } }
   if (ID.test(f?.foe)) o.foe = f.foe;
   if (ID.test(f?.story)) o.story = f.story;
-  if (['alone', 'together', 'client', 'onstage', 'stage', 'private', 'locked', 'unlocked', 'askkey', 'refused'].includes(f?.moment)) o.moment = f.moment;
+  if (['alone', 'together', 'client', 'onstage', 'stage', 'private', 'locked', 'unlocked', 'askkey', 'refused', 'play', 'madeover'].includes(f?.moment)) o.moment = f.moment;
   if (own(PARTS, f?.ink?.part) && str(f.ink.text, 60)) o.ink = { part: f.ink.part, kind: f.ink.kind === 'tattoo' ? 'tattoo' : 'writing', text: str(f.ink.text, 60) };
   return o;
 }
@@ -100,7 +105,7 @@ const CLEAN = {
   items(p) {
     p = p && typeof p === 'object' ? p : {};
     return { id: idOf(p.id), name: str(p.name, 40), text: str(p.text, 600), value: num(p.value, 0, 500), use: p.use === true, hot: p.hot === true, locks: p.locks === true, fx: cleanFx(p.fx), perk: own(PERKS, p.perk) ? p.perk : '',
-      slot: own(OLD_SLOTS, p.slot) ? OLD_SLOTS[p.slot] : own(SLOTS, p.slot) ? p.slot : '', short: p.short === true, full: p.full === true, looks: num(p.looks, -40, 40), allure: num(p.allure, -40, 40), guard: num(p.guard, 0, 20) };
+      slot: own(OLD_SLOTS, p.slot) ? OLD_SLOTS[p.slot] : own(SLOTS, p.slot) ? p.slot : '', short: p.short === true, full: p.full === true, cut: ['f', 'm'].includes(p.cut) ? p.cut : '', looks: num(p.looks, -40, 40), allure: num(p.allure, -40, 40), guard: num(p.guard, 0, 20) };
   },
   foes(p) {
     p = p && typeof p === 'object' ? p : {};
@@ -111,7 +116,7 @@ const CLEAN = {
   people(p) {
     p = p && typeof p === 'object' ? p : {};
     const ids = a => (Array.isArray(a) ? a : []).filter(ID.test).slice(0, 4), L = p.look || {}, one = (o, k, d) => own(o, k) ? k : d, lines = (a, n) => (Array.isArray(a) ? a : typeof a === 'string' ? a.split('\n') : []).map(x => str(x, 600)).filter(Boolean).slice(0, n);
-    return { id: idOf(p.id), name: str(p.name, 40), about: str(p.about, 600), start: num(p.start, -100, 100), on: p.on !== false, age: p.age ? Math.round(num(p.age, 18, 110)) : 30, pro: one(PRONOUNS, p.pro, 'they'), romance: p.romance === true, jealous: p.jealous === true, keymood: ['fine', 'into', 'hurt'].includes(p.keymood) ? p.keymood : '',
+    return { id: idOf(p.id), name: str(p.name, 40), about: str(p.about, 600), start: num(p.start, -100, 100), on: p.on !== false, age: p.age ? Math.round(num(p.age, 18, 110)) : 30, pro: one(PRONOUNS, p.pro, 'they'), romance: p.romance === true, jealous: p.jealous === true, keymood: ['fine', 'into', 'hurt'].includes(p.keymood) ? p.keymood : '', kinks: Object.fromEntries(Object.keys(KINKS).filter(k => Array.isArray(p.kinks) ? p.kinks.includes(k) : p.kinks?.[k] === true).map(k => [k, true])),
       look: { skin: one(SKIN, L.skin, 's3'), hair: one(HAIR, L.hair, 'brown'), style: one(STYLES, L.style, 'short'), build: one(BUILDS, L.build, 'average'), coat: one(COATS, L.coat, 'slate') },
       hello: Object.fromEntries(['cold', 'neutral', 'warm', 'close'].map(k => [k, str(p.hello?.[k], 600)])), chat: lines(p.chat, 12), facts: (Array.isArray(p.facts) ? p.facts : []).slice(0, 8).map(f => ({ n: num(f?.n, -100, 100), text: str(f?.text, 800) })).filter(f => f.text),
       loves: ids(p.loves), hates: ids(p.hates), week: (Array.isArray(p.week) ? p.week : []).slice(0, 8).map(w => ({ when: one(WHENS, w?.when, 'any'), days: one(DAYS, w?.days, 'all'), place: own(PLACES, w?.place) || ID.test(w?.place) ? w.place : '' })).filter(w => w.place) };
@@ -331,7 +336,7 @@ function showPlace(p) {
 function passage(name) {
   const who = personAt(name); if (who) return showPerson(who);
   const body = placeText(name);
-  if (['Start', 'Create', 'Map', 'Event', 'Story', 'Fight', 'Collapse', 'TestDone', 'Sleep Rough'].includes(name) || testing) return body;
+  if (['Start', 'Create', 'Kinks', 'Play', 'Map', 'Event', 'Story', 'Fight', 'Collapse', 'TestDone', 'Sleep Rough'].includes(name) || testing) return body;
   const lift = liftLink(name), here = hereList(name), text = lift ? body.replace(/(<button data-i="\d+">Back to the street)/, m => lift + m) : body;
   return here ? text.replace('\n', () => '\n' + here) : text;       // right under the description
 }
@@ -355,7 +360,7 @@ function drawBag() {
 }
 function useItem(id) { const x = all.items[id]; if (!carrying(id)) return; giveItem(id, -1); setup.say(`You use it: ${x.name}.`); resolve({ fx: x.fx, text: '' }); }
 const placeOk = name => !!(own(PASSAGES, name) || customPlace(name) || customArea(name) || personAt(name));
-function signFor(name) { if (name === 'Private' || name === 'Dressing') name = 'Club'; if (name === 'Stage' && State.variables.show?.at && State.variables.show.at !== 'club') return signFor(VENUES[State.variables.show.at].back); if (personAt(name)) return signFor(State.variables.talkBack || 'Street'); const p = customPlace(name); return p ? [p.name, COLORS[p.color][1]] : SHOPS[name]; }
+function signFor(name) { if (name === 'Private' || name === 'Dressing') name = 'Club'; if (name === 'Kinks') name = State.variables.kinkBack && State.variables.kinkBack !== 'Kinks' ? State.variables.kinkBack : 'Street'; if (name === 'Stage' && State.variables.show?.at && State.variables.show.at !== 'club') return signFor(VENUES[State.variables.show.at].back); if (personAt(name)) return signFor(State.variables.talkBack || 'Street'); const p = customPlace(name); return p ? [p.name, COLORS[p.color][1]] : SHOPS[name]; }
 PASSAGES.TestDone = () => '<h2>End of test</h2>\nYour real run hasn\'t changed.\n' + link('Back to the game maker', 'TestDone', () => {});
 
 /* ---------- saving ---------- */
@@ -519,7 +524,7 @@ function drawList() {
   <button data-play class="main">Back to the game</button>`;
   $('paste').value = pasted;
 }
-const peoplePlaces = () => { const o = { ...PLACES, ...Object.fromEntries(byName('areas').filter(a => a.id !== 'home').map(a => [a.id, a.name + ', on the street'])), ...names('places') }; for (const k of ['any', 'linked', 'outside', 'alone', 'together', 'client', 'onstage', 'stage', 'private', 'locked', 'unlocked', 'askkey', 'refused', 'Room', 'Jail']) delete o[k]; return o; };
+const peoplePlaces = () => { const o = { ...PLACES, ...Object.fromEntries(byName('areas').filter(a => a.id !== 'home').map(a => [a.id, a.name + ', on the street'])), ...names('places') }; for (const k of ['any', 'linked', 'outside', 'alone', 'together', 'client', 'onstage', 'stage', 'private', 'locked', 'unlocked', 'askkey', 'refused', 'play', 'madeover', 'Room', 'Jail']) delete o[k]; return o; };
 const FORMS = {
   events() {
     const afters = { '': 'No, it can happen any time' };
@@ -559,6 +564,7 @@ const FORMS = {
     <h2>What they'd tell a friend</h2>${draft.facts.map((f, i) => `<fieldset><legend>Secret ${i + 1}</legend>${step(`facts.${i}.n`, 'Once they like you this much')}${area(`facts.${i}.text`, 'What they tell you', 'She was at sea for eleven years.')}<button data-rml="facts.${i}">Remove</button></fieldset>`).join('')}${draft.facts.length < 8 ? '<button data-addl="facts">Add a secret</button>' : ''}
     <h2>Gifts and romance</h2>${pick('loves.0', 'Loves', names('items', 'Nothing special'))}${pick('loves.1', 'Also loves', names('items', 'Nothing special'))}${pick('hates.0', 'Hates', names('items', 'Nothing special'))}
     ${tick('romance', 'They can be more than a friend')}${tick('jealous', 'They mind if you see other people')}${pick('keymood', 'If they hold your key while you do sex work', { '': 'Decide from whether they\'re jealous', fine: 'They\'re fine with it', into: 'They like it', hurt: 'It hurts them' })}
+    <h2>What they'd enjoy with you</h2><p class="soft">Only comes up if the player has it switched on too, and only if they can be more than a friend.</p>${Object.keys(KINKS).map(k => tick('kinks.' + k, KINKS[k][0])).join('')}
     <h2>How they look</h2><div class="two"><div>${pick('look.skin', 'Skin', SKIN)}</div><div>${pick('look.build', 'Build', BUILDS)}</div><div>${pick('look.hair', 'Hair color', HAIR)}</div><div>${pick('look.style', 'Hair', STYLES)}</div></div>
     <p class="soft">Feelings run from -100 (hates you) to 100 (devoted). To write scenes with them, make a story or event and set Where to "While talking to" them.</p>`,
   items: () => `${line('name', 'Name', 'Hot coffee')}${area('text', 'What it is', 'Burnt, but hot.')}
@@ -566,7 +572,7 @@ const FORMS = {
     ${pick('perk', 'Carrying it helps with', PERKS)}
     ${tick('hot', 'It\'s stolen goods: only Rook buys it, and the police take it')}${tick('use', 'The player can use it up')}
     ${pick('slot', 'Can it be worn?', SLOTS)}
-    <div id="slotbox"${draft.slot ? '' : ' hidden'}>${step('looks', 'Attractiveness')}${step('allure', 'Allure')}${step('guard', 'Protection in fights')}${tick('short', 'Short: leaves the belly or legs bare')}${tick('locks', 'Genitals only: it locks, and has a key')}${tick('full', 'Upper only: covers the lower body too, like a dress')}</div>
+    <div id="slotbox"${draft.slot ? '' : ' hidden'}>${step('looks', 'Attractiveness')}${step('allure', 'Allure')}${step('guard', 'Protection in fights')}${tick('short', 'Short: leaves the belly or legs bare')}${tick('locks', 'Genitals only: it locks, and has a key')}${tick('full', 'Upper only: covers the lower body too, like a dress')}${pick('cut', 'Whose clothes are these? (for crossdressing)', { '': 'Anybody\'s', f: 'Women\'s', m: 'Men\'s' })}</div>
     <div id="usebox"${draft.use ? '' : ' hidden'}><h2>What using it does</h2>${steps('fx')}</div>`,
   foes: () => { const after = { '': 'The usual' }; for (const e of byName('events')) after[e.id] = `Play "${e.name}"`; for (const e of byName('stories')) after[e.id] = `Start the story "${e.name}"`;
     return `${line('name', 'Name (starts a sentence, like "The mugger")', 'The mugger')}${area('text', 'What the player reads when it starts', 'He steps out from between two parked cars.')}
@@ -637,7 +643,7 @@ Rules:
 - if (on extras) and show (on choices) are conditions: { k, a, dir, n }. k: mark or nomark (a is the memory), seen or noseen (a is storyid:sceneid), stat (a is a stat, dir above or below, n), bond (a is a person's id, dir, n), item or noitem (a is an item's id). A story can have cond in the same format for who it starts for.
 - fx.story, in any event or place: starts a story. Give that story the place linked if it should only start that way.
 - Story and event places: ${Object.keys(PLACES).join(', ')}, a district's id, or a place's id. when: ${Object.keys(WHENS).join(', ')}. color: ${Object.keys(COLORS).join(', ')}.
-- people: every one is an adult, 18 or older. week is where they are: the first line that fits the time and day is used. days: all, week or end. place: like an event's place. facts are told once they like the player at least n. loves and hates are item ids. romance: true means they can date the player. keymood: fine, into or hurt, for how they take the player doing sex work while they hold the key. look options: skin ${Object.keys(SKIN).join(' ')}, hair ${Object.keys(HAIR).join(' ')}, style ${Object.keys(STYLES).join(' ')}, build ${Object.keys(BUILDS).join(' ')}, coat ${Object.keys(COATS).join(' ')}.
+- people: every one is an adult, 18 or older. week is where they are: the first line that fits the time and day is used. days: all, week or end. place: like an event's place. facts are told once they like the player at least n. loves and hates are item ids. romance: true means they can date the player. kinks: an object like {"tease": true} of what they'd enjoy with the player, from ${Object.keys(KINKS).join(' ')}. keymood: fine, into or hurt, for how they take the player doing sex work while they hold the key. look options: skin ${Object.keys(SKIN).join(' ')}, hair ${Object.keys(HAIR).join(' ')}, style ${Object.keys(STYLES).join(' ')}, build ${Object.keys(BUILDS).join(' ')}, coat ${Object.keys(COATS).join(' ')}.
 - A story or event whose place is a person's id happens while talking to them. Pair it with cond { k: 'bond' } so it waits until they like the player.
 - Text can use {name}, {they}, {them} and {their} for the player.
 - More conditions: dating or nodating (a is a person's id), from (a is ${Object.keys(FROM).join(', ')}).
@@ -655,7 +661,7 @@ Rules:
 - trait: what lowers risk for that choice, and the skill it trains: ${Object.keys(TRAITS).filter(k => k).join(', ')}. need.stat and min.stat can use these too. Skills run 0 to 100 and start at 0. looks usually sits around 50.
 - fx.stress and fx.desire (arousal) change those, -30 to 30. High stress or arousal makes risky choices fail more. Characters are consenting adults, and intimate scenes fade out.
 - fx.heat is police attention in that district (5 to 30 for a crime) and fx.rep is street name. Items with hot: true are stolen goods. Conditions record and norecord check whether the player has been arrested. An event with the place Jail happens behind bars.
-- More conditions: islocked, worker and dancer need no a, and holdskey takes a person's id. Clothing in the genitals slot with locks: true is a chastity device. fx.moment can be alone, together, client, onstage, stage, private, locked, unlocked, askkey or refused.
+- More conditions: islocked, worker and dancer need no a, and holdskey takes a person's id. Clothing in the genitals slot with locks: true is a chastity device. fx.moment can be alone, together, client, onstage, stage, private, locked, unlocked, askkey, refused, play or madeover. into, notinto, shares and played take a kink id (${Object.keys(KINKS).join(' ')}); crossed, madeup and madeover need no a. Clothing can have cut: f or m. Everyone in a scene is an adult who has agreed to it.
 - fx.phys changes physique. Exercise is 1 to 3, junk food is -1.
 - Clothing is an item with slot: ${Object.keys(SLOTS).filter(k => k).join(', ')}, plus looks and allure (-20 to 20) and guard (0 to 10). short: true leaves the belly or legs bare. full: true on an upper item covers the lower body too. Under layers only count when nothing covers them.
 - fx.ink: { part, kind, text } puts writing or a tattoo on the player. part: ${Object.keys(PARTS).join(', ')}. kind: writing or tattoo. Writing washes off.

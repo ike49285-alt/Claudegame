@@ -40,11 +40,11 @@ function showPerson(p) {
     if (!done('night') && (setup.hourOfDay() >= 18 || setup.hourOfDay() < 5 || god())) o += go(`Go home together (until morning)`, () => {
       setNpc(p.id, { night: day }); v.withWho = p.id; if (!setup.pass(8, true)) return; setup.add('energy', 90); v.hygiene = Math.max(v.hygiene, 80); like(p.id, 6); addStress(-20); const free = holder()?.id === p.id || (lockItem() && v.lock.key === 'me'), kept = free && holder(); if (free) v.freed = 1; addDesire(-90); delete v.freed; setNpc(p.id, { seen: v.minutes });
       setup.say(`${v.home && !v.home.locked ? 'Your door closes behind you both' : `${They} ${p.pro === 'they' ? 'have' : 'has'} a key and a narrow bed`}, and the rest belongs to the two of you. In the morning there's a second cup already poured.`); if (kept) setup.say(`The key comes off its chain for the night, and goes back on it in the morning.`); v.pendMoment = kept ? 'unlocked' : 'together'; v.talkBack = v.home && !v.home.locked ? 'Room' : 'Street'; if (v.talkBack === 'Room') v.area = 'flats1'; });
-    o += v.ending === p.id ? go('Yes, end it', () => { delete v.ending; const key = holder()?.id === p.id; setNpc(p.id, { dating: false }); like(p.id, -25); addStress(12); if (key) { v.likes = { ...v.likes, [p.id]: Math.min(-50, liking(p.id)) }; v.lock = { ...v.lock, key: 'me', until: 0, no: 0 }; addStress(8); setup.say(`You ask for the key, and for everything else back too. ${They} ${p.pro === 'they' ? 'put' : 'puts'} it in your hand without looking at you, and that's the last thing either of you says.`); return; } setup.say(`${They} ${p.pro === 'they' ? 'nod' : 'nods'} for a while. "All right," ${they} ${p.pro === 'they' ? 'say' : 'says'}.`); }) : link(holder()?.id === p.id ? 'End things, and take your key back (they won\'t forgive you)' : 'End things', here, () => { v.ending = p.id; }) + '\n';
+    o += v.ending === p.id ? go('Yes, end it', () => { delete v.ending; const key = holder()?.id === p.id; setNpc(p.id, { dating: false }); if (v.makeover?.who === p.id) delete v.makeover; like(p.id, -25); addStress(12); if (key) { v.likes = { ...v.likes, [p.id]: Math.min(-50, liking(p.id)) }; v.lock = { ...v.lock, key: 'me', until: 0, no: 0 }; addStress(8); setup.say(`You ask for the key, and for everything else back too. ${They} ${p.pro === 'they' ? 'put' : 'puts'} it in your hand without looking at you, and that's the last thing either of you says.`); return; } setup.say(`${They} ${p.pro === 'they' ? 'nod' : 'nods'} for a while. "All right," ${they} ${p.pro === 'they' ? 'say' : 'says'}.`); }) : link(holder()?.id === p.id ? 'End things, and take your key back (they won\'t forgive you)' : 'End things', here, () => { v.ending = p.id; }) + '\n';
   }
-  o += rookDeals(p, go) + keyTalk(p, go) + workTalk(p, go);
+  o += rookDeals(p, go) + keyTalk(p, go) + workTalk(p, go) + kinkTalk(p, go);
   if (feel >= 30 && n.favor !== Math.floor(day / 7) && v.hunger < 60) o += go(`Ask for a meal`, () => { setNpc(p.id, { favor: Math.floor(day / 7) }); setup.add('hunger', 45); setup.add('thirst', 15); like(p.id, -2); setup.say(`${They} ${p.pro === 'they' ? 'don\'t' : 'doesn\'t'} make you ask twice.`); });
-  return o + link('Leave', back, () => { delete v.justMet; delete v.ending; v.giving = false; });
+  return o + link('Leave', back, () => { delete v.justMet; delete v.ending; v.giving = false; delete v.kinkTalk; delete v.kinkPick; delete v.makeAsk; });
 }
 /* People who are dating notice being forgotten, and some notice being one of several. */
 function heartTick() {
@@ -53,7 +53,7 @@ function heartTick() {
   for (const p of all_) {
     if (v.minutes > (npc(p.id).seen || 0) + 5 * 1440) like(p.id, -3);
     if (p.jealous && all_.length > 1 && random(1, 100) <= 12) { like(p.id, -22); addStress(8); setup.say(`Word travels. ${p.name} has heard you're seeing somebody else.`); }
-    if (liking(p.id) < 20) { setNpc(p.id, { dating: false }); addStress(14); setup.say(`There's a note from ${p.name}. It's short, and it isn't unkind. It's over.`); }
+    if (liking(p.id) < 20) { setNpc(p.id, { dating: false }); if (v.makeover?.who === p.id) delete v.makeover; addStress(14); setup.say(`There's a note from ${p.name}. It's short, and it isn't unkind. It's over.`); }
   }
 }
 { const pass = setup.pass; setup.pass = (h, asleep) => { const ok = pass(h, asleep); heartTick(); return ok; }; }

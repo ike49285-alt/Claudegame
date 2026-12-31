@@ -39,17 +39,17 @@ function refusal(p) {
    The chastity switch under "You" is a setting for the person playing, not part of the story, and always turns it all off. */
 function keyTalk(p, go) {
   const v = State.variables; if (!lockOn() || !lockItem()) return ''; const [, they, , their] = called(p), They = they[0].toUpperCase() + they.slice(1), s = p.pro === 'they' ? '' : 's';
-  if (v.lock.key === 'me') return npc(p.id).dating ? [[0, 'until you ask for it back'], [3, 'for three days'], [7, 'for a week']].map(([d, t]) => go(`Give ${PRONOUNS[p.pro][2]} the key ${t}`, () => { v.lock = { ...v.lock, key: p.id, until: d ? v.minutes + d * 1440 : 0 }; like(p.id, 8); addDesire(8); setup.say(`${They} look${s} at the key, and then at you. "You're sure?" You are. It goes on the chain around ${their} neck.`); v.pendMoment = 'locked'; })).join('') : '';
+  if (v.lock.key === 'me') return npc(p.id).dating ? [[0, 'until you ask for it back'], [3, 'for three days'], [7, 'for a week']].map(([d, t]) => go(`Give ${PRONOUNS[p.pro][2]} the key ${t}`, () => { v.lock = { ...v.lock, key: p.id, until: d ? v.minutes + d * 1440 : 0 }; like(p.id, 8); addDesire(8); setup.say(`${They} look${s} at the key, and then at you. "You're sure?" You are. It goes on the chain around ${their} neck.`); thrill('yield', 6, 4, 4); v.pendMoment = 'locked'; })).join('') : '';
   if (v.lock.key !== p.id) return '';
   const left = v.lock.until - v.minutes, early = left > 0, no = refusal(p), asked = v.lock.asked === setup.day() && !god();
   return `${They} ha${p.pro === 'they' ? 've' : 's'} your key.${early ? ` The date you picked is ${days(left)}.` : ''}\n`
     + (asked ? `${They} already said no today. It might be worth asking again tomorrow.\n` : go(`Ask for the key (${100 - no}% yes)`, () => {
       learn('charm', .8);
       if (random(1, 100) > no) { v.lock = { ...v.lock, key: 'me', until: 0, no: 0 }; setup.say(`${They} hold${s} it out by the chain, and make${s} you reach a little.`); v.pendMoment = 'askkey'; return; }
-      v.lock = { ...v.lock, asked: setup.day(), no: (v.lock.no || 0) + 1 }; like(p.id, 2); addDesire(10); v.pendMoment = 'refused';
+      v.lock = { ...v.lock, asked: setup.day(), no: (v.lock.no || 0) + 1 }; like(p.id, 2); addDesire(10); thrill('tease', 6, 4, 4); v.pendMoment = 'refused';
       setup.say([`"No," ${they} say${s}, very kindly, and button${s} the key back under ${their} collar.`, `${They} pretend${s} to think about it. "Ask me tomorrow."`, `${They} look${s} you up and down, slowly. "Like that? Not a chance."`][random(0, 2)]);
     }))
-    + (npc(p.id).tease === setup.day() ? '' : go('Let them tease you about it', () => { setNpc(p.id, { tease: setup.day() }); like(p.id, 4); addDesire(14); addStress(-4); setup.say(`${They} jingle${s} it, once, in the middle of a sentence about something else entirely.`); }));
+    + (npc(p.id).tease === setup.day() ? '' : go('Let them tease you about it', () => { setNpc(p.id, { tease: setup.day() }); like(p.id, 4); addDesire(14); addStress(-4); thrill('tease', 5, 4, 3); setup.say(`${They} jingle${s} it, once, in the middle of a sentence about something else entirely.`); }));
 }
 const lockNote = () => { const v = State.variables; if (!lockItem()) return ''; const p = holder(); return `<div class="ev"><strong>Locked</strong><span class="soft">${p ? `${esc(p.name)} has the key.${v.lock.until > v.minutes ? ` Until ${days(v.lock.until - v.minutes)}.` : ''}` : 'You have the key.'} Arousal builds faster, and skills grow faster.</span>${p && carrying('picks1') && place !== 'Fight' ? '<button data-picklock>Pick the lock (it will hurt them)</button>' : ''}</div>`; };
 function pickLock() { const v = State.variables, p = holder(); if (!p || !carrying('picks1')) return; if (random(1, 100) <= helped({ risk: 55, trait: 'handy' })) setup.say('The pick slips. You take a moment.'); else { like(p.id, -14); v.lock.key = 'me'; setup.say(`It gives. ${p.name} still has a key that doesn't open anything, and you'll have to explain that.`); } learn('handy', 1); }
@@ -67,6 +67,7 @@ function newClient(house) {
   const trouble = !back && random(1, 1000) <= risk * (house ? 350 : 620), kind = !trouble ? 'fine' : house ? 'rude' : random(1, 100) <= 25 + heatIn('lantern1') * .4 ? 'police' : random(0, 1) ? 'thief' : 'unpaid';
   const keen = !!lockItem() && !back && random(1, 100) <= LOCKED.keen;
   v.client = { keen, text: back ? 'It\'s the one who asked for you by name last time. They\'ve brought you a coffee.' : text, house, kind, back, pay: Math.max(8, Math.round(NIGHT.base * (.6 + looks() / 150 + allure() / 200 + skill('charm') / 220) * price[1] * rich * (back ? 1.25 : 1) * (keen ? LOCKED.bonus : 1))), hunch: trouble && random(1, 100) <= 30 + skill('smarts') * .65 };
+  if (kind === 'fine') v.client.kink = clientKink();
   place = 'Client';
 }
 /* Being seen, or not telling somebody who'd want to know. */
@@ -85,6 +86,7 @@ PASSAGES.Client = () => {
   if (c.stage === 'unpaid') return 'Afterwards, they pat their pockets and make a face. "I\'ll get you next time."\n'
     + go('Hold your ground (charm helps)', () => { if (random(1, 100) > helped({ risk: 60, trait: 'charm' })) { setup.earn(c.pay); learn('charm', 1.5); done(`You don't raise your voice. You just don't move. ${cashText(c.pay)} turns up after all.`); } else { addStress(8); done('They\'re gone before you\'ve finished the sentence.'); } }) + go('Make it a fight', () => { delete v.client; v.pend = 'drunk1'; place = 'Street'; }) + go('Let it go', () => { addStress(6); done('You write down what they looked like, for the others.'); });
   let o = `${esc(c.text)}\n` + (c.keen ? 'You tell them you\'re locked. They already knew. That\'s why they asked for you.\n' : lockItem() ? 'You tell them you\'re locked. They think about it, and nod.\n' : '') + `"${cashText(c.pay)}?"\n` + (c.hunch ? 'Something about this one is wrong. You couldn\'t say what.\n' : '');
+  if (c.kink && c.kinkYes === undefined) return o + CLIENT_KINKS[c.kink] + '\n' + go('Say you\'d like that (30% more)', () => { c.kinkYes = 1; c.pay = Math.round(c.pay * 1.3); setup.say(`"${cashText(c.pay)}, then," you say. They look very relieved.`); }) + go('Say not that part', () => { c.kinkYes = 0; learn('charm', .3); setup.say('"Of course," they say. "Just the usual, then."'); });
   o += go(`Say yes (1 hr, ${cashText(c.pay)}${c.house ? `, ${cashText(Math.round(c.pay * NIGHT.houseCut))} to the house` : ''})`, () => {
     const safe = carrying('condom1'); setTrade({ tonight: (trade().tonight || 0) + 1, ever: 1 });
     if (c.kind === 'police') { delete v.client; setup.say('A badge, held low. "Sorry," they say, and might mean it.'); return caught('patrol', 2); }
@@ -95,7 +97,7 @@ PASSAGES.Client = () => {
     for (const p of partners()) hearsay(p, holder()?.id === p.id ? 20 : 8); keyholderHears();
     if (c.kind === 'unpaid') { c.stage = 'unpaid'; return; }
     setup.earn(c.pay - (c.house ? Math.round(c.pay * NIGHT.houseCut) : 0)); if (!c.back && random(1, 100) <= 14 + skill('charm') * .2) { setTrade({ regular: 1 }); setup.say('At the door, they ask your name, and when you\'ll be around.'); }
-    done('The door closes, and an hour goes by that belongs to nobody but the two of you. You count the money twice, out of habit.'); v.pendMoment = 'client';
+    done('The door closes, and an hour goes by that belongs to nobody but the two of you. You count the money twice, out of habit.'); if (c.kinkYes) { thrill(c.kink, 6, 0, 4); v.lastPlay = { who: '', kink: c.kink }; } v.pendMoment = 'client';
   });
   if (!c.back) o += go('Ask for the money first (street smarts helps)', () => { learn('smarts', 1); if (c.kind === 'unpaid' || c.kind === 'thief') return done('The smile goes. So do they. That tells you what you needed to know.'); if (random(1, 100) <= helped({ risk: 35, trait: 'smarts' })) return done('They don\'t like being asked, and wander off to somebody who won\'t.'); c.pay = Math.round(c.pay * 1.1); c.kind = c.kind === 'fine' ? 'fine' : c.kind; setup.say(`They count it into your hand, and round it up to ${cashText(c.pay)}.`); });
   return o + go('Say no', () => { learn('smarts', c.kind === 'fine' ? .2 : 1.2); done(c.kind === 'fine' ? '"No problem," they say, and tip their hat.' : 'You say no, and watch the face that was underneath the smile.'); });

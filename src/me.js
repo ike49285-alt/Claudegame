@@ -35,7 +35,7 @@ function figure(x, L, o = {}) {
   return `<g transform="translate(${x} 262) scale(${(o.flip ? -1 : 1) * s} ${s})"><g transform="translate(-342 -262)"><g transform="translate(342 0) scale(${wide} 1) translate(-342 0)"><path d="M333 238h18l-1 24h-7l-1-20-2 20h-7z" fill="${o.legs || '#1c1a24'}"/><path d="M328 204q14-8 28 0l4 38h-36z" fill="${coat}"/><path d="M342 200l14 4 4 38h-9z" fill="#000" opacity=".16"/><path d="M325 238l-2 8 6 1 1-9z" fill="${skinC}"/></g><rect x="338" y="196" width="8" height="7" fill="${skinC}"/><circle cx="342" cy="190" r="10" fill="${skinC}"/>${L.style === 'long' ? '' : ''}<g fill="${hairC}">${hair}</g></g></g>`;
 }
 /* The player's coat and trousers follow what they're wearing. */
-const CLOTH = { hood1: '#23262e', wool1: '#5b4c40', leath1: '#2a1f22', tee1: '#6c6a70', shirt1: '#a9adb5', black1: '#1d1b22', crop1: '#8a5560', dress1: '#35564a', pad1: '#575b52', cargo1: '#4d5140', skirt1: '#5a3a4a', shorts1: '#74684f', tight1: '#19181f' };
+const CLOTH = { hood1: '#23262e', wool1: '#5b4c40', leath1: '#2a1f22', tee1: '#6c6a70', shirt1: '#a9adb5', black1: '#1d1b22', crop1: '#8a5560', dress1: '#35564a', pad1: '#575b52', cargo1: '#4d5140', skirt1: '#5a3a4a', shorts1: '#74684f', tight1: '#19181f', blouse1: '#b8a9a4', pleat1: '#3b3f55', waist1: '#3a3630', suit1: '#2c303a' };
 const meFigure = (x, o) => figure(x, me(), { coat: CLOTH[worn('outer')?.id] || (worn('outer') ? COATS.night : CLOTH[worn('upper')?.id] || '#6c6a70'), legs: CLOTH[worn('lower')?.id] || (worn('upper')?.full ? CLOTH[worn('upper').id] : '') || '#2b2f3d', ...o });
 
 /* ---------- the creator ---------- */

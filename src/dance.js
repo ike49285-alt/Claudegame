@@ -32,7 +32,7 @@ const newTaste = s => { const k = Object.keys(TASTES).filter(t => t !== s.want);
 const appeal = at => at === 'busk' ? (looks() + skill('charm')) / 2 : (looks() + allure()) / 2;
 
 function startShow(at) {
-  const v = State.variables, V = VENUES[at], change = at === 'club' && v.outfits?.stage && !sameClothes(v.outfits.stage); if (change) changeInto(v.outfits.stage);
+  const v = State.variables, V = VENUES[at], change = at === 'club' && v.outfits?.stage && !sameClothes(v.outfits.stage); if (change) changeInto(v.outfits.stage); if (change) thrill('dress', 3, 1, 1);
   v.show = { at, crowd: Math.round(limit(V.start + appeal(at) * .2 + skill('dance') * .1 + (v.fans || 0) * .15, 0, 45)), n: 0, off: [], seen: [], evs: [], tips: 0, quiet: 1 }; newTaste(v.show);
   setup.say(at === 'club' ? (change ? 'You change into your stage outfit. ' : '') + '"Next up," says Odette into the microphone, and then something kind about you that isn\'t quite true.' : at === 'bar' ? 'The owner moves two glasses and a bowl of nuts. That\'s your stage: nine feet of bar, a bit sticky.' : 'You put a tin down on the pavement with your own two quarters in it, so it doesn\'t look lonely.');
   place = 'Stage';
@@ -43,6 +43,7 @@ function endShow(text, hush) {
   v.danced = setup.day(); setup.earn(tips - cut); addStress(s.crowd > 60 ? -6 : s.crowd < 25 ? 4 : 0); if (s.at !== 'busk') { addRep(1); for (const p of partners()) hearsay(p, 5); }
   v.fans = limit((v.fans || 0) + (s.crowd - 40) / 30 * Math.min(1, s.n / 15) * (s.at === 'club' ? 1 : .4));
   setup.say(`${text ? text + ' ' : ''}${hush ? '' : s.crowd > 75 ? 'They\'re on their feet.' : s.crowd > 45 ? 'It\'s a good, warm sort of clapping.' : 'Somebody claps. Somebody else joins in, to be kind.'}${hush ? '' : ' '}${s.n} minute${s.n === 1 ? '' : 's'}, ${cashText(tips)}${cut ? `, and ${cashText(cut)} of it to the house` : ''}.`);
+  if (s.n >= 5) { if (s.crowd > 55) thrill('watched', 7, 5, 3); if (s.crowd > 75) thrill('praise', 6, 2, 2); if (crossPieces().length) thrill('cross', 4, 2, 2); }
   if (s.at === 'club') { if (v.priv?.night === danceNight() && !v.priv.n && !v.collapsed) place = 'Private'; else v.pendMoment = 'stage'; }
 }
 /* One minute. */
@@ -96,7 +97,7 @@ const TURNS = {
     ['Turn him into part of the act (charm helps)', () => { learn('charm', .8); lucky(58, 'charm') ? bump(16, 8, 'You take his hat, put it on, and point him back to his seat. He goes, delighted, to applause.') : (addStress(6), bump(-9, 0, 'He thinks you mean it. It takes two people to explain that you don\'t.')); }],
     ['Put a foot on his shoulder and push (brawling helps)', () => { learn('brawl', .5); if (lucky(50, 'brawl')) return bump(9, 4, 'He sits down on the floor, very surprised. Someone starts a cheer.'); if (s.at === 'bar') { endShow('He comes up swinging.', true); State.variables.pend = 'drunk1'; return; } addStress(5); bump(-8, 0, 'He grabs for the edge and takes the tablecloth with him. The door gets there before he\'s up.'); }]] },
   request: { at: ['club'], ok: s => !offNext(s.off) && !!offPast(s.off), text: s => `Someone lays a neat fan of notes on the boards, and looks at the last things you've got on. That's past where you said you'd stop.`, does: s => [
-    ['Shake your head, and smile', () => bump(3, 0, 'You wag one finger. The room laughs, the notes go back in the wallet, and nobody thinks less of you.')],
+    ['Shake your head, and smile', () => { thrill('charge', 4, 0, 2); bump(3, 0, 'You wag one finger. The room laughs, the notes go back in the wallet, and nobody thinks less of you.'); }],
     ['Say you\'ll think about it for double', () => { learn('charm', .5); lucky(55, 'charm') ? bump(6, 12, 'He laughs, and leaves a few for the nerve of it.') : bump(-2, 0, 'He takes the notes back, one at a time.'); }],
     ['Decide you want to, just for tonight', () => { const x = offPast(s.off); if (x) { s.off.push(x); s.seen.push(x); } addDesire(4); bump(14, 25, 'It\'s your idea by the time you do it. You make sure they can tell.', true); }]] },
   admirer: { at: ['club'], ok: () => { const v = State.variables; return !v.priv || v.priv.night !== danceNight() || (v.priv.n && v.priv.count < DANCE.privates); }, text: () => { const x = State.variables.show; x.pay = x.pay || Math.round(DANCE.privPay * (.6 + appeal('club') / 130 + skill('dance') / 250)); return `Odette catches your eye from the bar, and tips her head at a quiet table. She holds up fingers: a private dance, three songs, ten minutes, ${cashText(x.pay)}, tips on top. She raises her eyebrows. It's a question.`; }, does: s => [
@@ -209,6 +210,7 @@ PASSAGES.Dressing = () => {
   if (!stage || !sameClothes(stage)) o += go('Save this as your stage outfit', () => { setOutfit('stage', outfitNow()); setup.say('Saved as your stage outfit.'); });
   if (!street || !sameClothes(street)) o += go('Save this as what you go home in', () => { setOutfit('street', outfitNow()); setup.say('Saved. That\'s what you\'ll change into when you leave.'); });
   if (stage) o += go('Forget the stage outfit', () => setOutfit('stage', undefined));
+  o += mirrorTalk(go);
   o += '<h2>On the rail</h2>\n' + (Object.keys(w).filter(id => all.items[id]).length ? '' : 'Nothing yet.\n');
   for (const id of Object.keys(w).filter(id => all.items[id])) o += `<div class="ev"><strong>${esc(all.items[id].name)}${w[id] > 1 ? ` x ${w[id]}` : ''}</strong>${clothesNote(all.items[id]) ? `<span class="soft">${clothesNote(all.items[id])}</span>` : ''}<div class="moves">${link('Put it on', 'Dressing', () => wearHere(id))}${link('Put it in your bag', 'Dressing', () => { hang(id, -1); giveItem(id, 1); })}</div></div>\n`;
   if (bag.length) { o += '<h2>In your bag</h2>\n' + (bag.length > 1 ? go('Hang up all of it', () => { for (const id of bag) { const n = carrying(id); giveItem(id, -n); hang(id, n); } }) : ''); for (const id of bag) o += go(`Hang up: ${itemName(id)}`, () => { giveItem(id, -1); hang(id, 1); }); }
@@ -228,7 +230,7 @@ PASSAGES.Private = () => {
   let o = `A small room with a curtain, one good chair, and a bell by the door that Odette's man can hear from anywhere. The rule is painted on the wall: They dance. You sit.\n` + meter('Them', q.mood < 40 ? 'Shy' : q.mood < 70 ? 'Smiling' : 'Spellbound', q.mood);
   if (q.ask) return o + `<div class="intent">"Would you," they start, and look at the ceiling, meaning upstairs. "You can say no. I just thought I'd ask."</div>\n` + go('Say you\'ll talk about it at the bar', () => { end('You take the chair next to theirs, and name a price.', 1); delete v.pendMoment; newClient(true); Object.assign(v.client, { text: 'The one from the quiet table, from the good chair, still a bit pink.', kind: 'fine', hunch: false }); }) + go('Say no, and thank them for asking', () => end('"Worth a try," they say. They leave a bigger tip than they meant to.', 1));
   if (q.ev) return o + '<div class="intent">Their hand comes up off the arm of the chair, toward your hip. It hasn\'t got there.</div>\n'
-    + go('"Hands," you say, and wait', () => { delete q.ev; q.ruled = 1; q.mood = limit(q.mood - 4); learn('charm', .5); setup.say('The hand goes straight back. "Sorry. Sorry." They sit on it, to be sure.'); })
+    + go('"Hands," you say, and wait', () => { delete q.ev; q.ruled = 1; q.mood = limit(q.mood - 4); thrill('charge', 5, 2, 3); learn('charm', .5); setup.say('The hand goes straight back. "Sorry. Sorry." They sit on it, to be sure.'); })
     + go('Ring the bell', () => { addStress(2); end('The curtain moves before the bell has stopped. They pay in full, and leave by the back.', 1); delete v.pendMoment; });
   o += `<p class="soft">Song ${Math.floor(q.n / 3) + 1} of 3.</p>`;
   o += go('Take it slow', () => turn(['You\'ve got all the time there is, and only one person to spend it on.', 'You turn, slowly, and let them wonder if you\'ll turn back.', 'There\'s no hurry in you anywhere.'][random(0, 2)], q.last === 'slow' ? 3 : 10 + d * 12, -3, 'slow'));

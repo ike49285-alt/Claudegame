@@ -25,6 +25,7 @@ A text survival game that runs as one self-contained HTML page. No framework, no
 - `src/crime.js`: shoplifting, pickpocketing, cons, robbery, break-ins, police attention, arrest, jail, and Rook's fence. Numbers are in `CRIME`.
 - `src/dance.js`: dancing, minute by minute, at Marigold House, on the bar at The Lantern and on the street; what happens during a set (`TURNS`), private dances, and the dressing room (`v.wardrobe`, `v.outfits`). Numbers are in `DANCE`.
 - `src/night.js`: Marigold House, sex work, chastity, and the clinic. Numbers are in `NIGHT`.
+- `src/kinks.js`: what the player and other people are into, talking about it, trying it together (`PLAY`), crossdressing, makeup, and the makeover game (`ORDERS`). The list itself is `KINKS` in `src/events.js`.
 - `src/template.html`: layout, styles, scenery drawings, and the click handler that moves the player around.
 
 - `android/`: the Android app, a WebView around `index.html`. `app-page.js` adds an updater that downloads `index.html` from `main`, so **anything pushed to `main` reaches the player's phone**: only push there when the tests pass. The app falls back to its built-in copy if an update doesn't start. A new APK is only needed when `android/` changes. `debug.keystore` is a public test key: don't use it for a store release, and don't replace it, or updates won't install over older builds.
@@ -42,6 +43,7 @@ A text survival game that runs as one self-contained HTML page. No framework, no
 - Rent is flat: about $110 a week, and a few dollars more once a year at most. Pressure comes from bad luck, never from climbing rent. There is always a way out of debt.
 - Intimate scenes are between consenting adults and fade to black. The `alone` and `together` moments are blank slots that an event or story can fill.
 - Sex work and chastity are always chosen: the player can say no, stop, or switch either off, and giving a partner the key is an act of trust, so they can say no when asked for it. The only sure way to get it back in the story is a breakup, which leaves them at -50 or lower. The player can work while locked, and the keyholder's `keymood` decides how they take it. The switch under "You" is a setting for the person playing: keep it. Never add forced versions. Nothing explicit goes in this repo.
+- Kinks are off until the player turns them on, and anything that's off never comes up. Both people have to have said yes, a stop word or "not today" always works and never costs anything, and a mismatch is a kind conversation. Forcefem is a game two people agreed to: keep the agreement and the way out on screen. No real coercion, no age play.
 - Dancing has no set length: every move takes one minute, tips land as it goes, and dry up (`stale`) when the player stays on too long. The player sets the limit. Refusing a request, a private dance or a touch never costs them, and nobody lays a hand on them.
 - Crime pays a beginner badly and an expert well, and it always carries a real risk. Every arrest has a way out that doesn't need money.
 - Everyone is 18 or older. The code enforces it for the player and for anyone made in the maker: keep it that way.
