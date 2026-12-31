@@ -23,7 +23,8 @@ A text survival game that runs as one self-contained HTML page. No framework, no
 - `src/people.js`: who is where, talking, gifts, dating and breakups.
 - `src/me.js`: the player's character, the creator, `{name}` and `{they}` in text, and the figure drawing.
 - `src/crime.js`: shoplifting, pickpocketing, cons, robbery, break-ins, police attention, arrest, jail, and Rook's fence. Numbers are in `CRIME`.
-- `src/night.js`: Marigold House, dancing and the stage show, sex work, chastity, and the clinic. Numbers are in `NIGHT`.
+- `src/dance.js`: dancing, song by song, at Marigold House, on the bar at The Lantern and on the street; what happens during a set (`TURNS`), and private dances. Numbers are in `DANCE`.
+- `src/night.js`: Marigold House, sex work, chastity, and the clinic. Numbers are in `NIGHT`.
 - `src/template.html`: layout, styles, scenery drawings, and the click handler that moves the player around.
 
 - `android/`: the Android app, a WebView around `index.html`. `app-page.js` adds an updater that downloads `index.html` from `main`, so **anything pushed to `main` reaches the player's phone**: only push there when the tests pass. The app falls back to its built-in copy if an update doesn't start. A new APK is only needed when `android/` changes. `debug.keystore` is a public test key: don't use it for a store release, and don't replace it, or updates won't install over older builds.
@@ -41,6 +42,7 @@ A text survival game that runs as one self-contained HTML page. No framework, no
 - Rent is flat: about $110 a week, and a few dollars more once a year at most. Pressure comes from bad luck, never from climbing rent. There is always a way out of debt.
 - Intimate scenes are between consenting adults and fade to black. The `alone` and `together` moments are blank slots that an event or story can fill.
 - Sex work and chastity are always chosen: the player can say no, stop, or switch either off, and giving a partner the key is an act of trust, so they can say no when asked for it. The only sure way to get it back in the story is a breakup, which leaves them at -50 or lower. The player can work while locked, and the keyholder's `keymood` decides how they take it. The switch under "You" is a setting for the person playing: keep it. Never add forced versions. Nothing explicit goes in this repo.
+- Dancing has no set length: tips land song by song, and dry up (`stale`) when the player stays on too long. The player sets the limit. Refusing a request, a private dance or a touch never costs them, and nobody lays a hand on them.
 - Crime pays a beginner badly and an expert well, and it always carries a real risk. Every arrest has a way out that doesn't need money.
 - Everyone is 18 or older. The code enforces it for the player and for anyone made in the maker: keep it that way.
 - Every character, name, story and drawing is original to this game. Don't bring in anyone else's.

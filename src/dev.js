@@ -6,7 +6,7 @@ let devOpen = {};
 function devDo(f, leave) {
   State.variables = JSON.parse(JSON.stringify(saved.vars)); place = saved.place;
   const v = State.variables; v.msg = '';
-  if (leave || place === 'Collapse' || place === 'Start') { for (const k of ['fight', 'tale', 'pend', 'pendStory', 'pendMoment', 'afterFight', 'caught', 'arrest', 'jail', 'job', 'show', 'client', 'goTo']) delete v[k]; v.collapsed = ''; if (!placeOk(place) || ['Collapse', 'Start', 'Fight', 'Event', 'Story', 'Map', 'Create', 'Crime', 'Lift', 'House', 'Caught', 'Station', 'Jail', 'Stage', 'Row', 'Client'].includes(place) || personAt(place)) place = streetOf(areaNow()); }
+  if (leave || place === 'Collapse' || place === 'Start') { for (const k of ['fight', 'tale', 'pend', 'pendStory', 'pendMoment', 'afterFight', 'caught', 'arrest', 'jail', 'job', 'show', 'priv', 'client', 'goTo']) delete v[k]; v.collapsed = ''; if (!placeOk(place) || ['Collapse', 'Start', 'Fight', 'Event', 'Story', 'Map', 'Create', 'Crime', 'Lift', 'House', 'Caught', 'Station', 'Jail', 'Stage', 'Private', 'Row', 'Client'].includes(place) || personAt(place)) place = streetOf(areaNow()); }
   f(v); render();
 }
 const devGo = f => { devDo(f, true); show('game'); };
@@ -28,7 +28,7 @@ function drawDev() {
     + box('mem', 'Story memories', choose('dk', memories, 'Memory') + act('mark', 'Turn it on or off') + act('forget', 'Forget all stories and memories'))
     + box('life', 'Rent and debt', act('room', v.home ? 'Give up the room' : 'Give me the back room') + (v.home ? act('due', 'Make rent due now') + act('lock', v.home.locked ? 'Let me back in' : 'Lock me out') : '') + act('loan', v.loan ? 'Clear my debt to Crane' : 'Owe Crane $120, already late') + act('clinic', 'Collapse and wake at the clinic'))
     + box('crime', 'Crime and police', slide('heat', 'Police attention here', heatIn(areaNow())) + slide('rep', 'Street name', rep()) + act('stop', 'Get stopped by the police') + act('arrest', 'Get arrested') + act('jail', 'Go to jail for 3 days') + act('house', 'Start a break-in here') + act('loot', 'Give me one of each stolen thing') + act('wipe', 'Clear my record and all heat'))
-    + box('night', 'Marigold House and chastity', act('stage', 'Go on stage') + act('client', 'Meet a client on the street') + act('client2', 'Meet a client in the house') + act('lockme', lockItem() ? 'Unlock me' : 'Lock me') + choose('dl', names('people'), 'Who holds the key') + act('givekey', 'Give them the key') + act('ill', v.ill ? 'Cure me' : 'Make me ill') + act('again', 'Let me work and dance again tonight'))
+    + box('night', 'Marigold House and chastity', act('stage', 'Go on stage') + act('bardance', 'Dance on the bar') + act('busk', 'Dance on the street') + choose('dt', Object.fromEntries(Object.keys(TURNS).map(k => [k, k])), 'What happens') + act('turn', 'Make it happen in a set') + act('private', 'Give a private dance') + act('client', 'Meet a client on the street') + act('client2', 'Meet a client in the house') + act('lockme', lockItem() ? 'Unlock me' : 'Lock me') + choose('dl', names('people'), 'Who holds the key') + act('givekey', 'Give them the key') + act('ill', v.ill ? 'Cure me' : 'Make me ill') + act('again', 'Let me work and dance again tonight'))
     + box('skin', 'Tattoos and writing', choose('dp', PARTS, 'Where') + `<label for="dt">Words</label><input id="dt" maxlength="60" autocomplete="off">` + choose('dd', Object.fromEntries(Object.entries(DESIGNS).map(([k, d]) => [k, d[0]])), 'Tattoo design') + act('ink', 'Add the tattoo') + act('write', 'Write the words') + act('clean', 'Clear all skin'));
 }
 const note = t => { $('dnote').textContent = t; };
@@ -60,7 +60,7 @@ const DEV_GO = {
   me: v => { v.meBack = place; delete v.me; meDraft = null; place = 'Create'; },
   stop: () => caught('patrol', 1), arrest: () => arrest(2), jail: v => { v.jail = { left: 3, full: 3 }; place = 'Jail'; },
   house: v => { v.job = { area: areaNow(), name: 'A dark house', rich: 1, noise: 0, limit: 100, rooms: Object.keys(CRIME.rooms).slice(0, 4).map(k => ({ k, left: 2 })), inside: false, took: 0 }; place = 'House'; },
-  stage: v => { v.area = 'lantern1'; v.club = { in: 1 }; v.show = { round: 0, crowd: 25, off: [] }; place = 'Stage'; }, client: v => { v.area = 'lantern1'; newClient(false); }, client2: v => { v.area = 'lantern1'; v.club = { in: 1 }; newClient(true); },
+  stage: v => { v.area = 'lantern1'; v.club = { in: 1 }; startShow('club'); }, bardance: v => { v.area = 'lantern1'; startShow('bar'); }, busk: v => { v.area = 'old1'; startShow('busk'); }, turn: v => { const k = $('dt').value, t = TURNS[k]; if (!v.show || !t.at.includes(v.show.at)) { v.area = t.at[0] === 'busk' ? 'old1' : 'lantern1'; v.club = { in: 1 }; startShow(t.at[0]); } if (k === 'partner' && !inRoom()) setNpc('dom1', { dating: true, seen: v.minutes }); if (k === 'lock') { if (!lockItem()) { v.noLock = false; giveItem('belt2', 1); wearItem('belt2'); } } v.show.ev = k; place = 'Stage'; }, private: v => { v.area = 'lantern1'; v.club = { in: 1 }; v.priv = { night: danceNight(), count: 1, pay: 25, mood: 35, n: 0, off: [] }; place = 'Private'; }, client: v => { v.area = 'lantern1'; newClient(false); }, client2: v => { v.area = 'lantern1'; v.club = { in: 1 }; newClient(true); },
   clinic: v => { v.collapsed = 'exhaustion'; place = 'Collapse'; }
 };
 $('dev').addEventListener('click', e => {

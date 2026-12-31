@@ -1,10 +1,10 @@
 /* =====================================================================
-   MARIGOLD HOUSE: dancing, stripping, sex work, chastity, and the clinic.
+   MARIGOLD HOUSE: sex work, chastity, and the clinic. Dancing is in dance.js.
    Everyone is a consenting adult, the player can always say no or stop, and nothing here is explicit: scenes fade out, or play what the player wrote for that moment.
-   v.show = a set on stage   v.client = the person asking   v.trade = { price, tonight, day, regular }   v.lock = { key: 'me' or a person's id, since, until }
+   v.client = the person asking   v.trade = { price, tonight, day, regular }   v.lock = { key: 'me' or a person's id, since, until }
    v.noTrade / v.noLock turn sex work or chastity off for this run.
    ===================================================================== */
-const NIGHT = { clubCut: .3, houseCut: .35, base: 17, perNight: 3, rounds: 6, prices: { low: ['Low', .75, 1], fair: ['Fair', 1, .78], high: ['High', 1.45, .5] }, ill: .05, checkup: 20 };
+const NIGHT = { clubCut: .3, houseCut: .35, base: 17, perNight: 3, prices: { low: ['Low', .75, 1], fair: ['Fair', 1, .78], high: ['High', 1.45, .5] }, ill: .05, checkup: 20 };
 const tradeOn = () => !State.variables.noTrade, lockOn = () => !State.variables.noLock;
 const trade = () => { const v = State.variables, t = v.trade || {}; return t.day === setup.day() || (t.day === setup.day() - 1 && setup.hourOfDay() < 6) ? t : { ...t, tonight: 0, day: setup.day() }; };
 const setTrade = o => { State.variables.trade = { ...trade(), ...o }; };
@@ -53,30 +53,6 @@ function keyTalk(p, go) {
 }
 const lockNote = () => { const v = State.variables; if (!lockItem()) return ''; const p = holder(); return `<div class="ev"><strong>Locked</strong><span class="soft">${p ? `${esc(p.name)} has the key.${v.lock.until > v.minutes ? ` Until ${days(v.lock.until - v.minutes)}.` : ''}` : 'You have the key.'} Arousal builds faster, and skills grow faster.</span>${p && carrying('picks1') && place !== 'Fight' ? '<button data-picklock>Pick the lock (it will hurt them)</button>' : ''}</div>`; };
 function pickLock() { const v = State.variables, p = holder(); if (!p || !carrying('picks1')) return; if (random(1, 100) <= helped({ risk: 55, trait: 'handy' })) setup.say('The pick slips. You take a moment.'); else { like(p.id, -14); v.lock.key = 'me'; setup.say(`It gives. ${p.name} still has a key that doesn't open anything, and you'll have to explain that.`); } learn('handy', 1); }
-
-/* ---------- dancing on stage ---------- */
-const SHOW_ORDER = ['hat', 'glasses', 'outer', 'shoes', 'legs', 'upper', 'lower', 'underupper', 'underlower'], LIMITS = { under: ['Stop at underwear', 7], top: ['Stop at the last layer', 8], all: ['No limit', 9] };
-const nextOff = () => { const v = State.variables, last = LIMITS[v.showLimit || 'under'][1]; return SHOW_ORDER.slice(0, last).find(s => worn(s) && !v.show.off.includes(s)); };
-function beat(text, crowd, energy) {
-  const v = State.variables, s = v.show; s.crowd = Math.round(limit(s.crowd + crowd)); setup.add('energy', energy); s.round++; setup.say(text);
-  if (s.round < NIGHT.rounds) return;
-  const busy = weekday() > 3 && weekday() < 6 ? 1.25 : 1, tips = Math.round(s.crowd * (.1 + skill('dance') / 260 + (looks() + allure()) / 420) * busy), cut = Math.round(tips * NIGHT.clubCut);
-  delete v.show; v.danced = setup.day(); if (!setup.pass(1)) { place = 'Club'; return; } setup.earn(tips - cut); learn('dance', 2 + s.crowd / 40); train(.5); addStress(s.crowd > 60 ? -6 : 3); addRep(1);
-  setup.say(`${s.crowd > 75 ? 'They\'re on their feet.' : s.crowd > 45 ? 'It\'s a good, warm sort of clapping.' : 'Somebody claps. Somebody else joins in, to be kind.'} ${cashText(tips)} on the boards, ${cashText(cut)} to the house.`);
-  for (const p of partners()) hearsay(p, 5); v.pendMoment = 'stage'; place = 'Club';
-}
-PASSAGES.Stage = () => {
-  const v = State.variables, s = v.show; if (!s) return link('Go on', 'Club', () => { place = 'Club'; });
-  const go = (label, f) => link(label, 'Stage', f) + '\n', ok = r => god() || random(1, 100) > helped({ risk: r, trait: 'dance' }), d = skill('dance') / 100, off = nextOff();
-  let o = `<div class="bars wide duel"><section><div><span>The room</span><span>${s.crowd < 25 ? 'Talking over you' : s.crowd < 50 ? 'Starting to look up' : s.crowd < 75 ? 'Yours' : 'Holding its breath'}</span></div><i><b style="width:${s.crowd}%"></b></i></section></div>\n<div class="intent">${['The lights come down to one.', 'The drummer finds you.', 'Halfway. You can feel the floor through your feet.', 'Somebody at the back stops talking.', 'One more chorus.', 'Last bars.'][s.round]}</div>\n`;
-  o += go('Take it slow', () => { const again = s.last === 'slow'; s.last = 'slow'; beat(again ? 'You\'ve done this bit. They\'ve noticed.' : 'You let them wait for it.', again ? 3 : 6 + d * 9, -2); });
-  o += go('Spin on the pole (dancing helps)', () => { s.last = 'spin'; ok(52) ? beat('The whole room goes round, and you\'re the only thing holding still.', 15 + d * 10, -5) : beat('Your grip goes. You make it look like a choice, almost.', -8, -6); });
-  if (!s.eyes || s.eyes < 2) o += go('Pick one face and dance for them (charm helps)', () => { s.last = 'eyes'; s.eyes = (s.eyes || 0) + 1; beat('They forget they\'re holding a drink.', (s.eyes > 1 ? 5 : 11) + skill('charm') * .08, -2); });
-  if (off) o += go(`Lose a layer: ${worn(off).name.toLowerCase()}`, () => { s.off.push(off); s.last = 'off'; const x = all.items[wear()[off]]; beat(`${x.name}: you take your time about it, and it lands somewhere past the lights.`, 4 + Math.max(0, x.allure || 0) * .4 + s.off.length + d * 9, -2); });
-  else o += 'That\'s as far as you said you\'d go tonight.\n';
-  o += go('Catch your breath', () => { s.last = 'rest'; beat('You lean, and let the music do some of it.', -3, 5); });
-  return o + link('Walk off', 'Club', () => { delete v.show; v.danced = setup.day(); setup.say('You take a bow you haven\'t earned, and go. Nobody minds. It\'s your set.'); place = 'Club'; });
-};
 
 /* ---------- clients ---------- */
 const CLIENTS = [
@@ -142,7 +118,10 @@ PASSAGES.Club = () => {
   o += v.money >= 5 || god() ? go('Buy a drink and watch the show ($5, 1 hr)', 'Club', () => { setup.earn(-5); if (!setup.pass(1)) return; addStress(-8); addDesire(8); setup.add('thirst', 12); learn('dance', .5); setup.say('The dancer on stage makes a very difficult thing look like a passing thought. You watch her feet.'); }) : '';
   if (!c.in) return o + (v.hygiene >= 50 || god() ? go('Ask about work', 'Club', () => { v.club = { in: 1 }; like('odette1', 2); setup.say('Odette walks once around you, like a tailor. "Dancers keep seventy cents of the dollar. Upstairs, sixty-five, if you want upstairs, and nobody here will ever ask you twice. You set your own rules. If you change your mind halfway through a sentence, that\'s the end of the sentence."'); }) : 'You\'d want to be cleaner before you asked about work here.\n') + out;
   o += '<h2>The stage</h2>\n' + ({ under: 'Tonight you\'ll stop at your underwear.\n', top: 'Tonight you\'ll keep one last layer on.\n', all: 'Tonight you haven\'t set a limit. You can still walk off any time.\n' })[v.showLimit || 'under'] + '<div class="moves">' + Object.keys(LIMITS).map(k => link(LIMITS[k][0], 'Club', () => { v.showLimit = k; }, k === (v.showLimit || 'under') ? 'main' : '')).join('') + '</div>\n';
-  o += v.danced === setup.day() && !god() ? 'You\'ve done your set tonight.\n' : v.energy < 25 && !god() ? 'You\'re too tired to dance.\n' : go('Do a set (1 hr)', 'Stage', () => { v.show = { round: 0, crowd: Math.round(limit(4 + looks() * .12 + allure() * .1 + skill('dance') * .1, 0, 40)), off: [] }; setup.say('"Next up," says Odette into the microphone, and then something kind about you that isn\'t quite true.'); });
+  const kept = offLeft([]).filter(k => ['upper', 'lower'].includes(k) && stays(k, SHOW_ORDER.filter(x => !['underupper', 'underlower', k].includes(x)))); if (kept.length) o += `You don't have enough on under your ${kept.map(k => esc(worn(k).name.toLowerCase())).join(' or your ')}, so you'll keep that on.\n`;
+  const fans = v.fans || 0; o += fans > 60 ? 'There\'s a queue on the nights you dance.\n' : fans > 30 ? 'A few tables come in to see you, and say so.\n' : fans > 10 ? 'One or two faces are starting to turn up for you.\n' : '';
+  if (v.priv && v.priv.night === danceNight() && !v.priv.done) o += go('Go through to the private dance you agreed to', 'Private', () => { v.goTo = 'Private'; });
+  o += v.energy < 20 && !god() ? 'You\'re too tired to dance.\n' : go(songsTonight() ? `Go back on (${songsTonight()} song${songsTonight() === 1 ? '' : 's'} so far tonight)` : 'Go on stage', 'Stage', () => { startShow('club'); });
   o += v.rehearsed === setup.day() && !god() ? '' : go('Rehearse with the others (1 hr)', 'Club', () => { v.rehearsed = setup.day(); setup.add('energy', -8); if (!setup.pass(1)) return; learn('dance', 3); train(.7); addStress(-3); setup.say('"Again," says the woman with the grey plait. "From the hip. No, that\'s your knee."'); });
   if (tradeOn()) { const no = whyNot(); o += '<h2>Upstairs</h2>\n' + (no ? no + '\n' : trade().tonight >= NIGHT.perNight && !god() ? 'Odette shakes her head. "Three\'s plenty. Go home."\n' : priceRow('Club') + go('Sit at the bar and see who asks', 'Club', () => { wait4(true); v.goTo = place; })); }
   return o + out;
